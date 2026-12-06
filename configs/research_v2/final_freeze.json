@@ -1,0 +1,31 @@
+{
+  "schema_version": "research_v2.final_freeze.v1",
+  "freeze_id": "research_v2_final_R_v1",
+  "route": "R",
+  "created_utc_placeholder": "filled_by_freeze_script",
+  "git_head_placeholder": "filled_by_freeze_script",
+  "candidate_method_id": "v2_I_dec_rule",
+  "methods": [
+    "v2_A_no_comm",
+    "v2_B_full_comm",
+    "v2_D_urgency_gate",
+    "v2_E_event",
+    "v2_I_dec_rule"
+  ],
+  "regimes": ["baseline", "conflict_dense", "peak_stress", "tight_windows"],
+  "delays_s": [0.0, 30.0],
+  "n_per_regime": 20,
+  "n_vehicles": 3,
+  "soc": 0.35,
+  "master_seed": 1,
+  "split": "research_v2/confirmatory",
+  "hypotheses": {
+    "H1_delta": -0.02,
+    "H2_byte_ratio_max": 0.75,
+    "H3_require_positive_vs": ["v2_D_urgency_gate", "v2_E_event"]
+  },
+  "compute_limited_n": true,
+  "compute_limited_note": "n=20/regime frozen before outcomes; ideal plan was 50/regime",
+  "external_preregistration": false,
+  "protocol": "reports/research_v2/CONFIRMATORY_PROTOCOL.md"
+}

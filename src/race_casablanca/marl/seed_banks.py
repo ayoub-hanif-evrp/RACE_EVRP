@@ -88,10 +88,27 @@ def assert_generator_seed_allowed(seed: int, *, bank: str = "train") -> int:
             raise ValueError(f"Val seed {s} outside research_v2/val range [{lo}, {hi}]")
         return s
     if b in ("research_v2/confirmatory", "confirmatory"):
-        raise ValueError(
-            "Confirmatory seed bank is locked until Prompt 03 freeze; refusing generation."
-        )
+        from pathlib import Path
+
+        # Unlock only when an immutable freeze manifest exists on disk.
+        root = Path(__file__).resolve().parents[3]
+        freeze = root / "configs" / "research_v2" / "final_freeze_manifest.json"
+        if not freeze.is_file():
+            raise ValueError(
+                "Confirmatory seed bank is locked until Prompt 03 freeze; refusing generation."
+            )
+        lo, hi = RESEARCH_V2_CONFIRMATORY_SEED_RANGE
+        if not (lo <= s <= hi):
+            raise ValueError(f"Confirmatory seed {s} outside range [{lo}, {hi}]")
+        return s
     raise ValueError(f"Unknown seed bank {bank!r}")
+
+
+def episode_research_v2_confirmatory_seed(master_seed: int, episode_index: int) -> int:
+    lo, hi = RESEARCH_V2_CONFIRMATORY_SEED_RANGE
+    span = hi - lo + 1
+    mixed = (int(master_seed) * 1_000_003 + int(episode_index) * 97_421 + 23) % span
+    return assert_generator_seed_allowed(lo + mixed, bank="research_v2/confirmatory")
 
 
 def episode_train_seed(master_seed: int, episode_index: int) -> int:
