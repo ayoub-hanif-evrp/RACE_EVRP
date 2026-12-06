@@ -1,0 +1,56 @@
+{
+  "schema_version": "research_v2.final_freeze.v1",
+  "freeze_id": "research_v2_final_R_v1",
+  "route": "R",
+  "created_utc_placeholder": "filled_by_freeze_script",
+  "git_head_placeholder": "filled_by_freeze_script",
+  "candidate_method_id": "v2_I_dec_rule",
+  "methods": [
+    "v2_A_no_comm",
+    "v2_B_full_comm",
+    "v2_D_urgency_gate",
+    "v2_E_event",
+    "v2_I_dec_rule"
+  ],
+  "regimes": [
+    "baseline",
+    "conflict_dense",
+    "peak_stress",
+    "tight_windows"
+  ],
+  "delays_s": [
+    0.0,
+    30.0
+  ],
+  "n_per_regime": 20,
+  "n_vehicles": 3,
+  "soc": 0.35,
+  "master_seed": 1,
+  "split": "research_v2/confirmatory",
+  "hypotheses": {
+    "H1_delta": -0.02,
+    "H2_byte_ratio_max": 0.75,
+    "H3_require_positive_vs": [
+      "v2_D_urgency_gate",
+      "v2_E_event"
+    ]
+  },
+  "compute_limited_n": true,
+  "compute_limited_note": "n=20/regime frozen before outcomes; ideal plan was 50/regime",
+  "external_preregistration": false,
+  "protocol": "reports/research_v2/CONFIRMATORY_PROTOCOL.md",
+  "created_utc": "2026-12-06T02:57:28.325702+00:00",
+  "git_head": "16d6f130e0aa08ccefdff747a9b05068a67afffc",
+  "source_sha256": {
+    "src/race_casablanca/policies/dec_rule.py": "ea2a09330c3639f74d7e05f132b0e361baefb04f78280b0653de3de9b3ae087b",
+    "src/race_casablanca/marl/staging.py": "8303e3558aa373c20af7e9eb369ea6bf679cd48f27b058eb7325d4c88a506b51",
+    "src/race_casablanca/marl/seed_banks.py": "2bd454a6b42c8e0eaa31b6570e92fe3c5a0063e61b51b99bd15dc8274b79ec10",
+    "src/race_casablanca/sim/environment.py": "32838029e7f52813527cb6f7cb707b954c42e097277b2fc763503774f23e5735",
+    "scripts/research_v2/eval_dev_pilot.py": "05ff7636fef8c652bd109ee0de4b095fee64ab02a69ce694a3c95edf05528a4f",
+    "configs/research_v2/final_freeze.json": "6021cbe44c1c5d519fd50ec31ff57bc4e84c86864a39f397354cc51e9730540a",
+    "reports/research_v2/CONFIRMATORY_PROTOCOL.md": "7adcfa159a015fc0413d204f3b49a192961e8005d2117d6852d816b2179fac10",
+    "reports/research_v2/stage02_gate.json": "d17426b3abaeb121c0ff53a0620fa2954d53885acc6f23745d26d49239340835"
+  },
+  "status": "FROZEN",
+  "disclosure": "Internal prospective freeze only; no independent custodian salt."
+}
