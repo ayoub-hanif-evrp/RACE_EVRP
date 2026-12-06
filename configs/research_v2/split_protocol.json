@@ -1,0 +1,63 @@
+{
+  "schema_version": "research_v2.split_protocol.v1",
+  "name": "race_evrp_research_v2_splits",
+  "purpose": "Declare v2 development / validation / confirmatory seed namespaces without materializing confirmatory scenarios.",
+  "notes": [
+    "Seeds are namespace digests only; do not generate or inspect confirmatory scenario files until Prompt 03 freeze.",
+    "Historical locked_final / evaluation_v1 banks remain development-contaminated evidence and are not confirmatory.",
+    "Use deterministic SeedSequence / stable_u32 mixing; never Python hash()."
+  ],
+  "rng": {
+    "algorithm": "numpy.random.Generator(PCG64) via SeedSequence",
+    "digest": "sha256-stable_u32 namespaces in race_casablanca.marl.staging.stable_u32"
+  },
+  "splits": {
+    "dev": {
+      "role": "method development, BC/PPO debugging, smoke metrics",
+      "seed_namespace": "research_v2/dev",
+      "seed_range": [30000000, 30999999],
+      "regimes": ["baseline", "peak_stress", "tight_windows", "conflict_dense"],
+      "materialize_scenarios": false,
+      "access": "training_and_tuning_allowed"
+    },
+    "val": {
+      "role": "checkpoint selection and early stopping only",
+      "seed_namespace": "research_v2/val",
+      "seed_range": [31000000, 31099999],
+      "regimes": ["baseline", "peak_stress", "tight_windows", "conflict_dense"],
+      "materialize_scenarios": false,
+      "access": "validation_only",
+      "policy_tuning_on_outcomes_forbidden": true
+    },
+    "confirmatory": {
+      "role": "final untouched evaluation after Prompt 03 freeze",
+      "seed_namespace": "research_v2/confirmatory",
+      "seed_range": [32000000, 32099999],
+      "regimes": ["baseline", "peak_stress", "tight_windows", "conflict_dense"],
+      "materialize_scenarios": false,
+      "generation_forbidden_until": "prompt_03_freeze",
+      "scenarios_materialized": false,
+      "access": "final_only_runner",
+      "training_forbidden": true,
+      "policy_tuning_forbidden": true,
+      "no_access_audit_required": true
+    }
+  },
+  "isolation": {
+    "require_disjoint_seed_ranges": true,
+    "require_content_hash_collision_check_on_materialize": true,
+    "forbid_overlap_with_historical_banks": [
+      "casablanca_release_v1",
+      "evaluation_v1/default",
+      "evaluation_v1/locked_final",
+      "evaluation_v1/solomon_style"
+    ]
+  },
+  "streams": {
+    "demand": "research_v2/stream/demand",
+    "fleet_staging": "research_v2/stream/fleet_staging",
+    "channel": "research_v2/stream/channel",
+    "policy_init": "research_v2/stream/policy_init",
+    "training_rollouts": "research_v2/stream/training_rollouts"
+  }
+}

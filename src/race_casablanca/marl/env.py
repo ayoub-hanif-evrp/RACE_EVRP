@@ -38,9 +38,15 @@ from race_casablanca.coordination.task_bids import (
     compute_self_bid,
     self_should_claim,
 )
+from race_casablanca.marl.staging import stage_vehicles_causal, stable_u32
 from race_casablanca.sim.environment import OnlineSimulator, SimConfig
 from race_casablanca.sim.policy_api import ActionInterface, RestrictedObservation, build_restricted_observation
 from race_casablanca.sim.types import EventType, RequestStatus, VehicleMode
+
+# Cert execution filter: ``local`` = primary (no cross-fleet private state);
+# ``oracle_global`` = historical diagnostic only (not for primary claims).
+CERT_FILTER_LOCAL = "local"
+CERT_FILTER_ORACLE = "oracle_global"
 
 
 K_TASKS = 5
@@ -119,6 +125,8 @@ class RaceMultiAgentEnv:
         charge_cost: float = CHARGE_COST,
         ot_reward: float = OT_REWARD,
         served_late_reward: float = SERVED_LATE_REWARD,
+        cert_filter_mode: str = CERT_FILTER_LOCAL,
+        staging_mode: str = "depot_neighbors",
     ):
         self.scenario_factory = scenario_factory
         self.n_vehicles = int(n_vehicles)
@@ -135,6 +143,18 @@ class RaceMultiAgentEnv:
                 f"claim_resolve_mode must be sequential_native|batched_legacy, got {claim_resolve_mode!r}"
             )
         self.claim_resolve_mode = mode
+        cf = str(cert_filter_mode or CERT_FILTER_LOCAL).strip().lower()
+        if cf not in (CERT_FILTER_LOCAL, CERT_FILTER_ORACLE):
+            raise ValueError(
+                f"cert_filter_mode must be {CERT_FILTER_LOCAL}|{CERT_FILTER_ORACLE}, got {cert_filter_mode!r}"
+            )
+        self.cert_filter_mode = cf
+        sm = str(staging_mode or "depot_neighbors").strip().lower()
+        if sm not in ("depot_neighbors", "all_depot", "legacy_request_snaps"):
+            raise ValueError(
+                f"staging_mode must be depot_neighbors|all_depot|legacy_request_snaps, got {staging_mode!r}"
+            )
+        self.staging_mode = sm
         # C: matched-budget random uses predeclared p (from selective calibration), not post-hoc.
         self.random_send_p = float(random_send_p if matched_send_p is None else matched_send_p)
         self.matched_send_p = float(self.random_send_p)
@@ -238,12 +258,23 @@ class RaceMultiAgentEnv:
             policy=None,
         )
         # Break depot symmetry on conflict stress so peer bids can change owners (G3/G4).
+        # Staging must NOT read unreleased request snap_nodes (research_v2 causality).
         spread = bool(sc.get("spread_vehicles"))
         if not spread:
             meta = sc.get("metadata") or {}
             spread = str(meta.get("regime", "")) == "conflict_dense"
         if spread:
-            self._spread_vehicles_near_requests()
+            if self.staging_mode == "legacy_request_snaps":
+                self._spread_vehicles_near_requests_legacy()
+            else:
+                stage_vehicles_causal(
+                    self.sim,
+                    staging_seed=stable_u32("staging", self.seed, sc.get("scenario_id", "")),
+                    mode=self.staging_mode if self.staging_mode != "all_depot" else "all_depot",
+                )
+        else:
+            # Explicit all-depot baseline when spread is off.
+            stage_vehicles_causal(self.sim, staging_seed=0, mode="all_depot")
         self._agent_ids = list(self.sim.vehicles.keys())
         self._last_served = 0
         self._last_on_time = 0
@@ -287,8 +318,12 @@ class RaceMultiAgentEnv:
         self._decision_t0 = float(self.sim.now_s)
         return self._observe_all(reward=0.0, done=False)
 
-    def _spread_vehicles_near_requests(self) -> None:
-        """Place vehicles near distinct request snaps (depot-symmetry break)."""
+    def _spread_vehicles_near_requests_legacy(self) -> None:
+        """LEGACY / INVALID for primary claims: stages on request snap_nodes.
+
+        Preserved only for reproducing historical top_tier diagnostics. Leaks
+        future request geometry into initial conditions.
+        """
         assert self.sim is not None
         snaps = [
             int(r.snap_node)
@@ -608,7 +643,14 @@ class RaceMultiAgentEnv:
         return self._energy_flex_binding(chk) or self._deadline_or_pending(chk, rid)
 
     def _fleet_sends_for(self, rid: str) -> int:
+        """ORACLE diagnostic: sums private send counters across the fleet."""
         return int(sum(c for (vid, r), c in self._send_counts.items() if r == rid))
+
+    def _local_observed_senders(self, obs: RestrictedObservation, rid: str) -> int:
+        """Count peer senders visible in delivered bids + own prior sends."""
+        peers = (obs.peer_bids or {}).get(rid, {}) or {}
+        own = 1 if self._send_counts.get((obs.vehicle_id, rid), 0) > 0 else 0
+        return int(len(peers) + own)
 
     def _max_sends_per_task(self) -> int:
         # F: single cert per (vehicle, request) — cuts resend bytes while opening
@@ -618,11 +660,46 @@ class RaceMultiAgentEnv:
         return int(MAX_SENDS_PER_TASK)
 
     def _task_needs_energy_cert(self, obs: RestrictedObservation, task, chk) -> bool:
-        """F execute filter: send when coordination/energy is decision-relevant.
+        """F execute filter dispatcher: local (primary) vs oracle_global (diagnostic)."""
+        if self.cert_filter_mode == CERT_FILTER_ORACLE:
+            return self._task_needs_energy_cert_oracle(obs, task, chk)
+        return self._task_needs_energy_cert_local(obs, task, chk)
 
-        Opening wave (contested): best-travel free opener + one peer echo (cap 2).
-        Fleet-wide ≤2 certs per request (energy-binding used to flood because low
-        flex made every agent "binding"). Deadline/pending may exceed that cap.
+    def _task_needs_energy_cert_local(self, obs: RestrictedObservation, task, chk) -> bool:
+        """Primary F filter: only own insertion + delivered peer bids + local counters.
+
+        No cross-fleet feasibility count, best-travel opener, or private fleet totals.
+        Contestedness inferred from delivered peer bids; opening throttled by a
+        deterministic public hash of (vehicle_id, request_id).
+        """
+        rid = task.request_id
+        peer_senders = (obs.peer_bids or {}).get(rid, {}) or {}
+        n_peers = len(peer_senders)
+        own_sends = int(self._send_counts.get((obs.vehicle_id, rid), 0))
+        if own_sends >= self._max_sends_per_task():
+            return False
+        urgent = self._deadline_or_pending(chk, rid)
+        flex_bind = self._energy_flex_binding(chk)
+        pending = bool(
+            self.sim is not None
+            and rid in getattr(self.sim, "_pending_assign_requests", set())
+        )
+        observed = self._local_observed_senders(obs, rid)
+        # Local soft cap: if ≥2 peer bids already delivered, suppress unless pending.
+        if n_peers >= 2 and not pending:
+            return False
+        if pending or urgent or flex_bind:
+            return True
+        if n_peers >= 1:
+            # Echo when a peer opened and we are still under local observation cap.
+            return observed < 2
+        # Opening with no peer info: deterministic public backoff (not private travel).
+        return (stable_u32("open", obs.vehicle_id, rid) % 3) == 0
+
+    def _task_needs_energy_cert_oracle(self, obs: RestrictedObservation, task, chk) -> bool:
+        """ORACLE / historical diagnostic — uses private cross-fleet state.
+
+        Not permitted for primary research_v2 claims. Retained for comparison.
         """
         rid = task.request_id
         n_step = int(self._step_open_count.get(rid, 0))
@@ -639,9 +716,6 @@ class RaceMultiAgentEnv:
             and rid in getattr(self.sim, "_pending_assign_requests", set())
         )
 
-        # Fleet-wide ≤2 certs/request. Deadline slack must NOT bypass this under
-        # energy_binding (low SOC makes slack look "urgent" for everyone → br≈0.88).
-        # Only an in-flight pending assign may exceed the budget.
         if fleet >= 2 and not pending:
             return False
 
@@ -651,10 +725,7 @@ class RaceMultiAgentEnv:
             if n_step < 1:
                 if is_best:
                     return True
-                # Non-best opener: deadline/pending only — low flex is universal
-                # under energy_binding and would always open a second slot.
                 return bool(contested and urgent)
-            # Second slot: peer echo, urgent, or best catching up — not flex alone.
             return bool(peer_senders or urgent or is_best)
 
         if peer_senders and fleet < 2:
@@ -970,29 +1041,34 @@ class RaceMultiAgentEnv:
     def step(self, actions: dict[str, tuple[int, int] | int]) -> dict[str, AgentStep]:
         assert self.sim is not None
         self._n_decisions += 1
-        # Freeze fleet-wide open counts for F cert filter (same-step peers).
+        # Freeze fleet-wide open counts (oracle diagnostic only).
         opens: dict[str, int] = {}
         for (_vid, rid), c in self._send_counts.items():
             opens[rid] = opens.get(rid, 0) + int(c)
         self._opens_at_step_start = opens
         self._step_open_count = {}
-        # Contested map + best-travel opener per request (free-opener priority).
-        feas: dict[str, int] = {}
-        best_travel: dict[str, tuple[float, str]] = {}
-        for vid, obs0 in self._pending_obs.items():
-            act0 = ActionInterface(self.sim, actor_vehicle_id=vid)
-            for t0 in obs0.announced:
-                chk0 = act0.check_insertion(vid, t0.request_id)
-                if not chk0.feasible:
-                    continue
-                rid0 = t0.request_id
-                feas[rid0] = feas.get(rid0, 0) + 1
-                tr0 = float(chk0.marginal_travel_s if chk0.marginal_travel_s is not None else 1e18)
-                prev = best_travel.get(rid0)
-                if prev is None or tr0 < prev[0] or (tr0 == prev[0] and vid < prev[1]):
-                    best_travel[rid0] = (tr0, vid)
-        self._step_feasible_count = feas
-        self._step_best_opener = {rid0: vid for rid0, (_tr, vid) in best_travel.items()}
+        self._step_feasible_count = {}
+        self._step_best_opener = {}
+        # Cross-fleet feasibility / best-opener maps: ORACLE path only.
+        if self.cert_filter_mode == CERT_FILTER_ORACLE:
+            feas: dict[str, int] = {}
+            best_travel: dict[str, tuple[float, str]] = {}
+            for vid, obs0 in self._pending_obs.items():
+                act0 = ActionInterface(self.sim, actor_vehicle_id=vid)
+                for t0 in obs0.announced:
+                    chk0 = act0.check_insertion(vid, t0.request_id)
+                    if not chk0.feasible:
+                        continue
+                    rid0 = t0.request_id
+                    feas[rid0] = feas.get(rid0, 0) + 1
+                    tr0 = float(
+                        chk0.marginal_travel_s if chk0.marginal_travel_s is not None else 1e18
+                    )
+                    prev = best_travel.get(rid0)
+                    if prev is None or tr0 < prev[0] or (tr0 == prev[0] and vid < prev[1]):
+                        best_travel[rid0] = (tr0, vid)
+            self._step_feasible_count = feas
+            self._step_best_opener = {rid0: vid for rid0, (_tr, vid) in best_travel.items()}
         t_before = float(self.sim.now_s)
         msgs_before = int(self.sim.n_bid_messages)
         bytes_before = int(getattr(self.sim, "n_bid_bytes", 0) or 0)
@@ -1047,23 +1123,9 @@ class RaceMultiAgentEnv:
                 self._last_executed_comm[vid] = int(prop["comm_proposed"])
                 self._last_comm_learnable[vid] = False
         else:
-            # Best-travel agents first so the free opener slot is not consumed by
-            # a lex-earlier weak bidder (multi-seed G4).
-            def _comm_sort_key(vid: str) -> tuple[float, str]:
-                prop = proposals[vid]
-                ca = int(prop["comm_proposed"])
-                tasks = prop["tasks"]
-                if 0 <= ca < len(tasks):
-                    rid = tasks[ca].request_id
-                    if self._step_best_opener.get(rid) == vid:
-                        return (0.0, vid)
-                    act = ActionInterface(self.sim, actor_vehicle_id=vid)
-                    chk = act.check_insertion(vid, rid)
-                    tr = float(chk.marginal_travel_s if chk.marginal_travel_s is not None else 1e18)
-                    return (tr, vid)
-                return (1e18, vid)
-
-            for vid in sorted(proposals.keys(), key=_comm_sort_key):
+            # Public deterministic order only (vehicle_id). Private travel-cost
+            # priority is oracle leakage and is not used on the primary path.
+            for vid in sorted(proposals.keys()):
                 prop = proposals[vid]
                 exec_comm, learnable = self._resolve_comm_action(
                     vid, prop["comm_proposed"], prop["tasks"], prop["obs"]

@@ -11,20 +11,19 @@ from race_casablanca.exact.charge_commit_enum import (
 )
 from race_casablanca.marl.episode_sampler import ProceduralEpisodeGenerator
 from race_casablanca.marl.seed_banks import episode_train_seed
+from race_casablanca.marl.staging import stage_vehicles_causal, stable_u32
 from race_casablanca.policies import RaceCooperativePolicy
 from race_casablanca.sim.energy import EnergyModel
 from race_casablanca.sim.environment import OnlineSimulator, SimConfig
 from race_casablanca.sim.types import RequestStatus
 
 
-def _spread_vehicles_near_requests(sim: OnlineSimulator) -> None:
-    snaps = [int(r.snap_node) for r in sim.requests.values() if r.snap_node is not None]
-    if not snaps:
-        return
-    for i, vid in enumerate(sim.vehicles.keys()):
-        v = sim.vehicles[vid]
-        v.node = int(snaps[i % len(snaps)])
-        v.ready_s = float(sim.now_s)
+def _spread_vehicles_near_requests(sim: OnlineSimulator, *, staging_seed: int = 0) -> None:
+    stage_vehicles_causal(
+        sim,
+        staging_seed=stable_u32("g5_staging", staging_seed, sim.scenario_id),
+        mode="depot_neighbors",
+    )
 
 
 def nl_taper_costs(*, soc_from: float = 0.28) -> dict[str, float]:
@@ -108,7 +107,7 @@ def _run_native_charge(
         policy=pol,
     )
     if spread_vehicles:
-        _spread_vehicles_near_requests(sim)
+        _spread_vehicles_near_requests(sim, staging_seed=int(seed))
     m = sim.run().to_dict()
     charge_s = float(sum(float(getattr(v, "charge_duration_s", 0.0) or 0.0) for v in sim.vehicles.values()))
     energy_kwh = float(

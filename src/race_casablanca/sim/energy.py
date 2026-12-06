@@ -1,6 +1,6 @@
 """Energy model with non-linear (piecewise-linear SOC–time) depot charging.
 
-Charging follows a concave CC–CV style curve: early SOC rises faster, then
+Charging follows a CC–CV style curve (power declines in CV): early SOC rises faster, then
 tapers near full. Duration depends on start and end SOC, not ΔkWh / constant kW.
 
 Disturbances for consumption are synthetic Stage-2 parameters, not measured

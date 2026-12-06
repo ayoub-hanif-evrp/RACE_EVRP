@@ -11,6 +11,7 @@ from race_casablanca.policies.race_cert_hybrid import RaceCertHybridPolicy, make
 from race_casablanca.policies.race_rh import RaceRollingHorizonPolicy
 from race_casablanca.policies.rolling_horizon import RollingHorizonPolicy
 from race_casablanca.policies.service_first_rh import ServiceFirstRollingHorizonPolicy
+from race_casablanca.policies.dec_rule import DECRuleConfig, DECRulePolicy
 
 __all__ = [
     "ChargingController",
@@ -25,4 +26,6 @@ __all__ = [
     "RaceCertHybridPolicy",
     "make_hybrid",
     "OneStepRolloutPolicy",
+    "DECRuleConfig",
+    "DECRulePolicy",
 ]

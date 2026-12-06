@@ -140,8 +140,12 @@ class ProceduralEpisodeGenerator:
             load_network=load_network,
         )
 
-    def generate_requests_frame(self, regime: str, seed: int) -> pd.DataFrame:
-        assert_train_seed_allowed(seed)
+    def generate_requests_frame(
+        self, regime: str, seed: int, *, seed_bank: str = "train"
+    ) -> pd.DataFrame:
+        from race_casablanca.marl.seed_banks import assert_generator_seed_allowed
+
+        assert_generator_seed_allowed(seed, bank=seed_bank)
         if regime not in self.config["regimes"]:
             raise KeyError(f"Unknown regime {regime}")
         regime_cfg = dict(self.config["regimes"][regime])
@@ -164,10 +168,13 @@ class ProceduralEpisodeGenerator:
         episode_index: int | None = None,
         energy_binding: bool = False,
         initial_soc: float | None = None,
+        seed_bank: str = "train",
     ) -> dict:
-        seed = assert_train_seed_allowed(seed)
+        from race_casablanca.marl.seed_banks import assert_generator_seed_allowed
+
+        seed = assert_generator_seed_allowed(seed, bank=seed_bank)
         regime_cfg = dict(self.config["regimes"][regime])
-        req_df = self.generate_requests_frame(regime, seed)
+        req_df = self.generate_requests_frame(regime, seed, seed_bank=seed_bank)
         requests = _requests_from_frame(req_df)
         fleet = dict(self.fleet)
         fleet["n_vehicles"] = int(n_vehicles)

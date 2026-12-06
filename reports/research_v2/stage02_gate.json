@@ -1,0 +1,60 @@
+{
+  "schema_version": "research_v2.stage02_gate.v1",
+  "route": "READY_FOR_STAGE03_R",
+  "ready_for_stage03": true,
+  "stage01_still_pass": true,
+  "candidate_method_id": "v2_I_dec_rule",
+  "primary_comparators": [
+    "v2_A_no_comm",
+    "v2_B_full_comm",
+    "v2_D_urgency_gate",
+    "v2_E_event"
+  ],
+  "excluded_comparators": {
+    "v2_C_random_matched": "zero bytes on all 96 cells — calibration failure",
+    "v2_J_dec_learned": "not trained; route L unavailable"
+  },
+  "development_run_id": "stage02_dev_pilot_v1",
+  "gates": {
+    "S2_preflight_stage01": {
+      "status": "PASS",
+      "command": "python scripts/research_v2/validate_stage01_gates.py"
+    },
+    "S2_novelty_and_formulation": {"status": "PASS"},
+    "S2_dec_rule_implemented": {"status": "PASS"},
+    "S2_fair_design_docs": {"status": "PASS"},
+    "S2_development_matrix": {
+      "status": "PASS",
+      "evidence": [
+        "data/casablanca/online_results/research_v2/stage02_dev_pilot_v1/summary.json",
+        "data/casablanca/online_results/research_v2/stage02_dev_pilot_v1/rows.json",
+        "data/casablanca/online_results/research_v2/stage02_dev_pilot_v1/paired_analysis.json",
+        "reports/research_v2/DEVELOPMENT_RESULTS.md"
+      ],
+      "explanation": "576/576 jobs; I beats D/E on OT with fewer bytes; ~16% of B bytes."
+    },
+    "S2_learned_candidate": {
+      "status": "NOT_RUN",
+      "explanation": "DEC-learned not trained; route L closed."
+    },
+    "S2_route_selection": {
+      "status": "PASS",
+      "route": "R",
+      "explanation": "Rule-centered path selected from development Pareto evidence."
+    }
+  },
+  "artifacts": [
+    "reports/research_v2/NOVELTY_MATRIX.md",
+    "reports/research_v2/METHOD_FORMULATION.md",
+    "reports/research_v2/BASELINE_FAIRNESS.md",
+    "reports/research_v2/MECHANISM_CAUSAL_ANALYSIS.md",
+    "reports/research_v2/TRAINING_AND_VALIDATION.md",
+    "reports/research_v2/DEVELOPMENT_RESULTS.md",
+    "reports/research_v2/STATISTICAL_PLAN.md",
+    "reports/research_v2/SCALING_AND_GENERALIZATION_PLAN.md",
+    "reports/research_v2/STAGE02_HANDOFF.md",
+    "reports/research_v2/stage02_gate.json",
+    "configs/research_v2/method_registry.json",
+    "data/casablanca/online_results/research_v2/stage02_dev_pilot_v1/summary.json"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "schema_version": "research_v2.run_manifest.v1",
+  "run_id": "stage01_smoke_init",
+  "split": "dev",
+  "config": "C:/Users/AYOUB/OneDrive - EMSI/Bureau/PHD_WORK/RACE/configs/research_v2/split_protocol.json",
+  "config_sha256": "7d2f93b72ee58393fcb9a87707a5711ea29cb3fea17cb1ea698e9eb2060db9b9",
+  "git_head": "75d8394d9d71e9799ec4b4e47c9c248383113025",
+  "created_utc": "2026-12-06T01:03:30.058155+00:00",
+  "status": "initialized",
+  "note": "Stage 01 skeleton \u2014 no confirmatory evaluation; no policy training here."
+}

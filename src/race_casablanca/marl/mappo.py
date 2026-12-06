@@ -1,8 +1,10 @@
 """Parameter-shared MAPPO trainer with time-indexed GAE (Yu et al. 2022 CTDE).
 
-Stage 8.2: store *executed* communication actions. For B/C (external comm),
-comm_learnable=0 so PPO does not apply likelihood ratios / entropy to
-unexecuted sampled communication actions.
+research_v2: PPO likelihood uses *sampled/proposed* actions and their masked
+log-probs at decision time. The safety/communication shield is part of the
+environment map e=g(s,a); overrides do not replace the behavior-policy action
+in the ratio. For B/C (external comm), comm_learnable=0 so PPO does not apply
+likelihood ratios / entropy to externally controlled heads.
 """
 
 from __future__ import annotations
@@ -117,28 +119,16 @@ class MAPPOTrainer:
             team_reward = float(list(next_steps.values())[0].reward)
             elapsed = float(list(next_steps.values())[0].info.get("elapsed_s", 1.0))
 
-            # Use *executed* communication actions; zero logprob if not learnable.
-            exec_comm = []
-            exec_comm_logps = []
+            # Store *proposed* (sampled) actions + log-probs for PPO. Executed
+            # overrides are recorded in info for diagnostics only.
             learnable = []
             for i, vid in enumerate(agent_ids):
                 info = next_steps[vid].info
-                ec = int(info.get("executed_comm", proposed_comm[i]))
                 learn = bool(info.get("comm_learnable", not self.env.comm_externally_controlled))
-                exec_comm.append(ec)
-                if learn and ec == proposed_comm[i]:
-                    exec_comm_logps.append(proposed_comm_logps[i])
-                elif learn:
-                    # Recompute logprob for executed action under the same policy.
-                    o = torch.as_tensor(obs_rows[i], dtype=torch.float32, device=self.device).unsqueeze(0)
-                    om = torch.as_tensor(op_masks[i], dtype=torch.float32, device=self.device).unsqueeze(0)
-                    cm = torch.as_tensor(comm_masks[i], dtype=torch.float32, device=self.device).unsqueeze(0)
-                    _, clog = self.actor(o, om, cm)
-                    dist = Categorical(logits=clog)
-                    exec_comm_logps.append(float(dist.log_prob(torch.tensor(ec, device=self.device)).item()))
-                else:
-                    exec_comm_logps.append(0.0)
                 learnable.append(1.0 if learn else 0.0)
+                # Keep diagnostics available without mutating buffer actions.
+                info["proposed_comm"] = int(proposed_comm[i])
+                info["proposed_comm_logprob"] = float(proposed_comm_logps[i])
 
             # Natural terminal → dones=1 (cuts GAE). Budget cut → truncs=1.
             # Mid-buffer episode end + reset is covered by dones=1 so the next
@@ -147,9 +137,9 @@ class MAPPOTrainer:
                 obs_arr,
                 gobs,
                 np.asarray(op_actions),
-                np.asarray(exec_comm),
+                np.asarray(proposed_comm),
                 np.asarray(op_logps),
-                np.asarray(exec_comm_logps),
+                np.asarray(proposed_comm_logps),
                 team_reward,
                 float(done and not trunc),
                 float(trunc),
@@ -209,7 +199,7 @@ class MAPPOTrainer:
             else:
                 op_w = torch.ones_like(learn)
 
-            # Likelihood uses only executed, learnable actions.
+            # Likelihood uses sampled/proposed actions of learned heads only.
             old_logp = op_w * data["op_logprobs"] + learn * data["comm_logprobs"]
             new_logp = op_w * new_op_logp + learn * new_comm_logp
             ratio = torch.exp(new_logp - old_logp)

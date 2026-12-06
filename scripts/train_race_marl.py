@@ -287,8 +287,11 @@ def main() -> int:
         ),
     }
     meta_path = out.with_suffix(".json")
-    meta_path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
-    print(json.dumps({k: meta[k] for k in meta if k != "logs"}, indent=2), flush=True)
+    meta_path.write_text(json.dumps(meta, indent=2, allow_nan=False), encoding="utf-8")
+    print(
+        json.dumps({k: meta[k] for k in meta if k != "logs"}, indent=2, allow_nan=False),
+        flush=True,
+    )
     if not changed:
         raise SystemExit("FAIL: actor parameters did not change — not real training")
     print(f"PASS training -> {out}", flush=True)

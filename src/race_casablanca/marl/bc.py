@@ -616,7 +616,9 @@ def behavior_clone(
         loss.backward()
         opt.step()
         v = float(loss.item())
-        losses.append(v if v == v and abs(v) != float("inf") else float("nan"))
+        if not (v == v and abs(v) != float("inf")):
+            raise RuntimeError(f"non-finite BC loss: {v!r}")
+        losses.append(v)
     return losses
 
 
@@ -625,7 +627,7 @@ def evaluate_bc_accuracy(
     batch: dict[str, np.ndarray],
     *,
     device: str | torch.device = "cpu",
-) -> dict[str, float]:
+) -> dict[str, float | None | str | int]:
     device = torch.device(device)
     actor = actor.to(device)
     actor.eval()
@@ -642,14 +644,19 @@ def evaluate_bc_accuracy(
         comm_acc = float((comm_pred == comm).float().mean().item())
         charge_mask = op == OP_CHARGE
         if charge_mask.any():
-            charge_acc = float((op_pred[charge_mask] == op[charge_mask]).float().mean().item())
+            charge_acc: float | None = float(
+                (op_pred[charge_mask] == op[charge_mask]).float().mean().item()
+            )
+            charge_reason = "ok"
         else:
-            charge_acc = float("nan")
+            charge_acc = None
+            charge_reason = "empty_charge_label_set"
     return {
         "op_accuracy": op_acc,
         "comm_accuracy": comm_acc,
         "charge_accuracy": charge_acc,
-        "n": float(len(batch["op"])),
+        "charge_accuracy_reason": charge_reason,
+        "n": int(len(batch["op"])),
         "teacher": str(batch.get("teacher", "")),
     }
 

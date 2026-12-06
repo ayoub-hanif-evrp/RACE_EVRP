@@ -6,22 +6,19 @@ from copy import deepcopy
 from typing import Any
 
 from race_casablanca.marl.episode_sampler import ProceduralEpisodeGenerator
+from race_casablanca.marl.staging import stage_vehicles_causal, stable_u32
 from race_casablanca.policies import RaceCooperativePolicy
 from race_casablanca.sim.environment import OnlineSimulator, SimConfig
 from race_casablanca.sim.types import RequestStatus
 
 
-def _spread_vehicles_near_requests(sim: OnlineSimulator) -> None:
-    """Break depot-symmetry so peer bids can change owners (G3 load-bearing)."""
-    snaps = [int(r.snap_node) for r in sim.requests.values() if r.snap_node is not None]
-    if not snaps:
-        return
-    vids = list(sim.vehicles.keys())
-    for i, vid in enumerate(vids):
-        node = snaps[i % len(snaps)]
-        v = sim.vehicles[vid]
-        v.node = int(node)
-        v.ready_s = float(sim.now_s)
+def _spread_vehicles_near_requests(sim: OnlineSimulator, *, staging_seed: int = 0) -> None:
+    """Causal depot-neighborhood staging (no unreleased request geometry)."""
+    stage_vehicles_causal(
+        sim,
+        staging_seed=stable_u32("g3_staging", staging_seed, sim.scenario_id),
+        mode="depot_neighbors",
+    )
 
 
 def _run_native(
@@ -63,7 +60,7 @@ def _run_native(
         policy=pol,
     )
     if spread_vehicles:
-        _spread_vehicles_near_requests(sim)
+        _spread_vehicles_near_requests(sim, staging_seed=int(seed))
     m = sim.run().to_dict()
     return {
         "on_time_rate_all": float(m["on_time_rate_all"]),

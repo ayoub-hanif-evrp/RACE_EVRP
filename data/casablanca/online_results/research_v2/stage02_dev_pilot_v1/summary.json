@@ -1,0 +1,69 @@
+{
+  "run_id": "stage02_dev_pilot_v1",
+  "split": "research_v2/dev",
+  "created_utc": "2026-12-06T02:55:55.043857+00:00",
+  "n_planned": 576,
+  "n_completed": 576,
+  "n_failed": 0,
+  "wall_s": 6223.598021900005,
+  "methods": [
+    "v2_A_no_comm",
+    "v2_B_full_comm",
+    "v2_C_random_matched",
+    "v2_D_urgency_gate",
+    "v2_E_event",
+    "v2_I_dec_rule"
+  ],
+  "regimes": [
+    "baseline",
+    "conflict_dense",
+    "peak_stress",
+    "tight_windows"
+  ],
+  "delays": [
+    0.0,
+    30.0
+  ],
+  "n_per_regime": 12,
+  "by_method": {
+    "v2_A_no_comm": {
+      "n": 96,
+      "mean_ot": 0.7453993055555556,
+      "mean_bytes": 0.0
+    },
+    "v2_B_full_comm": {
+      "n": 96,
+      "mean_ot": 0.7479166666666667,
+      "mean_bytes": 331151.5416666667
+    },
+    "v2_C_random_matched": {
+      "n": 96,
+      "mean_ot": 0.7447916666666666,
+      "mean_bytes": 0.0
+    },
+    "v2_D_urgency_gate": {
+      "n": 96,
+      "mean_ot": 0.7394965277777779,
+      "mean_bytes": 112077.5625
+    },
+    "v2_E_event": {
+      "n": 96,
+      "mean_ot": 0.73984375,
+      "mean_bytes": 63867.9375
+    },
+    "v2_I_dec_rule": {
+      "n": 96,
+      "mean_ot": 0.751388888888889,
+      "mean_bytes": 25240.854166666668
+    }
+  },
+  "paired": {
+    "n": 96,
+    "mean_I_minus_A_ot": 0.005989583333333337,
+    "mean_I_minus_B_ot": 0.0034722222222222207,
+    "mean_B_minus_A_ot": 0.0025173611111111165,
+    "mean_I_bytes": 25240.854166666668,
+    "mean_B_bytes": 331151.5416666667
+  },
+  "rows_sha256": "a93a464ed2130596eb32ae04bc6a917a196674dd1d868f16add877d3b732b9f7"
+}

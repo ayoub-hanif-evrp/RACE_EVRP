@@ -37,6 +37,11 @@ TRAIN_SEED_RANGE = (10_000_000, 19_999_999)
 # Solomon-style procedural train seeds (C/R/RC × sizes); disjoint from above.
 SOLOMON_TRAIN_SEED_RANGE = (20_000_000, 29_999_999)
 
+# research_v2 split namespaces (Prompt 01/02); confirmatory locked until Prompt 03.
+RESEARCH_V2_DEV_SEED_RANGE = (30_000_000, 30_999_999)
+RESEARCH_V2_VAL_SEED_RANGE = (31_000_000, 31_999_999)
+RESEARCH_V2_CONFIRMATORY_SEED_RANGE = (32_000_000, 32_999_999)
+
 # Organized solomon_style eval seeds live around 3001+ (see generate script).
 SOLOMON_EVAL_SEED_MIN = 3001
 SOLOMON_EVAL_SEED_MAX = 9999
@@ -64,6 +69,31 @@ def assert_train_seed_allowed(seed: int) -> int:
     return s
 
 
+def assert_generator_seed_allowed(seed: int, *, bank: str = "train") -> int:
+    """Allow train or research_v2 development/validation banks; block confirmatory."""
+    s = int(seed)
+    if is_forbidden_train_seed(s):
+        raise ValueError(f"Seed {s} collides with a reserved evaluation bank")
+    b = str(bank).strip().lower()
+    if b in ("train", "procedural_train"):
+        return assert_train_seed_allowed(s)
+    if b in ("research_v2/dev", "dev"):
+        lo, hi = RESEARCH_V2_DEV_SEED_RANGE
+        if not (lo <= s <= hi):
+            raise ValueError(f"Dev seed {s} outside research_v2/dev range [{lo}, {hi}]")
+        return s
+    if b in ("research_v2/val", "val"):
+        lo, hi = RESEARCH_V2_VAL_SEED_RANGE
+        if not (lo <= s <= hi):
+            raise ValueError(f"Val seed {s} outside research_v2/val range [{lo}, {hi}]")
+        return s
+    if b in ("research_v2/confirmatory", "confirmatory"):
+        raise ValueError(
+            "Confirmatory seed bank is locked until Prompt 03 freeze; refusing generation."
+        )
+    raise ValueError(f"Unknown seed bank {bank!r}")
+
+
 def episode_train_seed(master_seed: int, episode_index: int) -> int:
     """Deterministic unique seed in TRAIN_SEED_RANGE for (master, episode)."""
     lo, hi = TRAIN_SEED_RANGE
@@ -71,6 +101,21 @@ def episode_train_seed(master_seed: int, episode_index: int) -> int:
     # Mix master and episode; stay inside range.
     mixed = (int(master_seed) * 1_000_003 + int(episode_index) * 97_421 + 17) % span
     return assert_train_seed_allowed(lo + mixed)
+
+
+def episode_research_v2_seed(
+    master_seed: int, episode_index: int, *, bank: str = "research_v2/dev"
+) -> int:
+    """Deterministic seed in research_v2/dev or /val ranges."""
+    if bank in ("research_v2/dev", "dev"):
+        lo, hi = RESEARCH_V2_DEV_SEED_RANGE
+    elif bank in ("research_v2/val", "val"):
+        lo, hi = RESEARCH_V2_VAL_SEED_RANGE
+    else:
+        raise ValueError(f"episode_research_v2_seed bank must be dev|val, got {bank!r}")
+    span = hi - lo + 1
+    mixed = (int(master_seed) * 1_000_003 + int(episode_index) * 97_421 + 19) % span
+    return assert_generator_seed_allowed(lo + mixed, bank=bank)
 
 
 def solomon_train_seed(master_seed: int, episode_index: int) -> int:

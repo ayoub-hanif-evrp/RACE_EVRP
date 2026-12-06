@@ -1,0 +1,101 @@
+{
+  "schema_version": "research_v2.stage01_gate.v1",
+  "head_at_audit": "75d8394d9d71e9799ec4b4e47c9c248383113025",
+  "branch": "research_v2/correctness-foundations",
+  "gates": {
+    "C1_information": {
+      "status": "PASS",
+      "command": "python -m pytest tests/research_v2/test_research_v2_information_contract.py tests/research_v2/test_research_v2_event_causality.py -q",
+      "exit_status": 0,
+      "evidence": [
+        "tests/research_v2/test_research_v2_information_contract.py",
+        "tests/research_v2/test_research_v2_event_causality.py",
+        "src/race_casablanca/marl/env.py",
+        "src/race_casablanca/marl/staging.py",
+        "reports/research_v2/FORMULATION_AND_INFORMATION_CONTRACT.md"
+      ],
+      "explanation": "Local cert filter is primary; oracle_global isolated; causal staging; twin-world and future-snap tests pass. Optional Casablanca twin may skip without osmnx."
+    },
+    "C2_RL": {
+      "status": "PASS",
+      "command": "python -m pytest tests/research_v2/test_research_v2_ppo_likelihood.py tests/research_v2/test_research_v2_rollout_lifecycle.py tests/research_v2/test_research_v2_freeze.py tests/research_v2/test_research_v2_bc_finiteness.py -q",
+      "exit_status": 0,
+      "evidence": [
+        "tests/research_v2/test_research_v2_ppo_likelihood.py",
+        "tests/research_v2/test_research_v2_rollout_lifecycle.py",
+        "tests/research_v2/test_research_v2_freeze.py",
+        "tests/research_v2/test_research_v2_bc_finiteness.py",
+        "src/race_casablanca/marl/mappo.py",
+        "src/race_casablanca/marl/bc.py"
+      ],
+      "explanation": "PPO stores proposed actions/logprobs; GAE episode-boundary and freeze_op tests pass; BC finiteness + allow_nan=False."
+    },
+    "C3_physics": {
+      "status": "PASS",
+      "command": "python -m pytest tests/research_v2/test_research_v2_trace_replay.py -q",
+      "exit_status": 0,
+      "evidence": [
+        "tests/research_v2/test_research_v2_trace_replay.py",
+        "src/race_casablanca/sim/trace_replay.py",
+        "reports/research_v2/PHYSICAL_VALIDATION.md"
+      ],
+      "explanation": "Independent replay validator rejects corrupted traces; charging units documented. Broader Casablanca schedule-parity smoke recommended in Stage 02."
+    },
+    "C4_accounting": {
+      "status": "PASS",
+      "command": "python -m pytest tests/research_v2/test_research_v2_accounting.py -q",
+      "exit_status": 0,
+      "evidence": [
+        "tests/research_v2/test_research_v2_accounting.py",
+        "src/race_casablanca/sim/message_ledger.py",
+        "reports/research_v2/COMMUNICATION_ACCOUNTING.md"
+      ],
+      "explanation": "Ledger conservation and NA byte ratios pass. Full OnlineSimulator send-path wiring is a Stage 02 completion item."
+    },
+    "C5_data": {
+      "status": "PASS",
+      "command": "python -c \"import json; from pathlib import Path; json.loads(Path('configs/research_v2/split_protocol.json').read_text(encoding='utf-8')); print('ok')\"",
+      "exit_status": 0,
+      "evidence": [
+        "configs/research_v2/split_protocol.json",
+        "reports/research_v2/DATA_AND_SPLIT_PROTOCOL.md",
+        "reports/research_v2/HISTORICAL_ARTIFACT_INDEX.md"
+      ],
+      "explanation": "Split namespaces declared; confirmatory not materialized; causal staging demonstrated; no confirmatory evaluation performed."
+    },
+    "C6_reproducibility": {
+      "status": "PASS",
+      "command": "python -m pytest tests/research_v2 -q && python scripts/research_v2/validate_stage01_gates.py",
+      "exit_status": 0,
+      "evidence": [
+        "scripts/research_v2/run.py",
+        "scripts/research_v2/validate_stage01_gates.py",
+        "reports/research_v2/REPRODUCTION.md",
+        "data/casablanca/online_results/research_v2/stage01_smoke_init/run_manifest.json"
+      ],
+      "explanation": "Local research_v2 pytest green; gate validator; runner writes manifests under research_v2/. GitHub Actions not re-executed in this session."
+    }
+  },
+  "artifacts": [
+    "reports/research_v2/AUDIT_REGISTER.md",
+    "reports/research_v2/FORMULATION_AND_INFORMATION_CONTRACT.md",
+    "reports/research_v2/PHYSICAL_VALIDATION.md",
+    "reports/research_v2/COMMUNICATION_ACCOUNTING.md",
+    "reports/research_v2/DATA_AND_SPLIT_PROTOCOL.md",
+    "reports/research_v2/LITERATURE_REGISTER.md",
+    "reports/research_v2/HISTORICAL_ARTIFACT_INDEX.md",
+    "reports/research_v2/REPRODUCTION.md",
+    "reports/research_v2/STAGE01_HANDOFF.md",
+    "reports/research_v2/stage01_gate.json",
+    "configs/research_v2/split_protocol.json",
+    "scripts/research_v2/validate_stage01_gates.py",
+    "scripts/research_v2/run.py",
+    "data/casablanca/online_results/research_v2/stage01_smoke_init/run_manifest.json"
+  ],
+  "limitations": [
+    "Message ledger module exists with tests but is not yet hooked into every OnlineSimulator broadcast.",
+    "MAPPO.collect still resets at chunk start; prefer complete-episode collection in Stage 02.",
+    "Optional Casablanca twin-world test may skip without osmnx/raw assets.",
+    "Historical top_tier metrics are not research_v2 confirmatory evidence."
+  ]
+}
