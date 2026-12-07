@@ -1,0 +1,417 @@
+{
+  "schema_version": "research_v2.dec_learned_train.v1",
+  "seed": 1,
+  "feature_names": [
+    "bias",
+    "urgent_lt_deadline_slack",
+    "energy_tight_lt_flex",
+    "peer_bids_norm",
+    "deadline_slack_norm",
+    "energy_flex_norm",
+    "n_announced_norm",
+    "soc"
+  ],
+  "bootstrap_unique_items": 120,
+  "bc_accuracy_on_all_gate_decisions": 0.7812287463160281,
+  "hyperparameters": {
+    "lambda_bytes_per_1e5": 0.02,
+    "adv_scale": 0.01,
+    "adv_clip": 3.0,
+    "batch_k": 8,
+    "iters": 40,
+    "lr": 0.5,
+    "anchor_mu": 0.01,
+    "checkpoints": [
+      0,
+      20,
+      40
+    ],
+    "val_episodes_per_regime_for_selection": 10,
+    "bc_l2": 0.001,
+    "bc_iters": 3000,
+    "bc_lr": 0.5
+  },
+  "train_episodes_learned": 320,
+  "checkpoints": [
+    {
+      "iteration": 0,
+      "weights": [
+        -0.507058562563519,
+        4.319294186552355,
+        0.9213716635712005,
+        5.35172887682873,
+        -0.056457780476176375,
+        -0.0923700931755005,
+        0.031877977914851606,
+        -0.11820140860681809
+      ],
+      "val": {
+        "n": 80,
+        "mean_reward": 0.7493365483333333,
+        "mean_ot": 0.7517708333333333,
+        "mean_bytes": 12171.425
+      }
+    },
+    {
+      "iteration": 20,
+      "weights": [
+        -0.6975093589385994,
+        4.304228972575682,
+        0.9318254673665602,
+        5.351825442021716,
+        -0.1125364373349436,
+        -0.23738578126177637,
+        -0.0034736646967334075,
+        -0.30146930812562106
+      ],
+      "val": {
+        "n": 80,
+        "mean_reward": 0.7494013983333334,
+        "mean_ot": 0.7517708333333333,
+        "mean_bytes": 11847.175
+      }
+    },
+    {
+      "iteration": 40,
+      "weights": [
+        -0.6416785473465138,
+        4.323224610336018,
+        0.9365732314554474,
+        5.354378282594706,
+        -0.07559263176789736,
+        -0.19040166178640763,
+        0.004872792375844916,
+        -0.2421583316537883
+      ],
+      "val": {
+        "n": 80,
+        "mean_reward": 0.7493365483333333,
+        "mean_ot": 0.7517708333333333,
+        "mean_bytes": 12171.425
+      }
+    }
+  ],
+  "log": [
+    {
+      "iteration": 1,
+      "mean_advantage": -0.7867050000000008,
+      "mean_ot": 0.7041666666666666,
+      "mean_bytes": 21368.5,
+      "mean_decisions": 30.75,
+      "weight_norm": 6.9611739223072435
+    },
+    {
+      "iteration": 2,
+      "mean_advantage": -0.38053000000000153,
+      "mean_ot": 0.5979166666666667,
+      "mean_bytes": 23655.75,
+      "mean_decisions": 33.0,
+      "weight_norm": 6.961326597007767
+    },
+    {
+      "iteration": 3,
+      "mean_advantage": 0.4601849999999998,
+      "mean_ot": 0.7083333333333334,
+      "mean_bytes": 25295.75,
+      "mean_decisions": 41.5,
+      "weight_norm": 6.963998526396289
+    },
+    {
+      "iteration": 4,
+      "mean_advantage": -0.8063549999999982,
+      "mean_ot": 0.8197916666666667,
+      "mean_bytes": 31864.25,
+      "mean_decisions": 46.375,
+      "weight_norm": 6.960960581986316
+    },
+    {
+      "iteration": 5,
+      "mean_advantage": -0.056730000000001016,
+      "mean_ot": 0.6802083333333333,
+      "mean_bytes": 19063.0,
+      "mean_decisions": 29.125,
+      "weight_norm": 6.961355866017709
+    },
+    {
+      "iteration": 6,
+      "mean_advantage": -0.37497000000000086,
+      "mean_ot": 0.6385416666666667,
+      "mean_bytes": 25761.25,
+      "mean_decisions": 39.375,
+      "weight_norm": 6.961487206284492
+    },
+    {
+      "iteration": 7,
+      "mean_advantage": -0.4262799999999984,
+      "mean_ot": 0.7520833333333333,
+      "mean_bytes": 31270.0,
+      "mean_decisions": 52.5,
+      "weight_norm": 6.968359791952522
+    },
+    {
+      "iteration": 8,
+      "mean_advantage": 0.3665999999999999,
+      "mean_ot": 0.8708333333333333,
+      "mean_bytes": 22586.75,
+      "mean_decisions": 41.375,
+      "weight_norm": 6.964640964694058
+    },
+    {
+      "iteration": 9,
+      "mean_advantage": -0.7436299999999979,
+      "mean_ot": 0.7562500000000001,
+      "mean_bytes": 21184.0,
+      "mean_decisions": 37.25,
+      "weight_norm": 6.96650787324932
+    },
+    {
+      "iteration": 10,
+      "mean_advantage": -0.6392649999999986,
+      "mean_ot": 0.8864583333333333,
+      "mean_bytes": 32932.25,
+      "mean_decisions": 58.25,
+      "weight_norm": 6.967686209450504
+    },
+    {
+      "iteration": 11,
+      "mean_advantage": 0.218649999999999,
+      "mean_ot": 0.6947916666666667,
+      "mean_bytes": 29276.5,
+      "mean_decisions": 50.25,
+      "weight_norm": 6.969408870535249
+    },
+    {
+      "iteration": 12,
+      "mean_advantage": -0.4258049999999989,
+      "mean_ot": 0.721875,
+      "mean_bytes": 18090.75,
+      "mean_decisions": 28.0,
+      "weight_norm": 6.973811164591014
+    },
+    {
+      "iteration": 13,
+      "mean_advantage": 1.4319499999999996,
+      "mean_ot": 0.671875,
+      "mean_bytes": 30151.5,
+      "mean_decisions": 43.75,
+      "weight_norm": 6.965635839231402
+    },
+    {
+      "iteration": 14,
+      "mean_advantage": -0.6963100000000004,
+      "mean_ot": 0.6864583333333333,
+      "mean_bytes": 25640.0,
+      "mean_decisions": 40.0,
+      "weight_norm": 6.970622606413065
+    },
+    {
+      "iteration": 15,
+      "mean_advantage": -0.8123349999999978,
+      "mean_ot": 0.7260416666666667,
+      "mean_bytes": 28444.25,
+      "mean_decisions": 46.625,
+      "weight_norm": 6.976748290088389
+    },
+    {
+      "iteration": 16,
+      "mean_advantage": 0.3293650000000005,
+      "mean_ot": 0.7677083333333333,
+      "mean_bytes": 26195.5,
+      "mean_decisions": 42.75,
+      "weight_norm": 6.969727352225863
+    },
+    {
+      "iteration": 17,
+      "mean_advantage": -0.3501050000000009,
+      "mean_ot": 0.6770833333333334,
+      "mean_bytes": 26657.0,
+      "mean_decisions": 46.625,
+      "weight_norm": 6.977637543858672
+    },
+    {
+      "iteration": 18,
+      "mean_advantage": -1.1079400000000006,
+      "mean_ot": 0.6625,
+      "mean_bytes": 21772.25,
+      "mean_decisions": 36.125,
+      "weight_norm": 6.978654195121144
+    },
+    {
+      "iteration": 19,
+      "mean_advantage": 0.7244999999999995,
+      "mean_ot": 0.7864583333333334,
+      "mean_bytes": 23684.75,
+      "mean_decisions": 38.125,
+      "weight_norm": 6.980058364379522
+    },
+    {
+      "iteration": 20,
+      "mean_advantage": 0.7358700000000031,
+      "mean_ot": 0.7260416666666667,
+      "mean_bytes": 30598.5,
+      "mean_decisions": 49.125,
+      "weight_norm": 6.977331358523269
+    },
+    {
+      "iteration": 21,
+      "mean_advantage": -1.1169200000000015,
+      "mean_ot": 0.7,
+      "mean_bytes": 30161.5,
+      "mean_decisions": 53.375,
+      "weight_norm": 6.985822513120099
+    },
+    {
+      "iteration": 22,
+      "mean_advantage": 0.025294999999998763,
+      "mean_ot": 0.5541666666666667,
+      "mean_bytes": 22265.25,
+      "mean_decisions": 35.5,
+      "weight_norm": 6.991364574107992
+    },
+    {
+      "iteration": 23,
+      "mean_advantage": 0.7583050000000008,
+      "mean_ot": 0.46354166666666663,
+      "mean_bytes": 13915.75,
+      "mean_decisions": 19.75,
+      "weight_norm": 6.98106360663279
+    },
+    {
+      "iteration": 24,
+      "mean_advantage": 0.7044000000000009,
+      "mean_ot": 0.7770833333333333,
+      "mean_bytes": 26081.25,
+      "mean_decisions": 50.0,
+      "weight_norm": 6.981341380284282
+    },
+    {
+      "iteration": 25,
+      "mean_advantage": -0.4771799999999995,
+      "mean_ot": 0.828125,
+      "mean_bytes": 33694.5,
+      "mean_decisions": 56.5,
+      "weight_norm": 6.982779485685047
+    },
+    {
+      "iteration": 26,
+      "mean_advantage": 0.6927450000000026,
+      "mean_ot": 0.8291666666666667,
+      "mean_bytes": 26021.5,
+      "mean_decisions": 44.0,
+      "weight_norm": 6.981285900608132
+    },
+    {
+      "iteration": 27,
+      "mean_advantage": -0.6758100000000025,
+      "mean_ot": 0.7416666666666667,
+      "mean_bytes": 23915.5,
+      "mean_decisions": 40.625,
+      "weight_norm": 6.986072069432555
+    },
+    {
+      "iteration": 28,
+      "mean_advantage": -0.025309999999999888,
+      "mean_ot": 0.7510416666666667,
+      "mean_bytes": 21905.25,
+      "mean_decisions": 37.625,
+      "weight_norm": 6.98771909675794
+    },
+    {
+      "iteration": 29,
+      "mean_advantage": -0.2611699999999998,
+      "mean_ot": 0.8770833333333332,
+      "mean_bytes": 29659.25,
+      "mean_decisions": 51.75,
+      "weight_norm": 6.990887343130142
+    },
+    {
+      "iteration": 30,
+      "mean_advantage": 1.8921500000000007,
+      "mean_ot": 0.7333333333333334,
+      "mean_bytes": 24495.75,
+      "mean_decisions": 43.125,
+      "weight_norm": 6.981568414067232
+    },
+    {
+      "iteration": 31,
+      "mean_advantage": 0.6821500000000001,
+      "mean_ot": 0.6322916666666667,
+      "mean_bytes": 22604.0,
+      "mean_decisions": 38.25,
+      "weight_norm": 6.981002324922853
+    },
+    {
+      "iteration": 32,
+      "mean_advantage": -0.9211299999999996,
+      "mean_ot": 0.95625,
+      "mean_bytes": 38276.25,
+      "mean_decisions": 65.125,
+      "weight_norm": 6.9821819597634684
+    },
+    {
+      "iteration": 33,
+      "mean_advantage": -0.07929999999999918,
+      "mean_ot": 0.709375,
+      "mean_bytes": 29157.75,
+      "mean_decisions": 42.125,
+      "weight_norm": 6.982388988215259
+    },
+    {
+      "iteration": 34,
+      "mean_advantage": -0.01691499999999929,
+      "mean_ot": 0.7875000000000001,
+      "mean_bytes": 22172.25,
+      "mean_decisions": 36.25,
+      "weight_norm": 6.982566611081701
+    },
+    {
+      "iteration": 35,
+      "mean_advantage": 0.3610749999999999,
+      "mean_ot": 0.7666666666666666,
+      "mean_bytes": 30691.5,
+      "mean_decisions": 46.625,
+      "weight_norm": 6.981245321975395
+    },
+    {
+      "iteration": 36,
+      "mean_advantage": 0.70197,
+      "mean_ot": 0.8052083333333333,
+      "mean_bytes": 23412.0,
+      "mean_decisions": 40.25,
+      "weight_norm": 6.983350620263864
+    },
+    {
+      "iteration": 37,
+      "mean_advantage": -0.38057999999999875,
+      "mean_ot": 0.8072916666666667,
+      "mean_bytes": 26884.75,
+      "mean_decisions": 51.125,
+      "weight_norm": 6.985948982943179
+    },
+    {
+      "iteration": 38,
+      "mean_advantage": -0.6678750000000024,
+      "mean_ot": 0.71875,
+      "mean_bytes": 24051.75,
+      "mean_decisions": 42.125,
+      "weight_norm": 6.98875062015664
+    },
+    {
+      "iteration": 39,
+      "mean_advantage": 0.38901499999999917,
+      "mean_ot": 0.6989583333333333,
+      "mean_bytes": 20790.0,
+      "mean_decisions": 38.875,
+      "weight_norm": 6.981915933336604
+    },
+    {
+      "iteration": 40,
+      "mean_advantage": -0.011454999999999799,
+      "mean_ot": 0.7,
+      "mean_bytes": 19934.75,
+      "mean_decisions": 32.625,
+      "weight_norm": 6.9820620192765395
+    }
+  ],
+  "created_utc": "2026-12-07T20:38:37.354300+00:00"
+}

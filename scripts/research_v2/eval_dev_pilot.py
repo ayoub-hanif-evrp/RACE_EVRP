@@ -30,12 +30,12 @@ def _stable_u32(*parts: Any) -> int:
     return int.from_bytes(h.digest()[:4], "big")
 
 
-def _dev_seed(master: int, regime: str, ep: int) -> int:
+def _dev_seed(master: int, regime: str, ep: int, bank: str = "research_v2/dev") -> int:
     from race_casablanca.marl.seed_banks import episode_research_v2_seed
 
     # Distinct index per (regime, ep) so seeds do not collide across regimes.
     idx = _stable_u32("idx", master, regime, ep) % 50000 + ep * 4
-    return episode_research_v2_seed(master, idx, bank="research_v2/dev")
+    return episode_research_v2_seed(master, idx, bank=bank)
 
 
 def _run_policy(
@@ -103,7 +103,7 @@ def _run_policy(
     }
 
 
-def _make_policy(method_id: str):
+def _make_policy(method_id: str, c_budget_bytes: float | None = None, n_recipients: int = 2):
     from race_casablanca.policies import DECRulePolicy, RaceCooperativePolicy
 
     if method_id == "v2_A_no_comm":
@@ -111,8 +111,16 @@ def _make_policy(method_id: str):
     if method_id == "v2_B_full_comm":
         return RaceCooperativePolicy(comm_mode="full", enable_readiness_charge=True, rng_seed=7)
     if method_id == "v2_C_random_matched":
+        # DC-01: byte-matched random control. The v1 zero-budget construction produced a
+        # silent zero-send policy (stage02_dev_pilot_v1), so a missing budget is refused.
+        if c_budget_bytes is None:
+            raise ValueError("v2_C_random_matched requires a validation-calibrated byte budget (DC-01)")
         return RaceCooperativePolicy(
-            comm_mode="random_matched", enable_readiness_charge=True, rng_seed=7
+            comm_mode="random_matched_bytes",
+            matched_byte_budget=float(c_budget_bytes),
+            matched_n_recipients=int(n_recipients),
+            enable_readiness_charge=True,
+            rng_seed=7,
         )
     if method_id == "v2_D_urgency_gate":
         return RaceCooperativePolicy(comm_mode="selective", enable_readiness_charge=True, rng_seed=7)
@@ -141,7 +149,25 @@ def main() -> int:
         "--methods",
         default="v2_A_no_comm,v2_B_full_comm,v2_C_random_matched,v2_D_urgency_gate,v2_E_event,v2_I_dec_rule",
     )
+    p.add_argument(
+        "--split",
+        default="research_v2/dev",
+        choices=["research_v2/dev", "research_v2/val"],
+        help="Seed bank. Calibration uses research_v2/val; comparisons use research_v2/dev.",
+    )
+    p.add_argument(
+        "--c-budget-registry",
+        default="",
+        help="JSON from build_matched_budget.py (DC-01). Required when v2_C_random_matched is run.",
+    )
     args = p.parse_args()
+
+    budgets: dict[str, float] = {}
+    if args.c_budget_registry:
+        reg = json.loads(Path(args.c_budget_registry).read_text(encoding="utf-8"))
+        budgets = {k: float(v["budget_bytes"]) for k, v in reg["entries"].items()}
+    if "v2_C_random_matched" in [m.strip() for m in args.methods.split(",")] and not budgets:
+        raise SystemExit("v2_C_random_matched needs --c-budget-registry (DC-01); refusing to run")
 
     from race_casablanca.marl.episode_sampler import ProceduralEpisodeGenerator
 
@@ -161,7 +187,7 @@ def main() -> int:
 
     for regime in regimes:
         for ep in range(int(args.n_per_regime)):
-            seed = _dev_seed(args.master_seed, regime, ep)
+            seed = _dev_seed(args.master_seed, regime, ep, bank=args.split)
             episode = gen.make_episode(
                 regime=regime,
                 seed=seed,
@@ -169,7 +195,7 @@ def main() -> int:
                 master_seed=args.master_seed,
                 episode_index=ep,
                 energy_binding=False,
-                seed_bank="research_v2/dev",
+                seed_bank=args.split,
             )
             # Force causal staging flag; never legacy request snaps in research_v2.
             spread = regime == "conflict_dense"
@@ -185,10 +211,16 @@ def main() -> int:
                         "method_id": method_id,
                         "n_vehicles": int(args.n_vehicles),
                         "soc": float(args.soc),
-                        "split": "research_v2/dev",
+                        "split": args.split,
                     }
                     try:
-                        pol = _make_policy(method_id)
+                        c_budget = budgets.get(f"{regime}|{int(delay_s)}")
+                        pol = _make_policy(
+                            method_id,
+                            c_budget_bytes=c_budget,
+                            n_recipients=int(args.n_vehicles) - 1,
+                        )
+                        job["c_budget_bytes"] = c_budget if method_id == "v2_C_random_matched" else None
                         metrics = _run_policy(
                             episode,
                             method_id=method_id,
@@ -215,7 +247,7 @@ def main() -> int:
 
     summary: dict[str, Any] = {
         "run_id": args.run_id,
-        "split": "research_v2/dev",
+        "split": args.split,
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "n_planned": planned,
         "n_completed": sum(1 for r in rows if r.get("ok")),

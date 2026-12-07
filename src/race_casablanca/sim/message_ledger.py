@@ -17,6 +17,7 @@ MessageType = Literal[
     "claim_response",
     "ack",
     "registry",
+    "state_update",
     "other",
 ]
 
@@ -74,17 +75,28 @@ class MessageLedger:
             sum(e.encoded_bytes for e in self.entries if e.msg_type in ("claim", "claim_response", "registry"))
         )
 
-    def conservation_ok(self) -> bool:
-        """Attempted = delivered + dropped + expired-undelivered (partition)."""
+    def expired_bytes(self) -> int:
+        """Bytes whose only outcome is expiry (superseded, or undelivered at episode end)."""
+        return int(sum(e.encoded_bytes for e in self.entries if e.expired and not e.delivered and not e.dropped))
+
+    def conservation_ok(self, *, final: bool = True) -> bool:
+        """Each frame has exactly one outcome and the outcome bytes partition the attempted bytes.
+
+        Outcomes: delivered, dropped (network loss), or expired (superseded, or still
+        undelivered at episode end). With ``final=True`` every frame must have an outcome.
+        Mid-episode (``final=False``) frames may still be in flight.
+        """
         for e in self.entries:
-            flags = int(e.delivered) + int(e.dropped) + int(e.expired and not e.delivered)
-            # delivered XOR dropped for terminal outcomes; expired may overlap undelivered
-            if e.delivered and e.dropped:
+            if e.delivered and (e.dropped or e.expired):
                 return False
-            if flags == 0 and e.delivery_s is None and not e.expired:
-                # still in flight — allowed mid-episode
-                continue
-        return self.attempted_bytes() >= self.delivered_bytes()
+            if e.dropped and e.expired:
+                return False
+            if final and not (e.delivered or e.dropped or e.expired):
+                return False
+        partition = self.delivered_bytes() + self.dropped_bytes() + self.expired_bytes()
+        if final:
+            return partition == self.attempted_bytes()
+        return partition <= self.attempted_bytes()
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -92,6 +104,7 @@ class MessageLedger:
             "attempted_bytes": self.attempted_bytes(),
             "delivered_bytes": self.delivered_bytes(),
             "dropped_bytes": self.dropped_bytes(),
+            "expired_bytes": self.expired_bytes(),
             "peer_bid_attempted_bytes": self.peer_bid_attempted_bytes(),
             "registry_attempted_bytes": self.registry_attempted_bytes(),
             "n_entries": len(self.entries),

@@ -45,7 +45,9 @@ def test_curriculum_round_robin():
     assert curriculum_regime(0) == "baseline"
     assert curriculum_regime(1) == "peak_stress"
     assert curriculum_regime(2) == "tight_windows"
-    assert curriculum_regime(3) == "baseline"
+    # conflict_dense was appended to REGIME_ORDER in the top-tier phase (4-regime round robin).
+    assert curriculum_regime(3) == "conflict_dense"
+    assert curriculum_regime(4) == "baseline"
 
 
 def test_protocol_file_exists_and_forbids_locked_training():

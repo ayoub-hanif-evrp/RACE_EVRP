@@ -59,3 +59,31 @@ def test_premature_service_rejected():
     rep = validate_trace(requests=requests, events=events, fleet_init=fleet)
     assert not rep.ok
     assert any(v.code == "premature_service" for v in rep.violations)
+
+
+def test_reassignment_with_release_is_clean():
+    """claim v0 -> release -> claim v1 is a legal ownership history (no false duplicate_owner)."""
+    requests, fleet, _ = _clean()
+    fleet.append({"vehicle_id": "v1", "battery_kwh": 20.0, "capacity_kg": 50.0, "soc": 0.5})
+    events = [
+        {"type": "claim", "vehicle_id": "v0", "request_id": "r1", "t": 5.0},
+        {"type": "release", "vehicle_id": "v0", "request_id": "r1", "t": 6.0},
+        {"type": "claim", "vehicle_id": "v1", "request_id": "r1", "t": 7.0},
+        {"type": "service", "vehicle_id": "v1", "request_id": "r1", "t": 20.0},
+    ]
+    rep = validate_trace(requests=requests, events=events, fleet_init=fleet)
+    assert rep.ok, [v.code for v in rep.violations]
+    assert rep.n_served == 1
+
+
+def test_reassignment_without_release_is_rejected():
+    requests, fleet, _ = _clean()
+    fleet.append({"vehicle_id": "v1", "battery_kwh": 20.0, "capacity_kg": 50.0, "soc": 0.5})
+    events = [
+        {"type": "claim", "vehicle_id": "v0", "request_id": "r1", "t": 5.0},
+        {"type": "claim", "vehicle_id": "v1", "request_id": "r1", "t": 7.0},
+        {"type": "service", "vehicle_id": "v1", "request_id": "r1", "t": 20.0},
+    ]
+    rep = validate_trace(requests=requests, events=events, fleet_init=fleet)
+    assert not rep.ok
+    assert any(v.code == "duplicate_owner" for v in rep.violations)

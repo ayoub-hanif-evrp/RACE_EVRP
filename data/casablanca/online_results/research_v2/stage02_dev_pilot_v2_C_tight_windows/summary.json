@@ -1,0 +1,28 @@
+{
+  "run_id": "stage02_dev_pilot_v2_C_tight_windows",
+  "split": "research_v2/dev",
+  "created_utc": "2026-12-07T16:46:46.215819+00:00",
+  "n_planned": 24,
+  "n_completed": 24,
+  "n_failed": 0,
+  "wall_s": 283.09184559999267,
+  "methods": [
+    "v2_C_random_matched"
+  ],
+  "regimes": [
+    "tight_windows"
+  ],
+  "delays": [
+    0.0,
+    30.0
+  ],
+  "n_per_regime": 12,
+  "by_method": {
+    "v2_C_random_matched": {
+      "n": 24,
+      "mean_ot": 0.7819444444444444,
+      "mean_bytes": 28268.0
+    }
+  },
+  "rows_sha256": "871d22489bf3b986f460945f8af4bb0142d4d76f2b28ed57626a9df52decdbcf"
+}

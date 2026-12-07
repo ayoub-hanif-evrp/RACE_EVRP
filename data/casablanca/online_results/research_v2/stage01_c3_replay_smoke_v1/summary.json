@@ -1,0 +1,716 @@
+{
+  "schema_version": "research_v2.c3_replay_smoke.v1",
+  "run_id": "stage01_c3_replay_smoke_v1",
+  "split": "research_v2/dev",
+  "created_utc": "2026-12-06T22:05:17.174455+00:00",
+  "wall_s": 185.262,
+  "n_runs": 12,
+  "n_runs_ok": 12,
+  "all_ok": true,
+  "runs": [
+    {
+      "run": "baseline_v2_A_no_comm_d0",
+      "regime": "baseline",
+      "method_id": "v2_A_no_comm",
+      "delay_s": 0.0,
+      "scenario_id": "procedural_train/baseline_seed30460405/ep0",
+      "seed": 30460405,
+      "validator_ok": true,
+      "validator_violations": [],
+      "n_served_validator": 12,
+      "n_on_time_validator": 12,
+      "n_released_validator": 12,
+      "event_counts": {
+        "claim": 12,
+        "travel": 21,
+        "service": 12,
+        "charge_start": 3,
+        "charge_end": 3
+      },
+      "sim_on_time_rate_all": 1.0,
+      "sim_n_served": 12.0,
+      "ledger": {
+        "checks": {
+          "bid_attempted_bytes": {
+            "ledger": 0,
+            "legacy": 0,
+            "equal": true
+          },
+          "bid_dropped_bytes": {
+            "ledger": 0,
+            "legacy": 0,
+            "equal": true
+          },
+          "bid_scheduled_bytes": {
+            "ledger": 0,
+            "legacy": 0,
+            "equal": true
+          },
+          "bid_delivered_bytes": {
+            "ledger": 0,
+            "legacy": 0,
+            "equal": true
+          }
+        },
+        "conservation_ok": true,
+        "ledger_summary": {
+          "episode_id": "procedural_train/baseline_seed30460405/ep0/v2_A_no_comm",
+          "attempted_bytes": 840,
+          "delivered_bytes": 840,
+          "dropped_bytes": 0,
+          "expired_bytes": 0,
+          "peer_bid_attempted_bytes": 0,
+          "registry_attempted_bytes": 840,
+          "n_entries": 12
+        }
+      },
+      "trace_file": "trace_baseline_v2_A_no_comm_d0.json",
+      "trace_sha256": "f5db6f9dc7a7e27ab794a85a40a2d73237b50e13d9b1575c13c8cc8494a5c631",
+      "wall_s": 4.541
+    },
+    {
+      "run": "baseline_v2_B_full_comm_d0",
+      "regime": "baseline",
+      "method_id": "v2_B_full_comm",
+      "delay_s": 0.0,
+      "scenario_id": "procedural_train/baseline_seed30460405/ep0",
+      "seed": 30460405,
+      "validator_ok": true,
+      "validator_violations": [],
+      "n_served_validator": 12,
+      "n_on_time_validator": 12,
+      "n_released_validator": 12,
+      "event_counts": {
+        "claim": 12,
+        "travel": 20,
+        "service": 12
+      },
+      "sim_on_time_rate_all": 1.0,
+      "sim_n_served": 12.0,
+      "ledger": {
+        "checks": {
+          "bid_attempted_bytes": {
+            "ledger": 35594,
+            "legacy": 35594,
+            "equal": true
+          },
+          "bid_dropped_bytes": {
+            "ledger": 0,
+            "legacy": 0,
+            "equal": true
+          },
+          "bid_scheduled_bytes": {
+            "ledger": 35594,
+            "legacy": 35594,
+            "equal": true
+          },
+          "bid_delivered_bytes": {
+            "ledger": 35594,
+            "legacy": 35594,
+            "equal": true
+          }
+        },
+        "conservation_ok": true,
+        "ledger_summary": {
+          "episode_id": "procedural_train/baseline_seed30460405/ep0/v2_B_full_comm",
+          "attempted_bytes": 36434,
+          "delivered_bytes": 36434,
+          "dropped_bytes": 0,
+          "expired_bytes": 0,
+          "peer_bid_attempted_bytes": 35594,
+          "registry_attempted_bytes": 840,
+          "n_entries": 84
+        }
+      },
+      "trace_file": "trace_baseline_v2_B_full_comm_d0.json",
+      "trace_sha256": "f0aebe2ee6f183b79f44450b3b8ad6aca6e8d5542e3a0c87b43c9684dffd1a83",
+      "wall_s": 4.733
+    },
+    {
+      "run": "baseline_v2_I_dec_rule_d0",
+      "regime": "baseline",
+      "method_id": "v2_I_dec_rule",
+      "delay_s": 0.0,
+      "scenario_id": "procedural_train/baseline_seed30460405/ep0",
+      "seed": 30460405,
+      "validator_ok": true,
+      "validator_violations": [],
+      "n_served_validator": 12,
+      "n_on_time_validator": 12,
+      "n_released_validator": 12,
+      "event_counts": {
+        "claim": 12,
+        "travel": 22,
+        "service": 12,
+        "charge_start": 2,
+        "charge_end": 2
+      },
+      "sim_on_time_rate_all": 1.0,
+      "sim_n_served": 12.0,
+      "ledger": {
+        "checks": {
+          "bid_attempted_bytes": {
+            "ledger": 10146,
+            "legacy": 10146,
+            "equal": true
+          },
+          "bid_dropped_bytes": {
+            "ledger": 0,
+            "legacy": 0,
+            "equal": true
+          },
+          "bid_scheduled_bytes": {
+            "ledger": 10146,
+            "legacy": 10146,
+            "equal": true
+          },
+          "bid_delivered_bytes": {
+            "ledger": 10146,
+            "legacy": 10146,
+            "equal": true
+          }
+        },
+        "conservation_ok": true,
+        "ledger_summary": {
+          "episode_id": "procedural_train/baseline_seed30460405/ep0/v2_I_dec_rule",
+          "attempted_bytes": 10986,
+          "delivered_bytes": 10986,
+          "dropped_bytes": 0,
+          "expired_bytes": 0,
+          "peer_bid_attempted_bytes": 10146,
+          "registry_attempted_bytes": 840,
+          "n_entries": 30
+        }
+      },
+      "trace_file": "trace_baseline_v2_I_dec_rule_d0.json",
+      "trace_sha256": "2c97dab5cedf1353deae0bca4694b9821c55b275a9669765ab6758c9454f16f6",
+      "wall_s": 3.762
+    },
+    {
+      "run": "baseline_v2_A_no_comm_d30",
+      "regime": "baseline",
+      "method_id": "v2_A_no_comm",
+      "delay_s": 30.0,
+      "scenario_id": "procedural_train/baseline_seed30460405/ep0",
+      "seed": 30460405,
+      "validator_ok": true,
+      "validator_violations": [],
+      "n_served_validator": 12,
+      "n_on_time_validator": 12,
+      "n_released_validator": 12,
+      "event_counts": {
+        "claim": 12,
+        "travel": 21,
+        "service": 12,
+        "charge_start": 3,
+        "charge_end": 3
+      },
+      "sim_on_time_rate_all": 1.0,
+      "sim_n_served": 12.0,
+      "ledger": {
+        "checks": {
+          "bid_attempted_bytes": {
+            "ledger": 0,
+            "legacy": 0,
+            "equal": true
+          },
+          "bid_dropped_bytes": {
+            "ledger": 0,
+            "legacy": 0,
+            "equal": true
+          },
+          "bid_scheduled_bytes": {
+            "ledger": 0,
+            "legacy": 0,
+            "equal": true
+          },
+          "bid_delivered_bytes": {
+            "ledger": 0,
+            "legacy": 0,
+            "equal": true
+          }
+        },
+        "conservation_ok": true,
+        "ledger_summary": {
+          "episode_id": "procedural_train/baseline_seed30460405/ep0/v2_A_no_comm",
+          "attempted_bytes": 840,
+          "delivered_bytes": 840,
+          "dropped_bytes": 0,
+          "expired_bytes": 0,
+          "peer_bid_attempted_bytes": 0,
+          "registry_attempted_bytes": 840,
+          "n_entries": 12
+        }
+      },
+      "trace_file": "trace_baseline_v2_A_no_comm_d30.json",
+      "trace_sha256": "f5db6f9dc7a7e27ab794a85a40a2d73237b50e13d9b1575c13c8cc8494a5c631",
+      "wall_s": 3.052
+    },
+    {
+      "run": "baseline_v2_B_full_comm_d30",
+      "regime": "baseline",
+      "method_id": "v2_B_full_comm",
+      "delay_s": 30.0,
+      "scenario_id": "procedural_train/baseline_seed30460405/ep0",
+      "seed": 30460405,
+      "validator_ok": true,
+      "validator_violations": [],
+      "n_served_validator": 12,
+      "n_on_time_validator": 12,
+      "n_released_validator": 12,
+      "event_counts": {
+        "claim": 12,
+        "travel": 18,
+        "service": 12
+      },
+      "sim_on_time_rate_all": 1.0,
+      "sim_n_served": 12.0,
+      "ledger": {
+        "checks": {
+          "bid_attempted_bytes": {
+            "ledger": 58816,
+            "legacy": 58816,
+            "equal": true
+          },
+          "bid_dropped_bytes": {
+            "ledger": 0,
+            "legacy": 0,
+            "equal": true
+          },
+          "bid_scheduled_bytes": {
+            "ledger": 58816,
+            "legacy": 58816,
+            "equal": true
+          },
+          "bid_delivered_bytes": {
+            "ledger": 57796,
+            "legacy": 57796,
+            "equal": true
+          }
+        },
+        "conservation_ok": true,
+        "ledger_summary": {
+          "episode_id": "procedural_train/baseline_seed30460405/ep0/v2_B_full_comm",
+          "attempted_bytes": 59656,
+          "delivered_bytes": 58636,
+          "dropped_bytes": 0,
+          "expired_bytes": 1020,
+          "peer_bid_attempted_bytes": 58816,
+          "registry_attempted_bytes": 840,
+          "n_entries": 130
+        }
+      },
+      "trace_file": "trace_baseline_v2_B_full_comm_d30.json",
+      "trace_sha256": "ed0862c13b85dc973a74c9a46d880175e8f880b8ef9c6e08fc910b8187f705e9",
+      "wall_s": 4.629
+    },
+    {
+      "run": "baseline_v2_I_dec_rule_d30",
+      "regime": "baseline",
+      "method_id": "v2_I_dec_rule",
+      "delay_s": 30.0,
+      "scenario_id": "procedural_train/baseline_seed30460405/ep0",
+      "seed": 30460405,
+      "validator_ok": true,
+      "validator_violations": [],
+      "n_served_validator": 12,
+      "n_on_time_validator": 12,
+      "n_released_validator": 12,
+      "event_counts": {
+        "claim": 12,
+        "travel": 22,
+        "service": 12,
+        "charge_start": 2,
+        "charge_end": 2
+      },
+      "sim_on_time_rate_all": 1.0,
+      "sim_n_served": 12.0,
+      "ledger": {
+        "checks": {
+          "bid_attempted_bytes": {
+            "ledger": 10138,
+            "legacy": 10138,
+            "equal": true
+          },
+          "bid_dropped_bytes": {
+            "ledger": 0,
+            "legacy": 0,
+            "equal": true
+          },
+          "bid_scheduled_bytes": {
+            "ledger": 10138,
+            "legacy": 10138,
+            "equal": true
+          },
+          "bid_delivered_bytes": {
+            "ledger": 10138,
+            "legacy": 10138,
+            "equal": true
+          }
+        },
+        "conservation_ok": true,
+        "ledger_summary": {
+          "episode_id": "procedural_train/baseline_seed30460405/ep0/v2_I_dec_rule",
+          "attempted_bytes": 10978,
+          "delivered_bytes": 10978,
+          "dropped_bytes": 0,
+          "expired_bytes": 0,
+          "peer_bid_attempted_bytes": 10138,
+          "registry_attempted_bytes": 840,
+          "n_entries": 30
+        }
+      },
+      "trace_file": "trace_baseline_v2_I_dec_rule_d30.json",
+      "trace_sha256": "5c21ae16a9debb2642534c31bb36e2fcc23902aa5053c95d21eadbd05e5e7a9e",
+      "wall_s": 3.491
+    },
+    {
+      "run": "conflict_dense_v2_A_no_comm_d0",
+      "regime": "conflict_dense",
+      "method_id": "v2_A_no_comm",
+      "delay_s": 0.0,
+      "scenario_id": "procedural_train/conflict_dense_seed30345347/ep0",
+      "seed": 30345347,
+      "validator_ok": true,
+      "validator_violations": [],
+      "n_served_validator": 9,
+      "n_on_time_validator": 9,
+      "n_released_validator": 24,
+      "event_counts": {
+        "claim": 9,
+        "travel": 12,
+        "service": 9
+      },
+      "sim_on_time_rate_all": 0.375,
+      "sim_n_served": 9.0,
+      "ledger": {
+        "checks": {
+          "bid_attempted_bytes": {
+            "ledger": 0,
+            "legacy": 0,
+            "equal": true
+          },
+          "bid_dropped_bytes": {
+            "ledger": 0,
+            "legacy": 0,
+            "equal": true
+          },
+          "bid_scheduled_bytes": {
+            "ledger": 0,
+            "legacy": 0,
+            "equal": true
+          },
+          "bid_delivered_bytes": {
+            "ledger": 0,
+            "legacy": 0,
+            "equal": true
+          }
+        },
+        "conservation_ok": true,
+        "ledger_summary": {
+          "episode_id": "procedural_train/conflict_dense_seed30345347/ep0/v2_A_no_comm",
+          "attempted_bytes": 684,
+          "delivered_bytes": 684,
+          "dropped_bytes": 0,
+          "expired_bytes": 0,
+          "peer_bid_attempted_bytes": 0,
+          "registry_attempted_bytes": 684,
+          "n_entries": 9
+        }
+      },
+      "trace_file": "trace_conflict_dense_v2_A_no_comm_d0.json",
+      "trace_sha256": "3263fed9ea2636535ce48bde6e397c13b379e6214a6d5eb24d245bc50d24f801",
+      "wall_s": 24.308
+    },
+    {
+      "run": "conflict_dense_v2_B_full_comm_d0",
+      "regime": "conflict_dense",
+      "method_id": "v2_B_full_comm",
+      "delay_s": 0.0,
+      "scenario_id": "procedural_train/conflict_dense_seed30345347/ep0",
+      "seed": 30345347,
+      "validator_ok": true,
+      "validator_violations": [],
+      "n_served_validator": 9,
+      "n_on_time_validator": 9,
+      "n_released_validator": 24,
+      "event_counts": {
+        "claim": 9,
+        "travel": 12,
+        "service": 9
+      },
+      "sim_on_time_rate_all": 0.375,
+      "sim_n_served": 9.0,
+      "ledger": {
+        "checks": {
+          "bid_attempted_bytes": {
+            "ledger": 697874,
+            "legacy": 697874,
+            "equal": true
+          },
+          "bid_dropped_bytes": {
+            "ledger": 0,
+            "legacy": 0,
+            "equal": true
+          },
+          "bid_scheduled_bytes": {
+            "ledger": 697874,
+            "legacy": 697874,
+            "equal": true
+          },
+          "bid_delivered_bytes": {
+            "ledger": 697874,
+            "legacy": 697874,
+            "equal": true
+          }
+        },
+        "conservation_ok": true,
+        "ledger_summary": {
+          "episode_id": "procedural_train/conflict_dense_seed30345347/ep0/v2_B_full_comm",
+          "attempted_bytes": 698558,
+          "delivered_bytes": 698558,
+          "dropped_bytes": 0,
+          "expired_bytes": 0,
+          "peer_bid_attempted_bytes": 697874,
+          "registry_attempted_bytes": 684,
+          "n_entries": 1659
+        }
+      },
+      "trace_file": "trace_conflict_dense_v2_B_full_comm_d0.json",
+      "trace_sha256": "ec35f23d24a8d80bbb30c1f8a160d81598e5f0b735e4fc60e476946b5d28a879",
+      "wall_s": 26.656
+    },
+    {
+      "run": "conflict_dense_v2_I_dec_rule_d0",
+      "regime": "conflict_dense",
+      "method_id": "v2_I_dec_rule",
+      "delay_s": 0.0,
+      "scenario_id": "procedural_train/conflict_dense_seed30345347/ep0",
+      "seed": 30345347,
+      "validator_ok": true,
+      "validator_violations": [],
+      "n_served_validator": 9,
+      "n_on_time_validator": 9,
+      "n_released_validator": 24,
+      "event_counts": {
+        "claim": 9,
+        "travel": 12,
+        "service": 9
+      },
+      "sim_on_time_rate_all": 0.375,
+      "sim_n_served": 9.0,
+      "ledger": {
+        "checks": {
+          "bid_attempted_bytes": {
+            "ledger": 15922,
+            "legacy": 15922,
+            "equal": true
+          },
+          "bid_dropped_bytes": {
+            "ledger": 0,
+            "legacy": 0,
+            "equal": true
+          },
+          "bid_scheduled_bytes": {
+            "ledger": 15922,
+            "legacy": 15922,
+            "equal": true
+          },
+          "bid_delivered_bytes": {
+            "ledger": 15922,
+            "legacy": 15922,
+            "equal": true
+          }
+        },
+        "conservation_ok": true,
+        "ledger_summary": {
+          "episode_id": "procedural_train/conflict_dense_seed30345347/ep0/v2_I_dec_rule",
+          "attempted_bytes": 16606,
+          "delivered_bytes": 16606,
+          "dropped_bytes": 0,
+          "expired_bytes": 0,
+          "peer_bid_attempted_bytes": 15922,
+          "registry_attempted_bytes": 684,
+          "n_entries": 37
+        }
+      },
+      "trace_file": "trace_conflict_dense_v2_I_dec_rule_d0.json",
+      "trace_sha256": "cac4e5651da937409641d8dc91f0f677d5c70e842634e08158949af38b3e4854",
+      "wall_s": 25.112
+    },
+    {
+      "run": "conflict_dense_v2_A_no_comm_d30",
+      "regime": "conflict_dense",
+      "method_id": "v2_A_no_comm",
+      "delay_s": 30.0,
+      "scenario_id": "procedural_train/conflict_dense_seed30345347/ep0",
+      "seed": 30345347,
+      "validator_ok": true,
+      "validator_violations": [],
+      "n_served_validator": 8,
+      "n_on_time_validator": 8,
+      "n_released_validator": 24,
+      "event_counts": {
+        "claim": 8,
+        "travel": 11,
+        "service": 8
+      },
+      "sim_on_time_rate_all": 0.3333333333333333,
+      "sim_n_served": 8.0,
+      "ledger": {
+        "checks": {
+          "bid_attempted_bytes": {
+            "ledger": 0,
+            "legacy": 0,
+            "equal": true
+          },
+          "bid_dropped_bytes": {
+            "ledger": 0,
+            "legacy": 0,
+            "equal": true
+          },
+          "bid_scheduled_bytes": {
+            "ledger": 0,
+            "legacy": 0,
+            "equal": true
+          },
+          "bid_delivered_bytes": {
+            "ledger": 0,
+            "legacy": 0,
+            "equal": true
+          }
+        },
+        "conservation_ok": true,
+        "ledger_summary": {
+          "episode_id": "procedural_train/conflict_dense_seed30345347/ep0/v2_A_no_comm",
+          "attempted_bytes": 608,
+          "delivered_bytes": 608,
+          "dropped_bytes": 0,
+          "expired_bytes": 0,
+          "peer_bid_attempted_bytes": 0,
+          "registry_attempted_bytes": 608,
+          "n_entries": 8
+        }
+      },
+      "trace_file": "trace_conflict_dense_v2_A_no_comm_d30.json",
+      "trace_sha256": "d6b95e0455d7e37098c724fb3d346292d392c484733214760139ff3c0113b9f6",
+      "wall_s": 22.657
+    },
+    {
+      "run": "conflict_dense_v2_B_full_comm_d30",
+      "regime": "conflict_dense",
+      "method_id": "v2_B_full_comm",
+      "delay_s": 30.0,
+      "scenario_id": "procedural_train/conflict_dense_seed30345347/ep0",
+      "seed": 30345347,
+      "validator_ok": true,
+      "validator_violations": [],
+      "n_served_validator": 10,
+      "n_on_time_validator": 10,
+      "n_released_validator": 24,
+      "event_counts": {
+        "claim": 10,
+        "travel": 13,
+        "service": 10
+      },
+      "sim_on_time_rate_all": 0.4166666666666667,
+      "sim_n_served": 10.0,
+      "ledger": {
+        "checks": {
+          "bid_attempted_bytes": {
+            "ledger": 737482,
+            "legacy": 737482,
+            "equal": true
+          },
+          "bid_dropped_bytes": {
+            "ledger": 0,
+            "legacy": 0,
+            "equal": true
+          },
+          "bid_scheduled_bytes": {
+            "ledger": 737482,
+            "legacy": 737482,
+            "equal": true
+          },
+          "bid_delivered_bytes": {
+            "ledger": 497710,
+            "legacy": 497710,
+            "equal": true
+          }
+        },
+        "conservation_ok": true,
+        "ledger_summary": {
+          "episode_id": "procedural_train/conflict_dense_seed30345347/ep0/v2_B_full_comm",
+          "attempted_bytes": 738242,
+          "delivered_bytes": 498470,
+          "dropped_bytes": 0,
+          "expired_bytes": 239772,
+          "peer_bid_attempted_bytes": 737482,
+          "registry_attempted_bytes": 760,
+          "n_entries": 1744
+        }
+      },
+      "trace_file": "trace_conflict_dense_v2_B_full_comm_d30.json",
+      "trace_sha256": "da916fd069d593b50dcac7f91bfbb108c589aa8ec7a2e614de69b24ac43f9993",
+      "wall_s": 31.837
+    },
+    {
+      "run": "conflict_dense_v2_I_dec_rule_d30",
+      "regime": "conflict_dense",
+      "method_id": "v2_I_dec_rule",
+      "delay_s": 30.0,
+      "scenario_id": "procedural_train/conflict_dense_seed30345347/ep0",
+      "seed": 30345347,
+      "validator_ok": true,
+      "validator_violations": [],
+      "n_served_validator": 10,
+      "n_on_time_validator": 10,
+      "n_released_validator": 24,
+      "event_counts": {
+        "claim": 10,
+        "travel": 13,
+        "service": 10
+      },
+      "sim_on_time_rate_all": 0.4166666666666667,
+      "sim_n_served": 10.0,
+      "ledger": {
+        "checks": {
+          "bid_attempted_bytes": {
+            "ledger": 13634,
+            "legacy": 13634,
+            "equal": true
+          },
+          "bid_dropped_bytes": {
+            "ledger": 0,
+            "legacy": 0,
+            "equal": true
+          },
+          "bid_scheduled_bytes": {
+            "ledger": 13634,
+            "legacy": 13634,
+            "equal": true
+          },
+          "bid_delivered_bytes": {
+            "ledger": 13634,
+            "legacy": 13634,
+            "equal": true
+          }
+        },
+        "conservation_ok": true,
+        "ledger_summary": {
+          "episode_id": "procedural_train/conflict_dense_seed30345347/ep0/v2_I_dec_rule",
+          "attempted_bytes": 14394,
+          "delivered_bytes": 14394,
+          "dropped_bytes": 0,
+          "expired_bytes": 0,
+          "peer_bid_attempted_bytes": 13634,
+          "registry_attempted_bytes": 760,
+          "n_entries": 34
+        }
+      },
+      "trace_file": "trace_conflict_dense_v2_I_dec_rule_d30.json",
+      "trace_sha256": "b7aefdb5435c2d9a5ed01ab50af8e96f733b94faea586323d4188e5acc8b0c51",
+      "wall_s": 27.48
+    }
+  ]
+}

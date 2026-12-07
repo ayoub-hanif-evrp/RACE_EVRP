@@ -1,0 +1,10 @@
+{
+  "exp": "mechanism",
+  "split": "research_v2/dev",
+  "status": "EXPLORATORY",
+  "master_seed": 2,
+  "n_per_regime": 6,
+  "wall_s": 1977.1691258000064,
+  "n_rows": 192,
+  "n_failed": 0
+}

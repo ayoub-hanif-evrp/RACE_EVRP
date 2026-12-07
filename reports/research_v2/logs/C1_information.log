@@ -1,0 +1,8 @@
+$ python -m pytest tests/research_v2/test_research_v2_information_contract.py tests/research_v2/test_research_v2_event_causality.py -q
+# exit_status=0
+
+--- stdout ---
+........                                                                 [100%]
+
+--- stderr ---
+

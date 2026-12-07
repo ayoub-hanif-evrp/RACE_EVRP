@@ -4,7 +4,18 @@ Reproducible research platform for **online electric parcel pickup** in **Casabl
 
 Casablanca is the sole primary geographical research environment. This repository does not use Chinese delivery logs (LaDe, Jilin, or related cities) as demand or calibration data.
 
-## Current stage
+## Current research status (research_v2, branch `research_v2/correctness-foundations`)
+
+**Final decision: SCOPE-DOWN** (leakage-corrected synthetic benchmark + pre-registered negative result). See `reports/research_v2/PUBLICATION_DECISION.md`.
+
+- Pre-registered confirmatory run `stage03_confirmatory_R_v1` (800 jobs, 0 failures): the local DEC-rule beats full, urgency-gated and event-triggered bid exchange by about 1 pp on-time rate with 16% of full-communication peer-bid bytes, but is **not distinguishable from no communication** (+0.5 pp, CI includes 0). No communication benefit is demonstrated in this regime.
+- Earlier "RACE-MARL / communication helps in conflict" results (`reports/TOP_TIER_*`) are **historical and superseded**: they used legacy request-snap staging and an oracle certificate filter. They are preserved, not valid for confirmatory claims.
+- Not done: learned-candidate replication, scaling, charging sensitivity, packet loss, external benchmarks, full event-level replay, wired message ledger.
+- Reproduce: `REPRODUCE_FINAL.md`. Data attribution: `NOTICE`. Draft paper: `paper/research_v2/`.
+
+## Historical stage table (superseded where it conflicts with the section above)
+
+> Many reports/STAGE* (archived, see git history), reports/RACE_MARL_* (archived, see git history) and `reports/FINAL_*` documents named below were removed from the working tree in commit `75d8394` (cleanup). They are **not deleted from history**: restore any with `git show 75d8394^:reports/<NAME>.md`. Links in this table that point to them are therefore dead in the working tree by design.
 
 | Stage | Status |
 | --- | --- |
@@ -13,14 +24,14 @@ Casablanca is the sole primary geographical research environment. This repositor
 | 3A — Communication ablation | Complete; communication **not** selected as primary novelty |
 | 3B — Non-learning RACE commitment method | Complete; acceptance **PARTIAL** |
 | 3C — Fair mechanism validation | Complete; acceptance **FAIL** for inverse-slack RACE |
-| 4A — Post-decision service-capacity pilot | Complete; acceptance **FAIL** (see `reports/STAGE4A_RESEARCH_DECISION.md`) |
-| 4B — Charging-and-commitment reformulation | Complete; acceptance **PARTIAL** (see `reports/STAGE4B_HANDOFF.md`) |
-| 5 — RACE-RH charging-aware optimizer | Complete; acceptance **PARTIAL** (see `reports/STAGE5_HANDOFF.md`) |
-| 5.1 — Optimizer repair + decision gate | Complete; decision **B** — no methodological advantage (see `reports/STAGE5_1_HANDOFF.md`) |
-| 6 — Scientific credibility + final evidence | Complete; honest negative for RACE-RH (`reports/STAGE6_HANDOFF.md`) |
+| 4A — Post-decision service-capacity pilot | Complete; acceptance **FAIL** (see reports/STAGE4A_RESEARCH_DECISION.md (archived, see git history)) |
+| 4B — Charging-and-commitment reformulation | Complete; acceptance **PARTIAL** (see reports/STAGE4B_HANDOFF.md (archived, see git history)) |
+| 5 — RACE-RH charging-aware optimizer | Complete; acceptance **PARTIAL** (see reports/STAGE5_HANDOFF.md (archived, see git history)) |
+| 5.1 — Optimizer repair + decision gate | Complete; decision **B** — no methodological advantage (see reports/STAGE5_1_HANDOFF.md (archived, see git history)) |
+| 6 — Scientific credibility + final evidence | Complete; honest negative for RACE-RH (reports/STAGE6_HANDOFF.md (archived, see git history)) |
 | 7 — RACE-COMM (energy-certified selective bidding) | Non-learning protocol repaired; larger delayed pilot (`reports/RACE_METHOD_DECISION.md`) |
 | 8 — RACE-MARL (MAPPO CTDE) | Historical Stage 8 results **invalid for claims**; see 8.1 |
-| 8.1 — MAPPO correctness repair | Gates 1–3 **PASS**; selective novelty **PARTIAL** (`reports/RACE_MARL_8_1_HANDOFF.md`) |
+| 8.1 — MAPPO correctness repair | Gates 1–3 **PASS**; selective novelty **PARTIAL** (reports/RACE_MARL_8_1_HANDOFF.md (archived, see git history)) |
 
 **Distinguish carefully:**
 - **Rule-based multi-agent coordination** = `RaceCooperativePolicy` (hand-coded bids / selective trigger).
@@ -77,11 +88,11 @@ Full validation (local Morocco PBF): `scripts\verify_benchmark_release.py`.
 ```
 
 Stage 4A post-decision policy: `src/race_casablanca/policies/race_postdecision.py`.  
-Stage 4A decision: `reports/STAGE4A_HANDOFF.md`.  
-Stage 4B handoff: `reports/STAGE4B_HANDOFF.md`.  
-Stage 5 RACE-RH: `src/race_casablanca/policies/race_rh.py`, `reports/STAGE5_HANDOFF.md`.  
-Stage 5.1 decision: `reports/STAGE5_1_FINAL_METHOD_DECISION.md` (**B**).  
-Stage 6: `reports/STAGE6_HANDOFF.md`, evaluation ensemble `data/casablanca/evaluation_v1/`.
+Stage 4A decision: reports/STAGE4A_HANDOFF.md (archived, see git history).  
+Stage 4B handoff: reports/STAGE4B_HANDOFF.md (archived, see git history).  
+Stage 5 RACE-RH: `src/race_casablanca/policies/race_rh.py`, reports/STAGE5_HANDOFF.md (archived, see git history).  
+Stage 5.1 decision: reports/STAGE5_1_FINAL_METHOD_DECISION.md (archived, see git history) (**B**).  
+Stage 6: reports/STAGE6_HANDOFF.md (archived, see git history), evaluation ensemble `data/casablanca/evaluation_v1/`.
 
 ## Data layout
 
@@ -103,18 +114,8 @@ Large raw downloads and heavy GraphML/GeoPackage exports are gitignored; manifes
 
 ## Key reports
 
-- Stage 1: `reports/STAGE1_RELEASE_HANDOFF.md`
-- Stage 2 formulation: `reports/STAGE2_MATHEMATICAL_FORMULATION.md`
-- Stage 3A novelty decision: `reports/STAGE3A_NOVELTY_DECISION.md`
-- Stage 3B: `reports/STAGE3B_HANDOFF.md`, `STAGE3B_BASELINE_COMPARISON.md`, `STAGE3B_NOVELTY_ASSESSMENT.md`
-- Stage 3C: `reports/STAGE3C_HANDOFF.md`, `STAGE3C_RESEARCH_DECISION.md`, `STAGE3C_MECHANISM_ABLATION.md`
-- Stage 4A: `reports/STAGE4A_HANDOFF.md`, `STAGE4A_RESEARCH_DECISION.md`, `STAGE4A_EXPERIMENT_RESULTS.md`
-- Stage 4B: `reports/STAGE4B_HANDOFF.md`, `STAGE4B_CHARGING_COMMITMENT_PROBLEM.md`, `STAGE4B_CHARGING_DECISION_GAP.md`
-- Stage 5: `reports/STAGE5_HANDOFF.md`, `STAGE5_BASELINE_COMPARISON.md`, `STAGE5_NOVELTY_AND_LIMITATIONS.md`
-- Stage 5.1: `reports/STAGE5_1_HANDOFF.md`, `STAGE5_1_FINAL_METHOD_DECISION.md`
-- Stage 6: `reports/STAGE6_HANDOFF.md`, `STAGE6_DATASET_SCIENTIFIC_VALIDITY.md`, `STAGE6_PAPER_SCOPE_DECISION.md`
-- Stage 7–8 RACE-COMM / RACE-MARL: `reports/RACE_METHOD_DECISION.md`, `RACE_MARL_RESEARCH_DECISION.md` (historical)
-- Stage 8.1 repair: `reports/RACE_MARL_8_1_HANDOFF.md`, `RACE_MARL_8_1_CORRECTNESS_AUDIT.md`, `RACE_MARL_8_1_VALIDATED_RESULTS.md`
+- Research v2 (current): `reports/research_v2/STAGE01_HANDOFF.md`, `reports/research_v2/stage01_gate.json`, `reports/research_v2/PUBLICATION_DECISION.md`.
+- Earlier stage reports (Stages 1–8.1) were superseded and removed in commit `75d8394`. They remain retrievable from git history, for example `git show 75d8394^:reports/STAGE1_RELEASE_HANDOFF.md`.
 
 ## Attribution and licenses
 

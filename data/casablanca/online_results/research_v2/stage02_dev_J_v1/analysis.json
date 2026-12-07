@@ -1,0 +1,96 @@
+{
+  "schema_version": "research_v2.stage02_dev_J_analysis.v1",
+  "decision": "DC-02 / DC-02a",
+  "n_seeds": 5,
+  "n_keys": 96,
+  "per_seed": {
+    "0": {
+      "mean_ot": 0.7472222222222222,
+      "mean_bytes": 12337.166666666666
+    },
+    "1": {
+      "mean_ot": 0.7472222222222222,
+      "mean_bytes": 12348.979166666666
+    },
+    "2": {
+      "mean_ot": 0.7472222222222222,
+      "mean_bytes": 12337.166666666666
+    },
+    "3": {
+      "mean_ot": 0.7477430555555555,
+      "mean_bytes": 12596.4375
+    },
+    "4": {
+      "mean_ot": 0.7472222222222222,
+      "mean_bytes": 12337.166666666666
+    }
+  },
+  "comparators": {
+    "v2_I_dec_rule": {
+      "J_minus_ot_pp": -0.406,
+      "ci95_pp": [
+        -0.903,
+        0.035
+      ],
+      "comparator_mean_ot": 0.75139,
+      "comparator_mean_bytes": 25240.9,
+      "J_over_comparator_bytes_ratio_of_sums": 0.4909
+    },
+    "v2_A_no_comm": {
+      "J_minus_ot_pp": 0.193,
+      "ci95_pp": [
+        -0.472,
+        0.899
+      ],
+      "comparator_mean_ot": 0.7454,
+      "comparator_mean_bytes": 0.0,
+      "J_over_comparator_bytes_ratio_of_sums": null
+    },
+    "v2_B_full_comm": {
+      "J_minus_ot_pp": -0.059,
+      "ci95_pp": [
+        -0.866,
+        0.781
+      ],
+      "comparator_mean_ot": 0.74792,
+      "comparator_mean_bytes": 331151.5,
+      "J_over_comparator_bytes_ratio_of_sums": 0.0374
+    },
+    "v2_C_random_matched": {
+      "J_minus_ot_pp": 0.687,
+      "ci95_pp": [
+        -0.016,
+        1.422
+      ],
+      "comparator_mean_ot": 0.74045,
+      "comparator_mean_bytes": 25807.5,
+      "J_over_comparator_bytes_ratio_of_sums": 0.4801
+    },
+    "v2_D_urgency_gate": {
+      "J_minus_ot_pp": 0.783,
+      "ci95_pp": [
+        -0.148,
+        1.892
+      ],
+      "comparator_mean_ot": 0.7395,
+      "comparator_mean_bytes": 112077.6,
+      "J_over_comparator_bytes_ratio_of_sums": 0.1106
+    },
+    "v2_E_event": {
+      "J_minus_ot_pp": 0.748,
+      "ci95_pp": [
+        -0.038,
+        1.576
+      ],
+      "comparator_mean_ot": 0.73984,
+      "comparator_mean_bytes": 63867.9,
+      "J_over_comparator_bytes_ratio_of_sums": 0.194
+    }
+  },
+  "note": "crossed bootstrap over (seeds, keys); comparators are deterministic per key",
+  "J_pooled": {
+    "mean_ot": 0.7473263888888889,
+    "mean_bytes": 12391.383333333333,
+    "across_seed_sd_ot": 0.00023292374765621486
+  }
+}

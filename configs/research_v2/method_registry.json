@@ -3,13 +3,13 @@
   "methods": [
     {"id": "v2_A_no_comm", "class": "RaceCooperativePolicy", "kwargs": {"comm_mode": "none"}, "role": "core"},
     {"id": "v2_B_full_comm", "class": "RaceCooperativePolicy", "kwargs": {"comm_mode": "full"}, "role": "core"},
-    {"id": "v2_C_random_matched", "class": "RaceCooperativePolicy", "kwargs": {"comm_mode": "random_matched"}, "role": "core"},
+    {"id": "v2_C_random_matched", "class": "RaceCooperativePolicy", "kwargs": {"comm_mode": "random_matched_bytes", "matched_byte_budget": "from matched_budget_registry.json (research_v2/val, I mean bytes per regime and delay)", "matched_n_recipients": "n_vehicles - 1"}, "role": "core", "decision": "DC-01", "note": "v1 used comm_mode random_matched with no budget and sent 0 bytes; superseded"},
     {"id": "v2_D_urgency_gate", "class": "RaceCooperativePolicy", "kwargs": {"comm_mode": "selective"}, "role": "core", "note": "score/urgency selective; calibrate on val"},
     {"id": "v2_E_periodic", "class": "RaceCooperativePolicy", "kwargs": {"comm_mode": "periodic"}, "role": "core"},
     {"id": "v2_E_event", "class": "RaceCooperativePolicy", "kwargs": {"comm_mode": "event_triggered"}, "role": "core"},
     {"id": "v2_F_native_selective", "class": "RaceCooperativePolicy", "kwargs": {"comm_mode": "selective"}, "role": "core", "note": "local-only predecessor"},
     {"id": "v2_I_dec_rule", "class": "DECRulePolicy", "kwargs": {}, "role": "candidate_rule"},
-    {"id": "v2_J_dec_learned", "class": "MAPPO_DEC", "kwargs": {}, "role": "candidate_learned", "status": "not_trained"},
+    {"id": "v2_J_dec_learned", "class": "DECLearnedPolicy", "kwargs": {"mode": "greedy"}, "role": "negative_ablation", "status": "trained_compute_limited", "decision": "DC-02 / DC-02a", "note": "logistic send gate on DEC-rule shield; does not beat I on development (J-I = -0.41 pp); selected checkpoints near BC greedy"},
     {"id": "v2_M_service_first_rh", "class": "ServiceFirstRollingHorizonPolicy", "kwargs": {}, "role": "central_ref"},
     {"id": "v2_oracle_best_opener", "class": "diagnostic", "kwargs": {"cert_filter_mode": "oracle_global"}, "role": "diagnostic_only"}
   ],

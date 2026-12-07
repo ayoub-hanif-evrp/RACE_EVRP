@@ -1,0 +1,5 @@
+regime,delay_s,variant,n,mean_ot
+conflict_dense,0.0,A_causal,8,0.4166666666666667
+conflict_dense,0.0,A_legacy,8,0.4583333333333333
+conflict_dense,0.0,B_causal,8,0.421875
+conflict_dense,0.0,B_legacy,8,0.5104166666666666

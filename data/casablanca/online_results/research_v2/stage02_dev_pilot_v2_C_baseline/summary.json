@@ -1,0 +1,28 @@
+{
+  "run_id": "stage02_dev_pilot_v2_C_baseline",
+  "split": "research_v2/dev",
+  "created_utc": "2026-12-07T16:43:30.724268+00:00",
+  "n_planned": 24,
+  "n_completed": 24,
+  "n_failed": 0,
+  "wall_s": 87.81671909999568,
+  "methods": [
+    "v2_C_random_matched"
+  ],
+  "regimes": [
+    "baseline"
+  ],
+  "delays": [
+    0.0,
+    30.0
+  ],
+  "n_per_regime": 12,
+  "by_method": {
+    "v2_C_random_matched": {
+      "n": 24,
+      "mean_ot": 0.9375,
+      "mean_bytes": 13217.333333333334
+    }
+  },
+  "rows_sha256": "5cb7f3ced127cb2721e27b902837acb13b1f00bca8f344cff710da1e4970429a"
+}

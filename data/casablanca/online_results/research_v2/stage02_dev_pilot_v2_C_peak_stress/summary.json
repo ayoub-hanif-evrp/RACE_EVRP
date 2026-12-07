@@ -1,0 +1,28 @@
+{
+  "run_id": "stage02_dev_pilot_v2_C_peak_stress",
+  "split": "research_v2/dev",
+  "created_utc": "2026-12-07T16:49:44.226971+00:00",
+  "n_planned": 24,
+  "n_completed": 24,
+  "n_failed": 0,
+  "wall_s": 461.25967649999075,
+  "methods": [
+    "v2_C_random_matched"
+  ],
+  "regimes": [
+    "peak_stress"
+  ],
+  "delays": [
+    0.0,
+    30.0
+  ],
+  "n_per_regime": 12,
+  "by_method": {
+    "v2_C_random_matched": {
+      "n": 24,
+      "mean_ot": 0.88125,
+      "mean_bytes": 49483.0
+    }
+  },
+  "rows_sha256": "bfcfaf74ad2fe5adeb0549ccbe2d1a308916daaeba6ce4375e4a57045d687ee1"
+}

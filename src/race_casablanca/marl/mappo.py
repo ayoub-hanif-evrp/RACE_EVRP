@@ -54,11 +54,28 @@ class MAPPOTrainer:
         n_agents = env.n_vehicles
         self.actor = FactorizedActor(env.obs_dim, env.n_op, env.n_comm).to(self.device)
         self.critic = Critic(env.obs_dim * n_agents).to(self.device)
-        self.opt = torch.optim.Adam(
-            list(self.actor.parameters()) + list(self.critic.parameters()), lr=lr
-        )
+        # Trainer-level freezing (research_v2 C2). Frozen parameters get requires_grad=False
+        # and are excluded from the optimizer, so update() cannot move them.
+        # freeze_op: shared encoder + operational head. freeze_comm: communication head only;
+        # under freeze_comm the shared encoder still trains (documented).
+        if self.freeze_op:
+            for p in list(self.actor.encoder.parameters()) + list(self.actor.op_head.parameters()):
+                p.requires_grad_(False)
+        if self.freeze_comm:
+            for p in self.actor.comm_head.parameters():
+                p.requires_grad_(False)
+        trainable = [
+            p for p in list(self.actor.parameters()) + list(self.critic.parameters()) if p.requires_grad
+        ]
+        self.opt = torch.optim.Adam(trainable, lr=lr)
         self.n_updates = 0
         self.loss_history: list[dict] = []
+        # In-flight rollout, persisted across collect() calls (see drop_rollout).
+        self._roll: dict | None = None
+
+    def drop_rollout(self) -> None:
+        """Discard the in-flight rollout; the next collect() restarts the episode at env.seed."""
+        self._roll = None
 
     def _select(self, obs, op_mask, comm_mask):
         o = torch.as_tensor(obs, dtype=torch.float32, device=self.device).unsqueeze(0)
@@ -78,9 +95,13 @@ class MAPPOTrainer:
 
     def collect(self, n_steps: int) -> tuple[FleetRolloutBuffer, float, bool]:
         buf = FleetRolloutBuffer()
-        steps = self.env.reset(seed=self.env.seed)
-        agent_ids = list(steps.keys())
-        ep_seed = int(self.env.seed)
+        # Continue the in-flight episode across chunk boundaries (no per-chunk restart).
+        if self._roll is None:
+            steps0 = self.env.reset(seed=self.env.seed)
+            self._roll = {"steps": steps0, "agent_ids": list(steps0.keys()), "ep_seed": int(self.env.seed)}
+        steps = self._roll["steps"]
+        agent_ids = list(self._roll["agent_ids"])
+        ep_seed = int(self._roll["ep_seed"])
         last_done = False
         for _ in range(n_steps):
             op_actions = []
@@ -118,6 +139,16 @@ class MAPPOTrainer:
                 trunc = False
             team_reward = float(list(next_steps.values())[0].reward)
             elapsed = float(list(next_steps.values())[0].info.get("elapsed_s", 1.0))
+            # Critic value of the state the step landed in; only consumed when the step is a budget cut.
+            next_v = 0.0
+            if trunc:
+                gobs_next = np.stack([next_steps[vid].obs for vid in agent_ids], axis=0).reshape(-1)
+                with torch.no_grad():
+                    next_v = float(
+                        self.critic(
+                            torch.as_tensor(gobs_next, dtype=torch.float32, device=self.device).unsqueeze(0)
+                        ).item()
+                    )
 
             # Store *proposed* (sampled) actions + log-probs for PPO. Executed
             # overrides are recorded in info for diagnostics only.
@@ -148,6 +179,7 @@ class MAPPOTrainer:
                 np.stack(comm_masks, axis=0),
                 elapsed=elapsed,
                 comm_learnable=np.asarray(learnable, dtype=np.float32),
+                next_value=next_v,
             )
             steps = next_steps
             last_done = done
@@ -156,10 +188,11 @@ class MAPPOTrainer:
                 steps = self.env.reset(seed=ep_seed)
                 agent_ids = list(steps.keys())
         self.env.seed = ep_seed
-        if last_done and buf.dones[-1] > 0.5:
+        self._roll = {"steps": steps, "agent_ids": list(agent_ids), "ep_seed": int(ep_seed)}
+        if last_done:
+            # The final stored transition ended an episode; its dones/truncs branch in GAE
+            # already supplies the continuation value, so no chunk bootstrap is used.
             bootstrap = 0.0
-        elif last_done and buf.truncs[-1] > 0.5:
-            bootstrap = 0.0  # drained episode after budget cut
         else:
             gobs = np.concatenate([steps[vid].obs for vid in agent_ids], axis=0)
             with torch.no_grad():
@@ -264,6 +297,8 @@ class MAPPOTrainer:
         return logs
 
     def save(self, path: Path) -> None:
+        """Save a rollout-boundary checkpoint (in-flight episode is dropped; see load_training_state)."""
+        self.drop_rollout()
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
         torch.save(
@@ -276,6 +311,12 @@ class MAPPOTrainer:
                 "n_op": self.env.n_op,
                 "n_comm": self.env.n_comm,
                 "n_vehicles": self.env.n_vehicles,
+                "optimizer": self.opt.state_dict(),
+                "torch_rng": torch.get_rng_state(),
+                "numpy_rng": np.random.get_state(),
+                "env_seed": int(self.env.seed),
+                "freeze_op": self.freeze_op,
+                "freeze_comm": self.freeze_comm,
             },
             path,
         )
@@ -292,27 +333,53 @@ class MAPPOTrainer:
         self.n_updates = int(ckpt.get("n_updates", 0))
         self.loss_history = list(ckpt.get("loss_history", []))
 
+    def load_training_state(self, path: Path) -> None:
+        """Exact resume at a rollout boundary: weights, optimizer, torch/numpy RNG and env seed.
+
+        Use only for resuming training. Evaluation-only callers keep using load(), which leaves
+        the env seed and RNG untouched.
+        """
+        ckpt = torch.load(path, map_location=self.device, weights_only=False)
+        self.load(path, require_critic=True)
+        if ckpt.get("freeze_op") != self.freeze_op or ckpt.get("freeze_comm") != self.freeze_comm:
+            raise ValueError("checkpoint freeze configuration does not match this trainer")
+        self.opt.load_state_dict(ckpt["optimizer"])
+        torch.set_rng_state(ckpt["torch_rng"])
+        np.random.set_state(ckpt["numpy_rng"])
+        self.env.seed = int(ckpt["env_seed"])
+        self.drop_rollout()
+
     @torch.no_grad()
     def evaluate_deterministic(self, n_episodes: int = 3) -> dict:
+        """Greedy evaluation on held-out seeds (base_seed + 1000 + ep).
+
+        Evaluation resets the shared environment, so it must not leak into training: the env
+        seed is restored afterwards and the in-flight training rollout is dropped.
+        """
+        base_seed = int(self.env.seed)
         returns = []
         ots = []
-        for ep in range(n_episodes):
-            steps = self.env.reset(seed=self.env.seed + 1000 + ep)
-            done = False
-            total_r = 0.0
-            while not done:
-                actions = {}
-                for vid, st in steps.items():
-                    o = torch.as_tensor(st.obs, dtype=torch.float32, device=self.device).unsqueeze(0)
-                    om = torch.as_tensor(st.op_mask, dtype=torch.float32, device=self.device).unsqueeze(0)
-                    cm = torch.as_tensor(st.comm_mask, dtype=torch.float32, device=self.device).unsqueeze(0)
-                    op_logits, comm_logits = self.actor(o, om, cm)
-                    op_a = int(torch.argmax(op_logits, dim=-1).item())
-                    comm_a = int(torch.argmax(comm_logits, dim=-1).item())
-                    actions[vid] = (op_a, comm_a)
-                steps = self.env.step(actions)
-                total_r += list(steps.values())[0].reward
-                done = list(steps.values())[0].done
-            returns.append(total_r)
-            ots.append(float(self.env.final_metrics().get("on_time_rate_all", 0.0)))
+        try:
+            for ep in range(n_episodes):
+                steps = self.env.reset(seed=base_seed + 1000 + ep)
+                done = False
+                total_r = 0.0
+                while not done:
+                    actions = {}
+                    for vid, st in steps.items():
+                        o = torch.as_tensor(st.obs, dtype=torch.float32, device=self.device).unsqueeze(0)
+                        om = torch.as_tensor(st.op_mask, dtype=torch.float32, device=self.device).unsqueeze(0)
+                        cm = torch.as_tensor(st.comm_mask, dtype=torch.float32, device=self.device).unsqueeze(0)
+                        op_logits, comm_logits = self.actor(o, om, cm)
+                        op_a = int(torch.argmax(op_logits, dim=-1).item())
+                        comm_a = int(torch.argmax(comm_logits, dim=-1).item())
+                        actions[vid] = (op_a, comm_a)
+                    steps = self.env.step(actions)
+                    total_r += list(steps.values())[0].reward
+                    done = list(steps.values())[0].done
+                returns.append(total_r)
+                ots.append(float(self.env.final_metrics().get("on_time_rate_all", 0.0)))
+        finally:
+            self.env.seed = base_seed
+            self.drop_rollout()
         return {"mean_return": float(np.mean(returns)), "mean_ot": float(np.mean(ots)), "n": n_episodes}

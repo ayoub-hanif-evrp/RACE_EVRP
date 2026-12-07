@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below. Author and release fields are placeholders to be completed by the repository owner."
+title: "RACE-EVRP: online electric pickup research platform (research_v2 branch)"
+type: software
+authors:
+  - name: "TBD (author list not provided; not guessed)"
+version: "0.1.0"
+date-released: "TBD (no release has been created)"
+license: Apache-2.0
+repository-code: "TBD (no archive/DOI has been created by this process)"
+abstract: "Synthetic online electric parcel-pickup benchmark on the Casablanca road network with registry-assisted multi-agent coordination baselines, a local deadline/energy-aware communication rule, and a pre-registered confirmatory evaluation. See reports/research_v2/PUBLICATION_DECISION.md for the evidence scope."

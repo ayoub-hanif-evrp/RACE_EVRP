@@ -1,0 +1,19 @@
+$ python -m pytest tests/research_v2 -q && python scripts/research_v2/run.py --split dev --run-id stage01_runner_v1 --resume
+# exit_status=0
+
+--- stdout ---
+.....................................................................    [100%]
+{
+  "run_id": "stage01_runner_v1",
+  "status": "complete",
+  "counts": {
+    "planned": 12,
+    "ok": 12,
+    "failed": 0,
+    "skipped_resumed": 12,
+    "executed": 0
+  }
+}
+
+--- stderr ---
+

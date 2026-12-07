@@ -1,0 +1,21 @@
+$ python -m pytest tests/research_v2/test_research_v2_trace_replay.py -q && python scripts/research_v2/smoke_replay_casablanca.py
+# exit_status=0
+
+--- stdout ---
+......                                                                   [100%]
+baseline_v2_A_no_comm_d0: validator_ok=True served=12 on_time=12 violations=[] ledger_equal=True
+baseline_v2_B_full_comm_d0: validator_ok=True served=12 on_time=12 violations=[] ledger_equal=True
+baseline_v2_I_dec_rule_d0: validator_ok=True served=12 on_time=12 violations=[] ledger_equal=True
+baseline_v2_A_no_comm_d30: validator_ok=True served=12 on_time=12 violations=[] ledger_equal=True
+baseline_v2_B_full_comm_d30: validator_ok=True served=12 on_time=12 violations=[] ledger_equal=True
+baseline_v2_I_dec_rule_d30: validator_ok=True served=12 on_time=12 violations=[] ledger_equal=True
+conflict_dense_v2_A_no_comm_d0: validator_ok=True served=9 on_time=9 violations=[] ledger_equal=True
+conflict_dense_v2_B_full_comm_d0: validator_ok=True served=9 on_time=9 violations=[] ledger_equal=True
+conflict_dense_v2_I_dec_rule_d0: validator_ok=True served=9 on_time=9 violations=[] ledger_equal=True
+conflict_dense_v2_A_no_comm_d30: validator_ok=True served=8 on_time=8 violations=[] ledger_equal=True
+conflict_dense_v2_B_full_comm_d30: validator_ok=True served=10 on_time=10 violations=[] ledger_equal=True
+conflict_dense_v2_I_dec_rule_d30: validator_ok=True served=10 on_time=10 violations=[] ledger_equal=True
+wrote data/casablanca/online_results/research_v2/stage01_c3_replay_smoke_v1/summary.json; all_ok=True (12/12)
+
+--- stderr ---
+

@@ -1,0 +1,28 @@
+{
+  "finished_utc": "2026-12-06T21:57:26.555763+00:00",
+  "job": {
+    "delay_s": 30.0,
+    "kind": "c3_replay",
+    "master_seed": 0,
+    "method_id": "v2_I_dec_rule",
+    "n_vehicles": 3,
+    "regime": "baseline",
+    "soc": 0.35,
+    "split": "dev"
+  },
+  "key": "30ba50eda5876048ba3c78a1946efaefc10d7db4e9c5db84f90321ae78c71e79",
+  "result": {
+    "conservation_ok": true,
+    "ledger_identities_equal": true,
+    "n_on_time": 12,
+    "n_served": 12,
+    "ok": true,
+    "seed": 30460405,
+    "served_agrees_with_sim": true,
+    "trace_sha256": "28ebe8926444da436314a4649cb719df67e1b8b7f4cee315aa20ea287d4465c4",
+    "validator_ok": true,
+    "validator_violations": []
+  },
+  "started_utc": "2026-12-06T21:57:23.487189+00:00",
+  "status": "ok"
+}

@@ -1,0 +1,8 @@
+$ python -m pytest tests/research_v2/test_research_v2_accounting.py tests/research_v2/test_research_v2_ledger_live.py -q
+# exit_status=0
+
+--- stdout ---
+........................                                                 [100%]
+
+--- stderr ---
+

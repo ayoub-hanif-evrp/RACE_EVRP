@@ -1,0 +1,3210 @@
+diff --git a/.github/workflows/tests.yml b/.github/workflows/tests.yml
+index 8dee243..47e06be 100644
+--- a/.github/workflows/tests.yml
++++ b/.github/workflows/tests.yml
+@@ -9,20 +9,21 @@ on:
+ jobs:
+   unit-tests:
+     runs-on: ubuntu-latest
+-    timeout-minutes: 30
++    timeout-minutes: 45
+     steps:
+       - uses: actions/checkout@v4
+       - uses: actions/setup-python@v5
+         with:
+           python-version: "3.12"
+-      - name: Install package
++      - name: Install package (dev + marl extras, no silent fallback)
+         run: |
+           python -m pip install --upgrade pip
+-          pip install -e ".[dev]" || pip install -e .
+-          pip install pytest networkx pandas numpy
++          # Hard failure if the declared extras cannot be installed (no `|| pip install -e .`).
++          pip install -e ".[dev,marl]"
++      - name: Run research_v2 correctness and foundations suite
++        run: |
++          pytest -q --tb=short tests/research_v2
+       - name: Run lightweight deterministic suite
+-        env:
+-          PYTHONPATH: src
+         run: |
+           pytest -q --tb=line \
+             tests/test_race_csc.py \
+diff --git a/README.md b/README.md
+index c60bf7c..8e3117d 100644
+--- a/README.md
++++ b/README.md
+@@ -4,7 +4,18 @@ Reproducible research platform for **online electric parcel pickup** in **Casabl
+ 
+ Casablanca is the sole primary geographical research environment. This repository does not use Chinese delivery logs (LaDe, Jilin, or related cities) as demand or calibration data.
+ 
+-## Current stage
++## Current research status (research_v2, branch `research_v2/correctness-foundations`)
++
++**Final decision: SCOPE-DOWN** (leakage-corrected synthetic benchmark + pre-registered negative result). See `reports/research_v2/PUBLICATION_DECISION.md`.
++
++- Pre-registered confirmatory run `stage03_confirmatory_R_v1` (800 jobs, 0 failures): the local DEC-rule beats full, urgency-gated and event-triggered bid exchange by about 1 pp on-time rate with 16% of full-communication peer-bid bytes, but is **not distinguishable from no communication** (+0.5 pp, CI includes 0). No communication benefit is demonstrated in this regime.
++- Earlier "RACE-MARL / communication helps in conflict" results (`reports/TOP_TIER_*`) are **historical and superseded**: they used legacy request-snap staging and an oracle certificate filter. They are preserved, not valid for confirmatory claims.
++- Not done: learned-candidate replication, scaling, charging sensitivity, packet loss, external benchmarks, full event-level replay, wired message ledger.
++- Reproduce: `REPRODUCE_FINAL.md`. Data attribution: `NOTICE`. Draft paper: `paper/research_v2/`.
++
++## Historical stage table (superseded where it conflicts with the section above)
++
++> Many reports/STAGE* (archived, see git history), reports/RACE_MARL_* (archived, see git history) and `reports/FINAL_*` documents named below were removed from the working tree in commit `75d8394` (cleanup). They are **not deleted from history**: restore any with `git show 75d8394^:reports/<NAME>.md`. Links in this table that point to them are therefore dead in the working tree by design.
+ 
+ | Stage | Status |
+ | --- | --- |
+@@ -13,14 +24,14 @@ Casablanca is the sole primary geographical research environment. This repositor
+ | 3A — Communication ablation | Complete; communication **not** selected as primary novelty |
+ | 3B — Non-learning RACE commitment method | Complete; acceptance **PARTIAL** |
+ | 3C — Fair mechanism validation | Complete; acceptance **FAIL** for inverse-slack RACE |
+-| 4A — Post-decision service-capacity pilot | Complete; acceptance **FAIL** (see `reports/STAGE4A_RESEARCH_DECISION.md`) |
+-| 4B — Charging-and-commitment reformulation | Complete; acceptance **PARTIAL** (see `reports/STAGE4B_HANDOFF.md`) |
+-| 5 — RACE-RH charging-aware optimizer | Complete; acceptance **PARTIAL** (see `reports/STAGE5_HANDOFF.md`) |
+-| 5.1 — Optimizer repair + decision gate | Complete; decision **B** — no methodological advantage (see `reports/STAGE5_1_HANDOFF.md`) |
+-| 6 — Scientific credibility + final evidence | Complete; honest negative for RACE-RH (`reports/STAGE6_HANDOFF.md`) |
++| 4A — Post-decision service-capacity pilot | Complete; acceptance **FAIL** (see reports/STAGE4A_RESEARCH_DECISION.md (archived, see git history)) |
++| 4B — Charging-and-commitment reformulation | Complete; acceptance **PARTIAL** (see reports/STAGE4B_HANDOFF.md (archived, see git history)) |
++| 5 — RACE-RH charging-aware optimizer | Complete; acceptance **PARTIAL** (see reports/STAGE5_HANDOFF.md (archived, see git history)) |
++| 5.1 — Optimizer repair + decision gate | Complete; decision **B** — no methodological advantage (see reports/STAGE5_1_HANDOFF.md (archived, see git history)) |
++| 6 — Scientific credibility + final evidence | Complete; honest negative for RACE-RH (reports/STAGE6_HANDOFF.md (archived, see git history)) |
+ | 7 — RACE-COMM (energy-certified selective bidding) | Non-learning protocol repaired; larger delayed pilot (`reports/RACE_METHOD_DECISION.md`) |
+ | 8 — RACE-MARL (MAPPO CTDE) | Historical Stage 8 results **invalid for claims**; see 8.1 |
+-| 8.1 — MAPPO correctness repair | Gates 1–3 **PASS**; selective novelty **PARTIAL** (`reports/RACE_MARL_8_1_HANDOFF.md`) |
++| 8.1 — MAPPO correctness repair | Gates 1–3 **PASS**; selective novelty **PARTIAL** (reports/RACE_MARL_8_1_HANDOFF.md (archived, see git history)) |
+ 
+ **Distinguish carefully:**
+ - **Rule-based multi-agent coordination** = `RaceCooperativePolicy` (hand-coded bids / selective trigger).
+@@ -77,11 +88,11 @@ Full validation (local Morocco PBF): `scripts\verify_benchmark_release.py`.
+ ```
+ 
+ Stage 4A post-decision policy: `src/race_casablanca/policies/race_postdecision.py`.  
+-Stage 4A decision: `reports/STAGE4A_HANDOFF.md`.  
+-Stage 4B handoff: `reports/STAGE4B_HANDOFF.md`.  
+-Stage 5 RACE-RH: `src/race_casablanca/policies/race_rh.py`, `reports/STAGE5_HANDOFF.md`.  
+-Stage 5.1 decision: `reports/STAGE5_1_FINAL_METHOD_DECISION.md` (**B**).  
+-Stage 6: `reports/STAGE6_HANDOFF.md`, evaluation ensemble `data/casablanca/evaluation_v1/`.
++Stage 4A decision: reports/STAGE4A_HANDOFF.md (archived, see git history).  
++Stage 4B handoff: reports/STAGE4B_HANDOFF.md (archived, see git history).  
++Stage 5 RACE-RH: `src/race_casablanca/policies/race_rh.py`, reports/STAGE5_HANDOFF.md (archived, see git history).  
++Stage 5.1 decision: reports/STAGE5_1_FINAL_METHOD_DECISION.md (archived, see git history) (**B**).  
++Stage 6: reports/STAGE6_HANDOFF.md (archived, see git history), evaluation ensemble `data/casablanca/evaluation_v1/`.
+ 
+ ## Data layout
+ 
+@@ -103,18 +114,8 @@ Large raw downloads and heavy GraphML/GeoPackage exports are gitignored; manifes
+ 
+ ## Key reports
+ 
+-- Stage 1: `reports/STAGE1_RELEASE_HANDOFF.md`
+-- Stage 2 formulation: `reports/STAGE2_MATHEMATICAL_FORMULATION.md`
+-- Stage 3A novelty decision: `reports/STAGE3A_NOVELTY_DECISION.md`
+-- Stage 3B: `reports/STAGE3B_HANDOFF.md`, `STAGE3B_BASELINE_COMPARISON.md`, `STAGE3B_NOVELTY_ASSESSMENT.md`
+-- Stage 3C: `reports/STAGE3C_HANDOFF.md`, `STAGE3C_RESEARCH_DECISION.md`, `STAGE3C_MECHANISM_ABLATION.md`
+-- Stage 4A: `reports/STAGE4A_HANDOFF.md`, `STAGE4A_RESEARCH_DECISION.md`, `STAGE4A_EXPERIMENT_RESULTS.md`
+-- Stage 4B: `reports/STAGE4B_HANDOFF.md`, `STAGE4B_CHARGING_COMMITMENT_PROBLEM.md`, `STAGE4B_CHARGING_DECISION_GAP.md`
+-- Stage 5: `reports/STAGE5_HANDOFF.md`, `STAGE5_BASELINE_COMPARISON.md`, `STAGE5_NOVELTY_AND_LIMITATIONS.md`
+-- Stage 5.1: `reports/STAGE5_1_HANDOFF.md`, `STAGE5_1_FINAL_METHOD_DECISION.md`
+-- Stage 6: `reports/STAGE6_HANDOFF.md`, `STAGE6_DATASET_SCIENTIFIC_VALIDITY.md`, `STAGE6_PAPER_SCOPE_DECISION.md`
+-- Stage 7–8 RACE-COMM / RACE-MARL: `reports/RACE_METHOD_DECISION.md`, `RACE_MARL_RESEARCH_DECISION.md` (historical)
+-- Stage 8.1 repair: `reports/RACE_MARL_8_1_HANDOFF.md`, `RACE_MARL_8_1_CORRECTNESS_AUDIT.md`, `RACE_MARL_8_1_VALIDATED_RESULTS.md`
++- Research v2 (current): `reports/research_v2/STAGE01_HANDOFF.md`, `reports/research_v2/stage01_gate.json`, `reports/research_v2/PUBLICATION_DECISION.md`.
++- Earlier stage reports (Stages 1–8.1) were superseded and removed in commit `75d8394`. They remain retrievable from git history, for example `git show 75d8394^:reports/STAGE1_RELEASE_HANDOFF.md`.
+ 
+ ## Attribution and licenses
+ 
+diff --git a/configs/research_v2/split_protocol.json b/configs/research_v2/split_protocol.json
+index 014980e..907b51b 100644
+--- a/configs/research_v2/split_protocol.json
++++ b/configs/research_v2/split_protocol.json
+@@ -5,7 +5,8 @@
+   "notes": [
+     "Seeds are namespace digests only; do not generate or inspect confirmatory scenario files until Prompt 03 freeze.",
+     "Historical locked_final / evaluation_v1 banks remain development-contaminated evidence and are not confirmatory.",
+-    "Use deterministic SeedSequence / stable_u32 mixing; never Python hash()."
++    "Use deterministic SeedSequence / stable_u32 mixing; never Python hash().",
++    "Ranges match race_casablanca.marl.seed_banks (enforced in code). Correction (Prompt-01 gap closure): the val and confirmatory ranges previously printed here were narrower than the enforced code ranges. The Stage-03 frozen confirmatory seeds (32004055..32997535) lie inside the enforced range and were generated by the code, so no seed fell outside its namespace."
+   ],
+   "rng": {
+     "algorithm": "numpy.random.Generator(PCG64) via SeedSequence",
+@@ -23,7 +24,7 @@
+     "val": {
+       "role": "checkpoint selection and early stopping only",
+       "seed_namespace": "research_v2/val",
+-      "seed_range": [31000000, 31099999],
++      "seed_range": [31000000, 31999999],
+       "regimes": ["baseline", "peak_stress", "tight_windows", "conflict_dense"],
+       "materialize_scenarios": false,
+       "access": "validation_only",
+@@ -32,7 +33,7 @@
+     "confirmatory": {
+       "role": "final untouched evaluation after Prompt 03 freeze",
+       "seed_namespace": "research_v2/confirmatory",
+-      "seed_range": [32000000, 32099999],
++      "seed_range": [32000000, 32999999],
+       "regimes": ["baseline", "peak_stress", "tight_windows", "conflict_dense"],
+       "materialize_scenarios": false,
+       "generation_forbidden_until": "prompt_03_freeze",
+diff --git a/reports/research_v2/AUDIT_REGISTER.md b/reports/research_v2/AUDIT_REGISTER.md
+index 5ccf29f..81e1803 100644
+--- a/reports/research_v2/AUDIT_REGISTER.md
++++ b/reports/research_v2/AUDIT_REGISTER.md
+@@ -1,23 +1,60 @@
+-# AUDIT REGISTER — research_v2 Stage 01
++# Audit register: research_v2 Stage 01
+ 
+-**Baseline snapshot:** `75d8394d9d71e9799ec4b4e47c9c248383113025` (matched HEAD at audit start).  
+-**Branch:** `research_v2/correctness-foundations`
++**Baseline snapshot:** `75d8394d9d71e9799ec4b4e47c9c248383113025` (audit start).
++**Branch:** `research_v2/correctness-foundations`.
++**Working tree:** dirty. Stage 01 patches are uncommitted. No commit or push has been made (not authorized).
++A source patch and file-hash manifest are archived in `reports/research_v2/logs/`.
++
++Status vocabulary: FIXED (fix and regression test in place), VERIFIED (reproduced or re-checked from committed data),
++MITIGATED (mechanism guarded, root cause not fully removed), OPEN (known, not closed in Stage 01), NOT_RUN.
++
++## Prompt 01 P0 items
++
++| ID | Severity | Status | Original evidence | Fix | Regression |
++|---|---|---|---|---|---|
++| P0A-1 | Critical | FIXED | `marl/env.py` step built feasibility and best-opener from all `_pending_obs` | Oracle moved behind `cert_filter_mode=oracle_global` (diagnostic only); primary is `local` | `test_research_v2_information_contract` |
++| P0A-2 | High | FIXED | `_fleet_sends_for` used global totals in the F gate | Local observed senders and own counters | `test_research_v2_information_contract` |
++| P0A-3 | Critical | FIXED | Comm wave sorted by private travel time | Public `sorted(vehicle_id)` order | `test_research_v2_information_contract` |
++| P0A-4 | Critical | FIXED | `_task_needs_energy_cert` used global maps | `_task_needs_energy_cert_local` | `test_research_v2_information_contract` |
++| P0A-5 | Critical | FIXED | Staging depended on request snap nodes (leaks future requests) | `staging.stage_vehicles_causal`; legacy kept as diagnostic | `test_research_v2_event_causality` |
++| P0B-1 | Critical | FIXED | PPO likelihood used the *executed* comm action | Buffer stores proposed actions and log-probabilities | `test_research_v2_ppo_likelihood` |
++| P0B-2 | High | FIXED | BC metrics serialized NaN into JSON | Non-finite values become `None` with a reason; `allow_nan=False` | `test_research_v2_bc_finiteness` |
++| P0-LEDGER | Critical | FIXED | Message ledger existed but was not wired into the live simulator | `_deliver_msg`, `_registry_claim`, `_registry_release`, expiry in drain loop; fork isolation | `test_research_v2_ledger_live`, `test_research_v2_accounting`, C3 smoke identities |
++| P0-MAPPO | High | FIXED | `MAPPOTrainer.collect` reset at every chunk; GAE did not bootstrap truncations | Persisted rollout across calls; truncation bootstraps from `next_values` (cut-state critic value); GAE cut at boundaries | `test_research_v2_rollout_lifecycle`, `test_research_v2_resume` |
++| P0-FREEZE | High | FIXED | Freezing was not verified at trainer level | `freeze_op` / `freeze_comm` freeze the named heads; optimizer covers trainable parameters only | `test_research_v2_freeze` (trainer-level, bit-identical across updates) |
++| P0-CI | High | NOT_RUN (remote) | `.github/workflows/tests.yml` used a fallback install | Fallback removed; `pip install -e ".[dev,marl]"` is a hard failure; runs `tests/research_v2` | Remote run not executed (no push authorized). Local equivalents: `reports/research_v2/logs/` |
++
++## Historical items
++
++| ID | Severity | Status | Evidence | Fix or disposition | Regression |
++|---|---|---|---|---|---|
++| HIST-G6 | Info | VERIFIED | 30 scenarios, 120 rows; F and B identical scenario-level on-time rate in all 30; means A=0.793889, B=F=0.806111, C=0.802778 | Historical only | n/a |
++| HIST-CKPT | Info | VERIFIED | `data/casablanca/online_results/top_tier/marl_checkpoints/phase3_F_conflict_g4mask_seed0.json`: 16 logged updates, NaN BC final loss and NaN charge accuracy | Documented; not repaired evidence | n/a |
++| HIST-BC-NAN | High (historical) | MITIGATED | Mechanism reproduced: a teacher label on a masked-out action gets a masked logit near `finfo.min/2`; cross-entropy ~1e35 overflows to inf under class weights. The historical batch was not retained, so the exact historical event is not reproduced. | (1) `behavior_clone` refuses label/mask conflicts (`ValueError`); (2) `collect_bc_batch` and `dagger_aggregate` project illegal teacher labels onto the always-legal DEFER / SUPPRESS action and count the projections; (3) `evaluate_bc_accuracy` reports conflicts | `test_research_v2_bc_label_mask`, `test_research_v2_bc_finiteness` |
++| LIT-ENERGY | Low | FIXED | Charging text said `T(SOC)` was concave in the taper | Corrected: power declines in CV, so `T(SOC)` is convex over the taper | `PHYSICAL_VALIDATION.md` |
++
++## Issues found and handled during Prompt 01 gap closure
+ 
+ | ID | Severity | Status | Evidence | Fix | Regression |
+ |---|---|---|---|---|---|
+-| P0A-1 | Critical | FIXED | `env.py` step built fleet feas/best-opener from all `_pending_obs` | Oracle behind `cert_filter_mode=oracle_global`; primary=`local` | `test_research_v2_information_contract` |
+-| P0A-2 | High | FIXED | `_fleet_sends_for` global totals in F gate | Local observed senders + own counters | same |
+-| P0A-3 | Critical | FIXED | Comm wave sorted by private travel | Public `sorted(vehicle_id)` | same |
+-| P0A-4 | Critical | FIXED | `_task_needs_energy_cert` used global maps | `_task_needs_energy_cert_local` | same |
+-| P0A-5 | Critical | FIXED | Staging from request snap_nodes | `staging.stage_vehicles_causal`; legacy isolated | `test_research_v2_event_causality` |
+-| P0B-1 | Critical | FIXED | MAPPO logprob of *executed* comm | Buffer stores proposed actions/logprobs | `test_research_v2_ppo_likelihood` |
+-| P0B-2 | High | FIXED | BC NaN JSON | `None` + reason; `allow_nan=False` | `test_research_v2_bc_finiteness` |
+-| HIST-G6 | Info | VERIFIED | 30×4 rows; F==B OT all 30; stated means | Historical only | n/a |
+-| HIST-CKPT | Info | VERIFIED | g4mask NaN BC meta; dirty freeze tree | Documented; not repaired evidence | n/a |
+-| LIT-ENERGY | Low | FIXED | energy.py “concave” wording | Clarified CV power decline / convex T | PHYSICAL_VALIDATION |
++| GAP-BC-PROJ | High | OPEN (scientific) | Full suite: 3 BC tests raised the new guard because the native teacher acts outside the learner's legal mask. Diagnostic `reports/research_v2/logs/bc_projection_audit.json`: 41 of 384 comm labels (10.7%) projected, 0 op labels, on `validation/peak_stress_seed101` (historical release folder, not a research_v2 dev seed) | Projection on the BC dataset only (executed teacher and rollouts unchanged). The projection changes the teacher distribution and must be disclosed in any BC result | `test_research_v2_bc_label_mask` (projection tests) |
++| GAP-GAE-API | Medium | FIXED | `compute_gae_time` now requires `next_values` for truncated steps; two legacy tests called the old API | Tests pass `next_values` equal to the expected cut-state values; expected numbers unchanged | `test_marl_stage82_correctness`, `test_marl_time_axis_and_gae`, `test_research_v2_rollout_lifecycle` |
++| GAP-LOSS-RNG | Medium | FIXED | Channel loss drew from one sequential `random.Random` stream, so action-dependent order changed unrelated outcomes | Keyed loss: SHA-256 of `(packet_loss_seed, seed, logical attempt key)` | `test_keyed_channel_loss_is_order_independent_and_rate_matches` |
++| GAP-FLAKY | Medium | FIXED | `test_rollout_persists_across_collect_calls` failed only when run after other tests in the same process (C2 gate run). Cause: unseeded stochastic policy and an episode that could end within two decisions, so the outcome depended on earlier random draws. It passed 6 of 6 when run alone | Test now seeds (`seed_everything(0)`) and asserts the fixture episode is still running after the first `collect`. Verified in gate order, two runs | `test_research_v2_resume.py` (C2 gate) |
++| GAP-RUNNER | High | FIXED | `scripts/research_v2/run.py` was a manifest-only skeleton with no job keys, idempotent records or failure capture (spec section 8) | Keyed, atomic, idempotent job runner with `--resume`, recorded failures with tracebacks, confirmatory refused. First run 12 of 12 ok; resume 12 skipped, 0 executed | `tests/research_v2/test_research_v2_runner.py` |
++| GAP-LOSS-EXP | Low | OPEN | No frozen or smoke experiment uses packet loss (`packet_loss_p = 0.0`) | Documented in `COMMUNICATION_ACCOUNTING.md` | n/a |
++| GAP-OPENPYXL | Low | FIXED (environment) | Traffic-parsing tests failed: `openpyxl` missing in the local environment. It is a declared base dependency (`pyproject.toml`) | Installed `openpyxl==3.1.5` (pinned in the freeze file) | `test_traffic_parsing` |
++| GAP-DOCREF | Low | FIXED | Historical checkpoint path cited without its directory | Path corrected in `HISTORICAL_ARTIFACT_INDEX.md` | `scripts/research_v2/check_doc_refs.py` |
++| GAP-README | Medium | FIXED | README "Key reports" listed stage reports removed in `75d8394` | Replaced with research_v2 pointers and the git-history route | `check_doc_refs.py` |
++| GAP-FINAL-8/8 | Medium | FIXED | `FINAL_RESULTS.md` said legacy staging gave "≥ 0 in 8/8 episodes" | Recomputed: positive in 7 of 8 episodes, one zero | per-episode values from `stage03_diag_staging_v1/rows.json` |
++| GAP-C5-NOTE | High (documentation) | FIXED | The C5 verifier note claimed the drift was "evidenced unchanged by the bit-identical replay". That replay had not been re-run on the current code | Note rewritten to say neutrality is not established | `verify_c5_assets.py` |
++| GAP-REPRO-TORCH | Low | FIXED | `REPRODUCTION.md` stated torch 2.15.0+cpu for the local machine; the local install was 2.14.0+cpu | Doc rewritten with the measured values | `REPRODUCTION.md` |
++| FREEZE-DRIFT | High | OPEN | `sim/environment.py` changed after the Stage 03 freeze; the freeze manifest pins its hash and is not edited. Bit-identical reproduction of the frozen rows is **not** yet verified | Disclosed in `DATA_AND_SPLIT_PROTOCOL.md`. Verifying it would re-execute confirmatory jobs, which requires an explicit decision | `verify_c5_assets.py` reports the drift |
++| ENV-DRIFT | Medium | see `REPRODUCTION.md` | Local package versions differed from `reports/research_v2/environment_freeze.txt` (for example numpy, pandas, networkx, torch, pytest) | Pinned virtual environment built from the freeze file; results recorded in `REPRODUCTION.md` | `reports/research_v2/logs/` |
++| CI-SCOPE | Medium | OPEN | CI runs `tests/research_v2` and a lightweight list, not the full suite | Full-suite command recorded in `REPRODUCTION.md`; scope decision pending | n/a |
+ 
+ ## Notes
+ 
+-- Historical top_tier F used **oracle** cert filter + **legacy** request-snap staging.
+-- research_v2 primary claims require **local** filter + **causal** staging.
+-- Do not evaluate new policies on old `locked_final` in Stage 01.
++- Historical top_tier F used the **oracle** cert filter and **legacy** request-snap staging.
++- Research_v2 primary claims require the **local** filter and **causal** staging.
++- New policies are not evaluated on the old `locked_final` bank or on the confirmatory bank in Stage 01.
+diff --git a/reports/research_v2/COMMUNICATION_ACCOUNTING.md b/reports/research_v2/COMMUNICATION_ACCOUNTING.md
+index dcf32ad..79f06c6 100644
+--- a/reports/research_v2/COMMUNICATION_ACCOUNTING.md
++++ b/reports/research_v2/COMMUNICATION_ACCOUNTING.md
+@@ -1,16 +1,54 @@
+-# Communication accounting contract
++# Communication accounting (research_v2, Stage 01)
+ 
+ ## Ledger
+ 
+-`MessageLedger` in `sim/message_ledger.py`: message_id, episode, request_id, sender, receiver, type, times, encoded_bytes, delivered/dropped/expired, reason, attempt.
++`MessageLedger` (`src/race_casablanca/sim/message_ledger.py`) records one `LedgerEntry` per attempted
++per-recipient frame: message id, episode, request id, sender, receiver, message type, creation/send/delivery
++times, encoded bytes, delivered / dropped / expired flags, reason and attempt number.
++
++Message types (`MessageType`): `task_announcement`, `task_bid`, `claim`, `claim_response`, `ack`, `registry`,
++`state_update`, `other`. Registry traffic is kept separate from peer traffic (`test_registry_separated_from_peer`).
++
++## Wiring in the live simulator
++
++`OnlineSimulator` (`src/race_casablanca/sim/environment.py`) routes every delivery through `_deliver_msg`,
++which calls `bus.deliver` and records the ledger outcome. Registry claims go through `_registry_claim` and
++`_registry_release`; both append ledger entries and replay events. Delayed bids that are superseded are expired
++in the drain loop (`_ledger_expire_msg`). `ledger_summary()` and `replay_export()` expose the results.
++
++Two bugs were found by the live test and fixed:
++
++- The delayed-bid drain path did not increment `n_bid_delivered_*` (ledger 4568 vs legacy 1380 bytes in the
++  reproduced case). The counter is now incremented in the drain loop.
++- Forked simulators (`lookahead.clone_sim_state`) wrote into the real ledger and replay log. Forks now get
++  their own ledger and replay log.
+ 
+ ## Rules
+ 
+-1. Attempted bytes counted **per recipient** (fanout), including network drops.
+-2. Separate peer-bid bytes from registry/claim traffic.
+-3. `bytes_ratio(num, den) -> None` if `den == 0` (JSON null) — never `max(1, den)`.
+-4. Stage 02 must wire reward/evaluator to the same ledger.
++1. Attempted bytes are counted **per recipient** (fan-out), including frames lost by the network.
++2. Each entry has exactly one outcome: delivered, dropped or expired. `conservation_ok(final=True)` requires this
++   partition, and that delivered + dropped + expired bytes equal attempted bytes.
++3. `bytes_ratio(num, den)` returns `None` (JSON null) when the denominator is zero. It never uses `max(1, den)`.
++4. Channel loss is **keyed by logical attempt**: `OnlineSimulator._drop_packet(key)` hashes
++   `(packet_loss_seed, seed, key)` with SHA-256, where the key is the attempt identity (kind, sender, receiver,
++   request id, send time). The outcome does not depend on draw order or on other messages. Previously a shared
++   `random.Random` stream was used; it was replaced because it coupled unrelated messages to action-dependent order.
++
++## Evidence
++
++| Evidence | What it shows |
++|---|---|
++| `tests/research_v2/test_research_v2_accounting.py` | fan-out, conservation, expired-byte partition, zero-denominator NA, registry/peer separation |
++| `tests/research_v2/test_research_v2_ledger_live.py` | ledger bid totals equal the legacy counters for several policies, delays and loss levels; live traces validate |
++| `scripts/research_v2/smoke_replay_casablanca.py` | on 12 Casablanca dev runs, the four bid identities (attempted, dropped, scheduled, delivered) equal the legacy counters and `conservation_ok()` holds in every run (`summary.json`) |
+ 
+-## Tests
++## Limits (not yet satisfied)
+ 
+-`tests/research_v2/test_research_v2_accounting.py`.
++- The evaluator and reward still read the legacy counters (`n_bid_*`). They agree with the ledger on every checked run,
++  but the evaluator has not been refactored to read the ledger directly. This is a Stage 02 item.
++- The end-to-end report does not yet publish a single table of total versus incremental peer bytes for every method.
++  The ledger types make this split possible; the published breakdown is not yet produced.
++- Positive-delay and loss semantics are tested on the live path only for the cases in `test_research_v2_ledger_live.py`.
++- Keyed channel loss has unit tests (`test_keyed_channel_loss_is_order_independent_and_rate_matches`,
++  `test_zero_channel_loss_never_drops_and_draws_nothing`). No frozen or smoke experiment uses packet loss
++  (`packet_loss_p = 0.0` everywhere), so loss results are untested at the experiment level.
+diff --git a/reports/research_v2/DATA_AND_SPLIT_PROTOCOL.md b/reports/research_v2/DATA_AND_SPLIT_PROTOCOL.md
+index 142a9ba..6a13548 100644
+--- a/reports/research_v2/DATA_AND_SPLIT_PROTOCOL.md
++++ b/reports/research_v2/DATA_AND_SPLIT_PROTOCOL.md
+@@ -1,21 +1,70 @@
+-# Data and split protocol (research_v2)
++# Data and split protocol (research_v2, Stage 01)
+ 
+-## Historical
++## Historical data (immutable, development-contaminated)
+ 
+-`casablanca_release_v1`, prior `locked_final`, and `top_tier/*` are **historical development** artifacts. Do not tune new methods against them for confirmatory claims. Historical freeze had `git_working_tree_dirty=true` (recorded).
++`casablanca_release_v1`, the earlier `evaluation_v1/{default,locked_final,solomon_style}` banks and
++`data/casablanca/online_results/top_tier/*` are **historical development artifacts**. They are preserved
++unchanged. They must not be used as confirmatory evidence for new methods. The historical freeze recorded
++`git_working_tree_dirty = true`; this is kept as provenance.
+ 
+-## v2 splits (Stage 01 = seeds only)
++## Seed namespaces (enforced in code)
+ 
+-See `configs/research_v2/split_protocol.json`.
++Declared in `configs/research_v2/split_protocol.json` and enforced by `race_casablanca.marl.seed_banks`.
+ 
+-- Namespaces: staging, demand, channel, policy_init, train_rollout, validation, confirmatory.
+-- **Do not generate or inspect confirmatory scenarios until Prompt 03.**
+-- Seeds via SHA-256 / SeedSequence — never Python `hash()`.
++| Namespace | Seed range | Role |
++|---|---|---|
++| procedural training | 10,000,000 – 19,999,999 | training rollouts |
++| Solomon-style training | 20,000,000 – 29,999,999 | training rollouts |
++| `research_v2/dev` | 30,000,000 – 30,999,999 | method development, debugging, smoke runs |
++| `research_v2/val` | 31,000,000 – 31,999,999 | checkpoint selection and early stopping only |
++| `research_v2/confirmatory` | 32,000,000 – 32,999,999 | final untouched evaluation, final-only runner |
+ 
+-## Staging
++Seeds are derived with SHA-256 based `stable_u32` mixing and `numpy.random.Generator(PCG64)` via `SeedSequence`.
++Python's randomized `hash()` is never used for seeds.
+ 
+-Causal: `depot_neighbors` or `all_depot`. Legacy request-snap staging = `legacy_request_snaps` (invalid for primary claims).
++**Correction (Prompt 01 gap closure).** The `val` and `confirmatory` ranges previously printed in the protocol
++JSON were narrower than the ranges enforced in code. The JSON now matches the code. No seed was outside its
++namespace: the 80 distinct Stage-03 frozen confirmatory seeds (`stage03_confirmatory_R_v1/rows.json`) lie between
++32,004,055 and 32,997,535, inside the enforced range.
+ 
+-## Licenses
++## Verification
+ 
+-OSM ODbL; traffic DOI `10.17632/8hj76bpzpv.1` — verify redistribution before packaging.
++`scripts/research_v2/verify_c5_assets.py` writes `reports/research_v2/C5_asset_split_verification.json`.
++It checks the following. Each check records its observed value.
++
++1. Raw OSM PBF SHA-256 equals `data/casablanca/manifests/network_manifest.json`; MD5 equals the sidecar file.
++2. The derived road graph loads, its node and edge counts equal the manifest, and it is strongly connected.
++3. The protocol ranges equal the ranges enforced in `seed_banks`; dev, val and confirmatory are pairwise disjoint and
++   disjoint from every training and historical bank; no historical bank seed appears in a research_v2 namespace.
++4. Confirmatory results exist only under `research_v2` and only after the freeze.
++5. Freeze source drift: SHA-256 of the sources pinned in `configs/research_v2/final_freeze_manifest.json` is compared
++   with the current files (see the drift section below).
++
++Last run: all 21 checks passed (`all_checks_ok = true`).
++
++## Causal staging
++
++Vehicle staging is causal: `depot_neighbors` or `all_depot` (`marl/staging.py::stage_vehicles_causal`). Staging never reads
++unreleased request snap nodes. Legacy request-snap staging (`legacy_request_snaps`) is kept only as a diagnostic.
++Its effect is quantified in `FINAL_RESULTS.md` and is invalid for primary claims.
++
++## Confirmatory access
++
++No confirmatory scenario is materialized in Stage 01. Confirmatory outcomes exist only from the Stage 03 freeze
++run, which is the subject of Prompt 03. In Stage 01 no new policy was evaluated on confirmatory or locked seeds.
++
++## Freeze source drift (disclosed)
++
++`sim/environment.py` changed after the Stage 03 freeze (accounting, replay export and keyed channel loss were added).
++The freeze manifest pins its SHA-256 and is not edited. What is established: all frozen runs use `packet_loss_p = 0.0`,
++for which the keyed loss path returns before any random draw, so the loss change cannot alter them; the ledger and
++replay additions are covered by unit and live tests. What is **not** established: bit-identical reproduction of the
++frozen rows on the current code. Re-executing frozen confirmatory jobs would re-touch the confirmatory bank, which
++Prompt 01 does not allow without an explicit decision. This is an open item (see `AUDIT_REGISTER.md`, `FREEZE-DRIFT`).
++
++## Asset licenses
++
++- OpenStreetMap data: ODbL (attribution required).
++- Casablanca traffic workbook: Mendeley Data, DOI `10.17632/8hj76bpzpv.1`, CC BY 4.0 as recorded in `NOTICE` and `README.md`.
++  Redistribution is not performed by this repository; the raw files are not packaged.
++- HCP population statistics: source conditions not independently re-verified in Stage 01; no claim of redistribution.
+diff --git a/reports/research_v2/FORMULATION_AND_INFORMATION_CONTRACT.md b/reports/research_v2/FORMULATION_AND_INFORMATION_CONTRACT.md
+index 333aa25..aeba84c 100644
+--- a/reports/research_v2/FORMULATION_AND_INFORMATION_CONTRACT.md
++++ b/reports/research_v2/FORMULATION_AND_INFORMATION_CONTRACT.md
+@@ -1,50 +1,91 @@
+-# Formulation and information contract (research_v2)
++# Formulation and information contract (research_v2, Stage 01)
+ 
+ ## Problem scope
+ 
+-Online **electric parcel pickup** with time windows, irreversible accepted commitments, capacity, and **depot-only** nonlinear charging. **Not** a general multi-station EVRPTW.
++Online **electric parcel pickup** with time windows, irreversible accepted commitments, vehicle capacity, and
++**depot-only** nonlinear charging. This is **not** a general multi-station EVRPTW.
+ 
+-## Symbols (units)
++## Symbols and units
+ 
+ | Symbol | Meaning | Unit |
+ |---|---|---|
+-| `t` | time from shift start | s |
+-| distance | road path length | m |
+-| energy / battery | usable energy | kWh |
+-| SOC | state of charge | [0,1] |
+-| mass | payload / capacity | kg |
++| `t` | simulation time from shift start | s |
++| `d` | road path length | m |
++| `E`, `B` | energy consumed; battery capacity (usable) | kWh |
++| `SOC` | state of charge | fraction in [0, 1] |
++| `m` | payload mass | kg |
++| `r` | request with release `t_rel(r)`, window end `t_tw(r)`, payload, pickup node | |
++| `delay` | one-way message delay | s |
+ 
+-- Request `r`: release `t_rel`, window end `t_tw`, payload, snap node.
+-- On-time (primary): **service completion** `t_end(r) ≤ t_tw(r)`.
+-- `OT_all = N_on_time / N_released` (released within declared horizon). Rejected/expired remain in the denominator.
++## Outcomes and windows
+ 
+-## Hard vs soft windows
++- Service completion `t_end(r)` is the deadline quantity: a request is on time if `t_end(r) <= t_tw(r)`.
++  Service start is recorded but is not the deadline.
++- Primary metric: `OT_all = N_on_time / N_released`, where `N_released` counts every request released within the
++  declared horizon. Rejected, expired and unserved requests stay in the denominator. `OT_served` is secondary.
++- Windows are **hard for acceptance**: an accepted commitment that finishes late is an *accepted-missed*
++  commitment, counted separately. Lateness distributions are recorded.
+ 
+-Accepted commitments that miss the window are **accepted-missed** (tracked separately). Soft late service may still complete; unmet demand includes never-served releases.
++## Information filtration
+ 
+-## Information filtrations
+-
+-- Local `I_i(t)`: own position/route/load/energy; public map/config; announcements and peer messages **delivered by t**; registry responses to own claims.
+-- Critic (CTDE train-only): concatenated observations.
+-- Registry: **atomic ownership infrastructure** (verify/reject duplicates), not a free fleet optimizer. Primary method = **registry-assisted decentralized vehicle decisions**.
++- Local `I_i(t)`: own position, route, load, energy; public static map and configuration; announcements and
++  peer messages **delivered** by `t`; registry responses to own claims.
++- Centralized critic (CTDE, training only): concatenation of observations.
++- Registry: an **atomic ownership service** (verifies and rejects duplicate claims). It is not a fleet optimizer.
++  The primary method is **registry-assisted decentralized vehicle decisions**.
+ 
+ ## Information-access matrix
+ 
+-| Component | Private peer | Future requests | Global feas/travel | Delivered msgs | Registry |
++| Component | Reads private peer state | Reads future requests | Reads global feasibility or travel | Reads delivered messages | Uses registry |
+ |---|---|---|---|---|---|
+-| Actor / masks (primary) | NO | NO | NO | YES | own |
+-| Local cert filter | NO | NO | NO | YES | pending |
+-| Oracle cert filter | YES (diag) | NO | YES | YES | YES |
+-| Deploy teacher | NO | NO | NO | YES | YES |
+-| Critic | YES (train) | NO | via obs | YES | — |
+-| Simulator / evaluator | YES | YES | YES | — | — |
++| Actor and masks (primary) | no | no | no | yes | own claims only |
++| Local certificate filter (primary) | no | no | no | yes | own claims only |
++| `oracle_global` certificate filter | yes (diagnostic) | no | yes | yes | yes |
++| Native teacher (labels) | no | no | no | yes | yes |
++| Critic (training only) | yes | no | via observations | yes | n/a |
++| Simulator and evaluator | yes | yes | yes | not applicable | not applicable |
++
++Teacher labels that the learner cannot emit are projected onto legal actions (BC dataset only, counted).
++
++## Event ordering (zero-delay case)
++
++1. A request is released at `t_rel`. Decision reason `request_release` is raised.
++2. Each vehicle runs its bid exchange: it sends bids for announced tasks. Bids are scheduled at `send + delay`.
++3. At zero delay, bids are flushed after the send event and before claim resolution.
++4. Claim resolution uses only delivered bids. A claim cannot use an undelivered bid.
++5. The event queue (`heapq`) orders events by time, then by event priority, then by insertion sequence number. This is deterministic for a given seed and configuration.
++6. Registry claims are atomic: the first valid claim owns the request; later claims are rejected and logged.
++
++Code: `sim/environment.py` (`_deliver_msg`, `_registry_claim`, `_flush_zero_delay_task_bids`), `coordination/messaging.py`.
++
++## Pseudocode (per decision)
++
++```text
++for each vehicle i at decision time t:
++    obs_i  = restricted_observation(i, t)          # own state + delivered messages only
++    mask_i = legal_mask(obs_i)                      # feasibility from own data (local filter)
++    a_i    = policy_i(obs_i, mask_i)                # actor; no peer state
++    if a_i.send:  schedule_bid(i, a_i.task, t + delay)
++    if a_i.claim: registry.try_claim(a_i.task, i, t)
++apply claims in arrival order; log ownership; advance time
++```
++
++Code: `marl/env.py` (`RaceMultiAgentEnv`), `sim/policy_api.py` (`build_restricted_observation`),
++`sim/feasibility_check.py`, `marl/staging.py`.
+ 
+-## Causality
++## Assumptions and residual centralization (declared)
+ 
+-- Zero-delay: deliver only after send; flush before claim resolution.
+-- Claims cannot use undelivered bids.
+-- Staging independent of unreleased request geometry (`depot_neighbors` / `all_depot`).
++- Central event queue and registry ownership table are infrastructure, not policy inputs.
++- Local send caps are per-request budgets and cooldowns. They are **not** a hard fleet-wide cap.
++- Packet loss is keyed per logical attempt (SHA-256). No frozen experiment uses loss.
++- Staging is causal (`depot_neighbors` or `all_depot`) and independent of unreleased request geometry.
++  The legacy request-snap staging is kept only as a diagnostic (`legacy_request_snaps`).
++- `oracle_global` is a costed centralized comparator, diagnostic only. It must not feed the primary method.
+ 
+-## Residual centralization (declared)
++## Tests that enforce the contract
+ 
+-Central event queue + registry ownership table are infrastructure. `oracle_global` is diagnostic only.
++- `tests/research_v2/test_research_v2_information_contract.py`: twin-world peer battery does not leak into focal
++  observation or masks; leaky legacy staging fails future invariance; oracle helper exposes cross-fleet maps
++  (as a documented negative control).
++- `tests/research_v2/test_research_v2_event_causality.py`: deterministic `stable_u32`; causal staging invariant to
++  unreleased snaps.
+diff --git a/reports/research_v2/HISTORICAL_ARTIFACT_INDEX.md b/reports/research_v2/HISTORICAL_ARTIFACT_INDEX.md
+index 2eaa4db..5ace80a 100644
+--- a/reports/research_v2/HISTORICAL_ARTIFACT_INDEX.md
++++ b/reports/research_v2/HISTORICAL_ARTIFACT_INDEX.md
+@@ -1,12 +1,22 @@
+ # Historical artifact index
+ 
++Raw files are preserved and were not modified. "Validity for new claims" states what a file may support.
++
+ | Artifact | Provenance | Validity for new claims |
+ |---|---|---|
+-| `top_tier/phase5/locked_final_g6.json` | Dirty-tree freeze; g4mask ckpt | Historical under **oracle** F + **legacy staging** |
+-| `top_tier/phase3_g4_multiseed.json` | Same family | Historical G4 (oracle) |
+-| `top_tier/phase4/*` | Channel/fleet/energy/G5 | Historical; label unknown if predates later patches |
+-| `phase3_F_conflict_g4mask_seed0.json` | NaN BC fields; 16 updates | Meta invalid historically; weights preserved |
+-| `configs/final_locked_manifest.json` | CSC-lite 720 jobs | Pre-MARL track |
+-| Deleted STAGE/FINAL/RACE_MARL reports | Removed in `75d8394` | Git history only |
+-
+-**Rule:** never claim a newer commit produced older outputs. New runs go to `data/casablanca/online_results/research_v2/<run_id>/`.
++| `data/casablanca/online_results/top_tier/marl_checkpoints/phase3_F_conflict_g4mask_seed0.json` | Historical MARL checkpoint metadata: 16 logged updates, NaN BC final loss and NaN charge accuracy, n = 3840 | Invalid as evidence (HIST-BC-NAN). Weights preserved as historical. |
++| `top_tier/phase5/locked_final_g6.json` | Dirty-tree freeze; g4mask checkpoint | Historical, under **oracle** F and **legacy** staging only |
++| `top_tier/phase3_g4_multiseed.json` | Same family as above | Historical G4 (oracle) |
++| `top_tier/phase4/*` | Channel, fleet, energy and G5 matrices | Historical; provenance label unknown if the file predates later patches |
++| `configs/final_locked_manifest.json` | 720 historical CSC-lite jobs | Pre-MARL track; not research_v2 evidence |
++| Deleted STAGE / FINAL / RACE_MARL reports | Removed in commit `75d8394` | Git history only (`git show 75d8394^:<path>`) |
++| `data/casablanca/online_results/research_v2/stage01_c3_replay_smoke_v1/` | research_v2 Stage 01, dev namespace, 12 runs | Valid for the Stage 01 correctness gate C3; not a performance result |
++| `data/casablanca/online_results/research_v2/stage03_*` | research_v2 Stage 03 freeze and diagnostics (see `STAGE03_HANDOFF.md`) | Frozen confirmatory run; diagnostic files are exploratory |
++
++## Rules
++
++1. Never claim that a newer commit produced an older output. Provenance is recorded as "unknown" where it cannot be established.
++2. New runs write to `data/casablanca/online_results/research_v2/<run_id>/`.
++3. Historical outputs under `top_tier/` are not overwritten.
++4. The historical G6 claims were re-verified from committed JSON in Stage 01: 30 scenarios, A/B/C/F = 120 rows,
++   F and B identical scenario-level on-time rate in all 30 scenarios.
+diff --git a/reports/research_v2/LITERATURE_REGISTER.md b/reports/research_v2/LITERATURE_REGISTER.md
+index e1e1dba..db2342f 100644
+--- a/reports/research_v2/LITERATURE_REGISTER.md
++++ b/reports/research_v2/LITERATURE_REGISTER.md
+@@ -1,14 +1,22 @@
+-# Literature register (Stage 01)
+-
+-Access date: 2026-12-06. Landing-page / arXiv abstract level unless noted. Full-text not claimed unless stated.
+-
+-| Work | Source | Verified claim (landing) | Limit |
+-|---|---|---|---|
+-| Schulman et al. PPO 2017 | arxiv.org/abs/1707.06347 | Clipped surrogate | Not re-derived |
+-| Yu et al. MAPPO NeurIPS 2022 | NeurIPS 2022 | CTDE MAPPO | Not claimed novel |
+-| Huang & Ontañón masking | doi:10.32473/flairs.v35i.130584 | Invalid-action masks | — |
+-| Schulman et al. GAE | arxiv.org/abs/1506.02438 | GAE | — |
+-| Pardo et al. Time Limits | PMLR v80 | Truncation ≠ terminal | GAE trunc |
+-| Ross et al. DAgger | PMLR v15 | Aggregate student states | — |
+-| Montoya et al. NL charging | ScienceDirect S0191261516304556 | Nonlinear charge matters | Depot-only here |
+-| OSM copyright | openstreetmap.org/copyright | ODbL | — |
++# Literature register (research_v2, Stage 01)
++
++Verification date: 2026-12-06 (Prompt 01 gap closure). Method: the `WebFetch` tool was run on each landing URL during this session. Only the text returned by that fetch is cited here. **No entry claims full-text reading.** Where the fetch returned only a landing page or abstract, the access level below says so, and the claim column lists only what the returned text supports.
++
++Access levels: `ABSTRACT` (abstract/landing text read), `LANDING_ONLY` (page reachable, content not extracted), `BLOCKED` (site refused automated access; not verified), `NOT_FETCHED` (no verification performed).
++
++| # | Work | Source URL | Access (this session) | What the returned text supports | Not claimed / limits |
++|---|---|---|---|---|---|
++| L1 | Schulman et al., Proximal Policy Optimization (2017) | https://arxiv.org/abs/1707.06347 | `LANDING_ONLY` | Page reachable; the abstract text was not extracted by the fetch. | The clipped-surrogate claim is **not verified** in this session. Used only as a background reference for the PPO ratio/clip implementation. |
++| L2 | Yu et al., "The Surprising Effectiveness of PPO in Cooperative Multi-Agent Games", NeurIPS 2022 | https://proceedings.neurips.cc/paper_files/paper/2022/hash/9c1535a02f0ce079433344e14d910597-Abstract.html | `ABSTRACT` | PPO-based multi-agent algorithms are strong baselines in cooperative MARL testbeds with minimal tuning. | The abstract does not state "CTDE"; the centralized-critic description is **not** taken from this abstract. We do not claim architectural novelty over MAPPO. |
++| L3 | Huang & Ontañón, "A Closer Look at Invalid Action Masking in Policy Gradient Algorithms", FLAIRS 35 (published 2022-05-04) | https://doi.org/10.32473/flairs.v35i.130584 | `ABSTRACT` | Masking invalid actions in policy gradients is theoretically justified; its importance grows with the invalid-action space; masking regimes are compared. | The abstract does not contain the explicit likelihood formula. Our analytic SEND/SUPPRESS test is our own derivation. |
++| L4 | Schulman et al., High-Dimensional Continuous Control Using GAE (2015/2018 arXiv v6) | https://arxiv.org/abs/1506.02438 | `ABSTRACT` | GAE is an exponentially weighted advantage estimator analogous to TD(lambda), trading variance for bias. | The time-indexed `gamma^(dt/dt_ref)` variant is ours, not from this paper. The 3D-locomotion experiments are not used as evidence. |
++| L5 | Pardo et al., "Time Limits in Reinforcement Learning", ICML 2018 (PMLR 80) | https://proceedings.mlr.press/v80/pardo18a.html | `ABSTRACT` | For a partial (time-limited) episode used only to facilitate learning, bootstrap from the value of the state at the end of the partial episode; time-limit terminations differ from environment terminations. | Our truncation branch (next_values at a budget cut) follows this case; the paper's control experiments are not replicated. |
++| L6 | Ross, Gordon & Bagnell, "A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning" (DAgger), AISTATS 2011 (PMLR 15) | https://proceedings.mlr.press/v15/ross11a.html | `ABSTRACT` | Iterative imitation learning on the learner's own induced state distribution, with no-regret reduction guarantees. | The abstract does not describe *data aggregation* explicitly. Our teacher-label collection follows the general DAgger idea. Aggregation details were **not** verified from the full text. |
++| L7 | Montoya et al., nonlinear EV charging (ScienceDirect, PII S0191261516304556) | https://www.sciencedirect.com/science/article/pii/S0191261516304556 | `BLOCKED` (HTTP 403 to automated fetch) | Not verified in this session. | The charging-curve claim is **not verified**. Our depot charging model is a documented piecewise curve from the Casablanca fleet configuration, not a reproduction of this paper. |
++| L8 | OpenStreetMap copyright and licence | https://www.openstreetmap.org/copyright | `ABSTRACT` (licence page) | OSM data is under ODbL; attribution and share-alike obligations apply; contributors' third-party sources are listed on the page. | The page does not provide a licence for third-party sources in the Casablanca traffic data. Those are handled in `NOTICE` and remain **unverified** (see `DATA_AND_SPLIT_PROTOCOL.md`). |
++
++## Summary of what changed in this register
++
++- The previous version marked every entry as landing-level verified. Fetching the pages shows that L1 returned no abstract text, L7 was blocked, and L2/L6 wording needed correction (CTDE and aggregation are not in the returned abstracts).
++- No full-text reading is claimed anywhere in this register.
++- Entries L1 and L7 remain open. Obtaining their text requires either an accessible full-text source or a manual check; this is recorded as a limitation, not as verification.
+diff --git a/reports/research_v2/PHYSICAL_VALIDATION.md b/reports/research_v2/PHYSICAL_VALIDATION.md
+index 215df71..447d8d1 100644
+--- a/reports/research_v2/PHYSICAL_VALIDATION.md
++++ b/reports/research_v2/PHYSICAL_VALIDATION.md
+@@ -1,22 +1,52 @@
+-# Physical validation (research_v2 Stage 01)
++# Physical validation (research_v2, Stage 01)
+ 
+ ## Units
+ 
+-time s · distance m · energy kWh · mass kg · SOC fraction.
++time s; distance m; energy kWh; mass kg; SOC as a fraction of battery capacity.
+ 
+ ## Charging
+ 
+-`charge_duration_s = 3600 * (T(soc_to) - T(soc_from))` with piecewise-linear cumulative hours `T`.
+-CC–CV: power declines in CV → **T(SOC) convex in the taper**. Legacy “concave” wording corrected in `energy.py`.
++`charge_duration_s = 3600 * (T(soc_to) - T(soc_from))`, with `T` the piecewise-linear cumulative hours.
++In the CC-CV taper, charging power declines, so `T(SOC)` is convex over the taper. The earlier
++"concave" wording in `energy.py` was corrected (AUDIT_REGISTER `LIT-ENERGY`).
+ 
+-Depot-only. No unsupported charger-queue model claimed.
++Charging is **depot-only**. No charger-queue or multi-station model is claimed.
+ 
+-## Independent replay
++## Independent replay (C3)
+ 
+-`race_casablanca.sim.trace_replay.validate_trace` checks duplicate owners, premature service, capacity, reserve, charge-not-at-depot — without policy feasibility code.
++`race_casablanca.sim.trace_replay.validate_trace` replays an exported event trace (`OnlineSimulator.replay_export()`)
++without policy feasibility code. It checks duplicate owners, premature service, capacity, reserve, charging
++away from the depot, and release/reassignment consistency (a reassignment requires a preceding `release`).
+ 
+-Tests: `tests/research_v2/test_research_v2_trace_replay.py`.
++Tests:
++
++- `tests/research_v2/test_research_v2_trace_replay.py`: clean trace accepted; duplicate owner, charge-not-at-depot,
++  premature service and reassignment-without-release rejected; reassignment with release accepted.
++- `tests/research_v2/test_research_v2_ledger_live.py`: live traces from several policies, delays and loss levels
++  validate; a low-SOC live trace containing charging validates; a corrupted live trace is rejected; fork isolation holds.
++
++### Casablanca smoke (C3 evidence)
++
++Command: `python scripts/research_v2/smoke_replay_casablanca.py`
++Output: `data/casablanca/online_results/research_v2/stage01_c3_replay_smoke_v1/summary.json` (`all_ok = true`, 12/12 runs).
++
++Scope: the `research_v2/dev` seed namespace, regimes `baseline` and `conflict_dense`, methods A (no comm), B (full comm)
++and I (DEC rule), delays 0 s and 30 s, one episode per regime (3 vehicles, initial SOC 0.35), procedural Casablanca network.
++
++| regime | delay | method | validator ok | served | on time | violations | ledger identities equal |
++|---|---|---|---|---|---|---|---|
++| baseline | 0 | A / B / I | yes | 12 / 12 / 12 | 12 / 12 / 12 | none | yes |
++| baseline | 30 | A / B / I | yes | 12 / 12 / 12 | 12 / 12 / 12 | none | yes |
++| conflict_dense | 0 | A / B / I | yes | 9 / 9 / 9 | 9 / 9 / 9 | none | yes |
++| conflict_dense | 30 | A / B / I | yes | 8 / 10 / 10 | 8 / 10 / 10 | none | yes |
++
++No unexplained violations occurred in the mandatory smoke traces.
++
++Limits: this is an internal-consistency check of the simulator on one episode per regime. It is not a
++performance result, and it does not validate the EV energy model against measured Casablanca vehicle data.
++The energy and travel-time assumptions are modelled and labelled as such (see `DATA_AND_SPLIT_PROTOCOL.md`).
+ 
+ ## Caps
+ 
+-`max_decisions` truncation must be labeled; same rule for all methods.
++`max_decisions` truncation must be labelled. The same cap applies to all methods within a comparison.
++Truncated episodes are recorded through the `truncated_budget` info flag in the environment.
+diff --git a/reports/research_v2/REPRODUCTION.md b/reports/research_v2/REPRODUCTION.md
+index d03b07b..63f7a44 100644
+--- a/reports/research_v2/REPRODUCTION.md
++++ b/reports/research_v2/REPRODUCTION.md
+@@ -1,26 +1,79 @@
+-# Reproduction — Stage 01
++# Reproduction (research_v2, Stage 01)
+ 
+-## Environment (recorded)
++## Lineage
+ 
+-- OS: Windows 11 (10.0.26300)
+-- Python: 3.12.10
+-- Torch: 2.15.0+cpu (local)
+-- Audit HEAD: `75d8394d9d71e9799ec4b4e47c9c248383113025`
+-- Branch: `research_v2/correctness-foundations`
++| Item | Value |
++|---|---|
++| Audit baseline | `75d8394d9d71e9799ec4b4e47c9c248383113025` (review snapshot) |
++| HEAD at gate time | `fcd5000721aca1bdcb9596bc6742d2733e68a1dc` (later commits `621d3fb`, `16d6f13`, `fcd5000`) |
++| Branch | `research_v2/correctness-foundations` |
++| Prompt 01 changes | Uncommitted, on top of `fcd5000`. Archived as `reports/research_v2/logs/stage01_tracked_changes.patch` and `reports/research_v2/logs/stage01_source_manifest.json` (SHA-256 per file) |
++| Remote | `origin` (GitHub). Nothing pushed. |
+ 
+-## Commands
++## Environment
+ 
+-```bash
+-python -m pytest tests/research_v2 -q
++The pinned environment is a fresh virtual environment built from `reports/research_v2/environment_freeze.txt`:
++
++```powershell
++python -m venv C:\Users\AYOUB\venvs\race_freeze_v2
++C:\Users\AYOUB\venvs\race_freeze_v2\Scripts\python.exe -m pip install -r <freeze file without race-evrp, lade-pickup-audit and torch lines>
++C:\Users\AYOUB\venvs\race_freeze_v2\Scripts\python.exe -m pip install torch==2.15.0+cpu --index-url https://download.pytorch.org/whl/cpu
++C:\Users\AYOUB\venvs\race_freeze_v2\Scripts\python.exe -m pip install --no-deps -e ".[dev,marl]"
++```
++
++- Install log: `reports/research_v2/logs/freeze_venv_install.log`.
++- Live `pip freeze` of the venv: `reports/research_v2/logs/freeze_venv_pip_freeze.txt`. All 61 pinned lines match exactly, and `pip check` reports no broken requirements.
++- OS: Windows 10.0.26300 (Windows 11 build). Python 3.12.10. Hardware: `reports/research_v2/hardware_snapshot.txt`.
++
++Pre-existing system Python had drifted from the freeze (numpy 2.5.3, pandas 3.0.6, networkx 3.6.1, pytest 8.3.3, torch 2.14.0+cpu, and others). It is not used for the gates. The earlier drifted state is recorded here for transparency.
++
++## Commands (in order)
++
++```powershell
++# 1. Gate commands, executed by the validator in the pinned venv (records exit status, logs and hashes)
++$env:PATH = "C:\Users\AYOUB\venvs\race_freeze_v2\Scripts;" + $env:PATH
++python scripts/research_v2/validate_stage01_gates.py --run-commands --allow-open
++# 2. Source archive (patch + SHA-256 manifest; no commit, reset or push)
++python scripts/research_v2/archive_source_manifest.py
++# 3. Re-hash the final documents and archive, then validate strictly
++python scripts/research_v2/validate_stage01_gates.py --record-hashes
+ python scripts/research_v2/validate_stage01_gates.py
+-python scripts/research_v2/run.py --split dev --run-id stage01_smoke_init --resume
++# 4. Doc references
++python scripts/research_v2/check_doc_refs.py
+ ```
+ 
+-## Observed Stage 01 test result
++Gate commands (from `stage01_gate.json`):
++
++| Gate | Command | Logs |
++|---|---|---|
++| C1 | `python -m pytest tests/research_v2/test_research_v2_information_contract.py tests/research_v2/test_research_v2_event_causality.py -q` | `logs/C1_information.log` |
++| C2 | `python -m pytest` on PPO, rollout, freeze, BC finiteness, BC label/mask and resume tests | `logs/C2_RL.log` |
++| C3 | `python -m pytest tests/research_v2/test_research_v2_trace_replay.py -q && python scripts/research_v2/smoke_replay_casablanca.py` | `logs/C3_physics.log` |
++| C4 | `python -m pytest` on accounting and ledger-live tests | `logs/C4_accounting.log` |
++| C5 | `python scripts/research_v2/verify_c5_assets.py` | `logs/C5_data.log` |
++| C6 | `python -m pytest tests/research_v2 -q && python scripts/research_v2/run.py --split dev --run-id stage01_runner_v1 --resume` | `logs/C6_reproducibility.log` |
+ 
+-`python -m pytest tests/research_v2 -q` → exit 0 (24 passed, 1 skipped: optional Casablanca twin-world without osmnx).
++## Full regression
++
++`python -m pytest -q` in the pinned venv. Log: `reports/research_v2/logs/pytest_full_freeze_venv.log` (final run, recorded in `stage01_gate.json` evidence). Result (final run): 322 passed, 0 failed, 0 skipped, 1 expected failure (`xfail`, `tests/test_phase2_conflict_po.py`, a superseded historical gate kept as evidence with its threshold unchanged). Exit status 0. Skipped tests would be reported separately and not counted as passed.
++
++## Canonical runner
++
++`scripts/research_v2/run.py` reads `configs/research_v2/stage01_jobs.json`. Job key = SHA-256 of the canonical job plus the config hash. Results are stored per job under `data/casablanca/online_results/research_v2/<run_id>/jobs/`. Completed jobs are never overwritten. `--resume` skips completed jobs and reruns missing or failed ones. Confirmatory and validation splits are refused.
++
++- Fresh run `stage01_runner_v1`: 12 planned, 12 ok, 0 failed.
++- Resume of the same run: 12 skipped, 0 executed.
++- Served counts from the runner's job records equal the smoke summary for all 12 jobs.
+ 
+ ## Outputs
+ 
+-- Gate: `reports/research_v2/stage01_gate.json`
+-- Runner manifest: `data/casablanca/online_results/research_v2/stage01_smoke_init/run_manifest.json`
++- Gate file: `reports/research_v2/stage01_gate.json` (statuses, exit statuses, evidence and SHA-256 values).
++- C3 smoke summary: `data/casablanca/online_results/research_v2/stage01_c3_replay_smoke_v1/summary.json`.
++- Runner manifest: `data/casablanca/online_results/research_v2/stage01_runner_v1/run_manifest.json`.
++- C5 verification: `reports/research_v2/C5_asset_split_verification.json`.
++- BC projection diagnostic: `reports/research_v2/logs/bc_projection_audit.json`.
++
++## Not reproduced here
++
++- Remote CI (`.github/workflows/tests.yml`): not run (no push authorized). Its scope is narrower than the full suite.
++- Bit-identical reproduction of the Stage 03 frozen rows on the current code (see `AUDIT_REGISTER.md`, `FREEZE-DRIFT`).
+diff --git a/reports/research_v2/STAGE01_HANDOFF.md b/reports/research_v2/STAGE01_HANDOFF.md
+index a984bce..87d867e 100644
+--- a/reports/research_v2/STAGE01_HANDOFF.md
++++ b/reports/research_v2/STAGE01_HANDOFF.md
+@@ -1,53 +1,108 @@
+-# STAGE 01 HANDOFF — Correctness and foundations
++# Stage 01 handoff: correctness and foundations
+ 
+ ## Status
+ 
+-**Prompt 01 correctness gates C1–C6: PASS** (see `stage01_gate.json`).  
+-Do **not** start Prompt 02 until an independent re-check of this gate file succeeds.
++All six Prompt 01 gates are **PASS** in `reports/research_v2/stage01_gate.json`, each by its recorded command
++with exit status 0 (`python scripts/research_v2/validate_stage01_gates.py --run-commands`). Strict validation is
++run last (`python scripts/research_v2/validate_stage01_gates.py`). The gate file carries open items that must be read
++with it (see "Open items"). Notably, remote CI has not run and the Stage 03 freeze cannot yet be shown bit-identical on
++the current code.
+ 
+ ## Identity
+ 
+ | Field | Value |
+ |---|---|
+-| Audit baseline HEAD | `75d8394d9d71e9799ec4b4e47c9c248383113025` |
+-| Branch | `research_v2/correctness-foundations` |
+-| Working tree | dirty with Stage 01 patches (not yet committed unless authorized) |
+-
+-## Verified findings (from reviewed snapshot)
+-
+-Confirmed then fixed: cross-fleet oracle in F cert filter; private-travel comm ordering; request-snap staging; MAPPO executed-comm likelihood; BC NaN JSON. Historical G6 means verified exactly; freeze was dirty-tree.
+-
+-## Changed surfaces (high level)
+-
+-- `marl/env.py` — `cert_filter_mode` local/oracle; public comm order; causal staging hook
+-- `marl/staging.py` — depot-neighborhood staging + `stable_u32`
+-- `marl/mappo.py` — proposed-action PPO likelihood
+-- `marl/bc.py` + `train_race_marl.py` — finite metrics / `allow_nan=False`
+-- `marl/g3_comm_value.py`, `g5_nl_charge.py` — causal staging
+-- `sim/message_ledger.py`, `sim/trace_replay.py` — accounting + independent replay
+-- `tests/research_v2/*` — C1–C4 regressions
+-- `scripts/research_v2/{run,validate_stage01_gates}.py`
+-- `configs/research_v2/split_protocol.json`
+-- `reports/research_v2/*`
+-
+-## Commands executed (exit 0)
+-
+-1. `python -m pytest tests/research_v2 -q` → 24 passed, 1 skipped
+-2. `python scripts/research_v2/run.py --split dev --run-id stage01_smoke_init`
+-3. `python scripts/research_v2/validate_stage01_gates.py` (after gate+handoff present)
+-
+-## Known limitations (carry to Stage 02)
+-
+-1. Wire `MessageLedger` into live `OnlineSimulator` sends (module+unit tests exist).
+-2. MAPPO complete-episode / cross-chunk continuation.
+-3. Broader native↔MARL identical-schedule replay on Casablanca smoke.
+-4. Do **not** materialize confirmatory split; do **not** use old locked_final for new tuning.
+-5. Historical top_tier F ≠ research_v2 local-filter primary method — retrain required in Stage 02.
+-
+-## Where Stage 02 continues
+-
+-`research_prompts/02_RACE_EVRP_METHOD_AND_EXPERIMENTAL_DESIGN.md` after independent gate verification. Method ID registration, fair baselines, development/validation banks only — **no confirmatory evaluation**.
+-
+-## Regenerating
+-
+-See `REPRODUCTION.md`. Preserve all historical artifacts under `top_tier/`; write new runs only under `online_results/research_v2/<run_id>/`.
++| Audit baseline | `75d8394d9d71e9799ec4b4e47c9c248383113025` |
++| HEAD at gate time | `fcd5000721aca1bdcb9596bc6742d2733e68a1dc` (branch `research_v2/correctness-foundations`) |
++| Working tree | Dirty. Prompt 01 changes are uncommitted and archived as `reports/research_v2/logs/stage01_tracked_changes.patch` plus `reports/research_v2/logs/stage01_source_manifest.json` (SHA-256 per file). No commit, reset or push was made. |
++| Environment | Fresh venv built from `reports/research_v2/environment_freeze.txt`. All 61 pinned lines match exactly (`logs/freeze_venv_pip_freeze.txt`). |
++
++## Verified and falsified findings
++
++Verified and fixed (see `AUDIT_REGISTER.md`): cross-fleet oracle in the certificate filter (P0A-1, P0A-2); private-travel
++communication ordering (P0A-3); cross-fleet certificate lookups (P0A-4); request-snap staging (P0A-5); PPO likelihood on the
++executed rather than proposed comm action (P0B-1); BC NaN in JSON (P0B-2); message ledger not wired (P0-LEDGER);
++MAPPO rollout reset and truncation bootstrap (P0-MAPPO); freeze not verified at trainer level (P0-FREEZE); CI fallback
++install (P0-CI).
++
++Falsified or corrected during this pass:
++
++- Legacy staging result "0 in 8 of 8 episodes" was wrong. Recomputed: positive in 7 of 8 episodes, one zero.
++- The C5 note claimed bit-identical replay evidence that had not been re-run. Rewritten as not established.
++- `REPRODUCTION.md` reported torch 2.15.0+cpu for the local machine; the actual pre-venv install was 2.14.0+cpu.
++- Channel loss used a shared action-dependent RNG stream. Replaced by keyed loss.
++- Two legacy GAE tests and three BC tests failed under the corrected contracts. Analysis: the GAE tests called the old
++  API (truncation now needs the cut-state value); the BC tests used teacher labels outside the legal mask (see BC projection).
++- The unseeded rollout test was order-dependent (seeded, with a guard added).
++
++## Changed surfaces
++
++- `sim/environment.py`: ledger wiring (`_deliver_msg`, `_registry_claim`, `_registry_release`, expiry in the drain loop),
++  replay log, keyed channel loss (`_drop_packet(key)`), counter fix in the drain loop.
++- `sim/message_ledger.py`, `sim/trace_replay.py` (release handling), `sim/lookahead.py` (fork isolation).
++- `marl/buffer.py` (truncation GAE with `next_values`), `marl/mappo.py` (persistent rollout, freeze, resume),
++  `marl/bc.py` (label/mask guard, teacher projection with counts), `marl/seeding.py`, `marl/__init__.py` (lazy imports).
++- `scripts/research_v2/`: `validate_stage01_gates.py` (statuses, commands, exit codes, SHA-256, environment),
++  `run.py` (keyed idempotent runner), `verify_c5_assets.py`, `smoke_replay_casablanca.py`, `bc_projection_audit.py`,
++  `archive_source_manifest.py`, `check_doc_refs.py`.
++- `configs/research_v2/`: `split_protocol.json` (range correction), `stage01_jobs.json` (new).
++- `tests/research_v2/`: new `test_research_v2_ledger_live.py`, `test_research_v2_resume.py`,
++  `test_research_v2_bc_label_mask.py`, `test_research_v2_runner.py`; extended accounting, trace replay, rollout lifecycle and freeze tests.
++- `.github/workflows/tests.yml`: hard-failing install (no fallback), runs `tests/research_v2`.
++- `README.md`: research_v2 pointers; removed stage reports marked as archived (git history `75d8394^`).
++
++## Commands executed and exit codes
++
++| Command | Exit | Result |
++|---|---|---|
++| `python -m pytest tests/research_v2 -q` (pinned venv, before the C2 test fix) | 0 | all passed |
++| `python -m pytest -q` full suite (pinned venv, final run, `logs/pytest_full_freeze_venv.log`) | 0 | 322 passed, 0 failed, 0 skipped, 1 xfail |
++| `python scripts/research_v2/smoke_replay_casablanca.py` | 0 | 12 of 12 runs ok (C3) |
++| `python scripts/research_v2/run.py --split dev --run-id stage01_runner_v1` | 0 | 12 planned, 12 ok |
++| `python scripts/research_v2/run.py --split dev --run-id stage01_runner_v1 --resume` | 0 | 12 skipped, 0 executed |
++| `python scripts/research_v2/verify_c5_assets.py` | 0 | all 21 checks ok; `drifted_sources=1` (disclosed) |
++| `python scripts/research_v2/validate_stage01_gates.py --run-commands` (C2 first run) | 0 | C2 FAIL on order-dependent test (fixed); C1, C3–C6 PASS |
++| same, C2 rerun after the seeded fix | 0 | C2 PASS |
++| `python scripts/research_v2/bc_projection_audit.py` | 0 | 41 of 384 comm labels projected (10.7%) |
++| `python scripts/research_v2/check_doc_refs.py` | 0 (missing refs: 0, final run) | documentation references |
++
++Earlier, the system Python (not the pinned venv) reported 7 failing tests: three BC guard cases, two GAE API cases and
++two traffic cases (missing `openpyxl`). All are fixed (see `AUDIT_REGISTER.md`).
++
++## Canonical runner and artifact verifier
++
++- Runner: `scripts/research_v2/run.py --split dev --run-id <id> [--resume]`, jobs in `configs/research_v2/stage01_jobs.json`.
++  Keys are SHA-256 of the canonical job plus config hash. Successful records are never overwritten. Failures are recorded with traceback.
++- Verifier: `scripts/research_v2/validate_stage01_gates.py` (`--run-commands`, `--record-hashes`, `--allow-open`).
++
++## Smoke metrics (not performance claims)
++
++C3 smoke, dev namespace, 3 vehicles, initial SOC 0.35, one episode per regime:
++
++| Regime | Delay (s) | A served / on time | B served / on time | I served / on time |
++|---|---|---|---|---|
++| baseline | 0 | 12 / 12 | 12 / 12 | 12 / 12 |
++| baseline | 30 | 12 / 12 | 12 / 12 | 12 / 12 |
++| conflict_dense | 0 | 9 / 9 | 9 / 9 | 9 / 9 |
++| conflict_dense | 30 | 8 / 8 | 10 / 10 | 10 / 10 |
++
++All validator checks pass. Ledger identities equal the legacy counters in every run.
++
++## Open items (not closed in Stage 01)
++
++1. **FREEZE-DRIFT.** `sim/environment.py` changed after the Stage 03 freeze. The frozen rows are not re-verified bit-identically on the current code. Re-executing confirmatory jobs re-touches the confirmatory bank, so this needs an explicit decision.
++2. **Remote CI** has not run (no push authorized). Its workflow scope is narrower than the full suite (CI-SCOPE).
++3. **BC teacher projection.** The native teacher places about 10.7% of comm labels outside the learner's legal mask on one diagnostic scenario. Projection is applied to the BC dataset only, is counted, and must be reported with any BC result.
++4. **Keyed channel loss** is unit-tested but not used in any experiment.
++5. **Evaluator** still reads legacy bid counters. They match the ledger on all checked runs. The total versus incremental byte table is not yet published per method.
++6. **Runner scope.** The runner implements only the C3 job kind on the dev namespace. There are no validation-split or MARL-training job kinds yet.
++7. **Stage 02 and Stage 03 artifacts** predate this Prompt 01 gap closure. They are not re-verified here, and their gates may depend on items 1 and 3.
++
++## Where to continue
++
++Prompt 02 (`research_prompts/02_RACE_EVRP_METHOD_AND_EXPERIMENTAL_DESIGN.md`) starts only after the user's explicit go-ahead. It
++should first resolve or formally accept open items 1 to 3.
++
++## Regeneration
++
++See `reports/research_v2/REPRODUCTION.md`.
+diff --git a/reports/research_v2/stage01_gate.json b/reports/research_v2/stage01_gate.json
+index 9591921..b5f6f76 100644
+--- a/reports/research_v2/stage01_gate.json
++++ b/reports/research_v2/stage01_gate.json
+@@ -1,7 +1,8 @@
+ {
+-  "schema_version": "research_v2.stage01_gate.v1",
++  "schema_version": "research_v2.stage01_gate.v2",
+   "head_at_audit": "75d8394d9d71e9799ec4b4e47c9c248383113025",
+   "branch": "research_v2/correctness-foundations",
++  "working_tree": "dirty: Stage 01 patches uncommitted; archived in reports/research_v2/logs/stage01_tracked_changes.patch and stage01_source_manifest.json",
+   "gates": {
+     "C1_information": {
+       "status": "PASS",
+@@ -14,66 +15,100 @@
+         "src/race_casablanca/marl/staging.py",
+         "reports/research_v2/FORMULATION_AND_INFORMATION_CONTRACT.md"
+       ],
+-      "explanation": "Local cert filter is primary; oracle_global isolated; causal staging; twin-world and future-snap tests pass. Optional Casablanca twin may skip without osmnx."
++      "explanation": "Local certificate filter is primary; the global oracle is isolated as oracle_global (diagnostic only). Causal staging (depot_neighbors / all_depot) is future-invariant to unreleased requests. Twin-world peer-battery and leaky-staging negative controls are tested. The optional Casablanca twin-world test runs here because osmnx 2.1.1 is installed in the pinned environment. Remote and fleet-wide information limits are documented in FORMULATION_AND_INFORMATION_CONTRACT.md.",
++      "run_utc": "2026-12-06T22:02:01.761215+00:00",
++      "log": "reports/research_v2/logs/C1_information.log"
+     },
+     "C2_RL": {
+       "status": "PASS",
+-      "command": "python -m pytest tests/research_v2/test_research_v2_ppo_likelihood.py tests/research_v2/test_research_v2_rollout_lifecycle.py tests/research_v2/test_research_v2_freeze.py tests/research_v2/test_research_v2_bc_finiteness.py -q",
++      "command": "python -m pytest tests/research_v2/test_research_v2_ppo_likelihood.py tests/research_v2/test_research_v2_rollout_lifecycle.py tests/research_v2/test_research_v2_freeze.py tests/research_v2/test_research_v2_bc_finiteness.py tests/research_v2/test_research_v2_bc_label_mask.py tests/research_v2/test_research_v2_resume.py -q",
+       "exit_status": 0,
+       "evidence": [
+         "tests/research_v2/test_research_v2_ppo_likelihood.py",
+         "tests/research_v2/test_research_v2_rollout_lifecycle.py",
+         "tests/research_v2/test_research_v2_freeze.py",
+         "tests/research_v2/test_research_v2_bc_finiteness.py",
++        "tests/research_v2/test_research_v2_bc_label_mask.py",
++        "tests/research_v2/test_research_v2_resume.py",
+         "src/race_casablanca/marl/mappo.py",
+-        "src/race_casablanca/marl/bc.py"
++        "src/race_casablanca/marl/buffer.py",
++        "src/race_casablanca/marl/bc.py",
++        "reports/research_v2/AUDIT_REGISTER.md"
+       ],
+-      "explanation": "PPO stores proposed actions/logprobs; GAE episode-boundary and freeze_op tests pass; BC finiteness + allow_nan=False."
++      "explanation": "PPO stores proposed actions and log-probabilities (analytical and regression tests). Truncated steps cut the GAE chain and bootstrap from the cut-state critic value (next_values); natural terminals do not bootstrap. Rollouts persist across collect calls and resume bit-identically at a rollout boundary. Freezing op/comm heads is bit-identical across updates at trainer level. BC refuses teacher labels that violate the legal mask and projects them (dataset only, counted). BC losses are finite and JSON is written with allow_nan=false. Disclosed: the native teacher places about 10.7% of comm labels outside the learner mask on one diagnostic scenario (reports/research_v2/logs/bc_projection_audit.json).",
++      "run_utc": "2026-12-06T22:07:43.429498+00:00",
++      "log": "reports/research_v2/logs/C2_RL.log"
+     },
+     "C3_physics": {
+       "status": "PASS",
+-      "command": "python -m pytest tests/research_v2/test_research_v2_trace_replay.py -q",
++      "command": "python -m pytest tests/research_v2/test_research_v2_trace_replay.py -q && python scripts/research_v2/smoke_replay_casablanca.py",
+       "exit_status": 0,
+       "evidence": [
+         "tests/research_v2/test_research_v2_trace_replay.py",
++        "tests/research_v2/test_research_v2_ledger_live.py",
+         "src/race_casablanca/sim/trace_replay.py",
++        "scripts/research_v2/smoke_replay_casablanca.py",
++        "data/casablanca/online_results/research_v2/stage01_c3_replay_smoke_v1/summary.json",
++        "data/casablanca/online_results/research_v2/stage01_runner_v1/run_manifest.json",
+         "reports/research_v2/PHYSICAL_VALIDATION.md"
+       ],
+-      "explanation": "Independent replay validator rejects corrupted traces; charging units documented. Broader Casablanca schedule-parity smoke recommended in Stage 02."
++      "explanation": "Independent replay validator (no policy feasibility code) rejects corrupted traces (duplicate owner, charging away from depot, premature service, reassignment without release) and accepts clean and live traces, including a low-SOC trace with depot charging. Casablanca C3 smoke: 12 dev-namespace runs (A, B, I; delays 0 and 30 s; baseline and conflict_dense) all pass the validator with zero violations and identical ledger and legacy bid counters. This is an internal-consistency check, not a performance result, and it does not validate the EV energy model against measured data.",
++      "run_utc": "2026-12-06T22:05:17.631305+00:00",
++      "log": "reports/research_v2/logs/C3_physics.log"
+     },
+     "C4_accounting": {
+       "status": "PASS",
+-      "command": "python -m pytest tests/research_v2/test_research_v2_accounting.py -q",
++      "command": "python -m pytest tests/research_v2/test_research_v2_accounting.py tests/research_v2/test_research_v2_ledger_live.py -q",
+       "exit_status": 0,
+       "evidence": [
+         "tests/research_v2/test_research_v2_accounting.py",
++        "tests/research_v2/test_research_v2_ledger_live.py",
+         "src/race_casablanca/sim/message_ledger.py",
++        "src/race_casablanca/sim/environment.py",
+         "reports/research_v2/COMMUNICATION_ACCOUNTING.md"
+       ],
+-      "explanation": "Ledger conservation and NA byte ratios pass. Full OnlineSimulator send-path wiring is a Stage 02 completion item."
++      "explanation": "Ledger conservation holds (exactly one outcome per entry; delivered + dropped + expired bytes equal attempted bytes). Per-recipient fan-out is metered. Zero denominators return null (NA), never max(1, den). Registry traffic is separated from peer traffic. Live ledger bid totals equal the legacy counters for several policies, delays and loss levels; two live bugs were found and fixed. Keyed channel loss is order-independent (unit tests). Open limits: the evaluator still reads legacy counters (equal on all checked runs), and the total versus incremental byte table is not yet published for every method.",
++      "run_utc": "2026-12-06T22:05:19.639104+00:00",
++      "log": "reports/research_v2/logs/C4_accounting.log"
+     },
+     "C5_data": {
+       "status": "PASS",
+-      "command": "python -c \"import json; from pathlib import Path; json.loads(Path('configs/research_v2/split_protocol.json').read_text(encoding='utf-8')); print('ok')\"",
++      "command": "python scripts/research_v2/verify_c5_assets.py",
+       "exit_status": 0,
+       "evidence": [
++        "reports/research_v2/C5_asset_split_verification.json",
++        "scripts/research_v2/verify_c5_assets.py",
+         "configs/research_v2/split_protocol.json",
+         "reports/research_v2/DATA_AND_SPLIT_PROTOCOL.md",
+-        "reports/research_v2/HISTORICAL_ARTIFACT_INDEX.md"
++        "reports/research_v2/HISTORICAL_ARTIFACT_INDEX.md",
++        "data/casablanca/manifests/network_manifest.json"
+       ],
+-      "explanation": "Split namespaces declared; confirmatory not materialized; causal staging demonstrated; no confirmatory evaluation performed."
++      "explanation": "The raw OSM PBF SHA-256 and MD5 match their manifest and sidecar; the derived graph loads and is strongly connected. The protocol ranges equal the ranges enforced in seed_banks (a correction was made to the JSON). Dev, val and confirmatory namespaces are pairwise disjoint and disjoint from training and historical banks. Causal staging is demonstrated by tests. No confirmatory scenario is materialized and no new confirmatory evaluation was run in Stage 01. Disclosed open item (not a C5 failure): sim/environment.py changed after the Stage 03 freeze; bit-identical reproduction of the frozen rows is not re-verified (see AUDIT_REGISTER FREEZE-DRIFT).",
++      "run_utc": "2026-12-06T22:05:22.496445+00:00",
++      "log": "reports/research_v2/logs/C5_data.log"
+     },
+     "C6_reproducibility": {
+       "status": "PASS",
+-      "command": "python -m pytest tests/research_v2 -q && python scripts/research_v2/validate_stage01_gates.py",
++      "command": "python -m pytest tests/research_v2 -q && python scripts/research_v2/run.py --split dev --run-id stage01_runner_v1 --resume",
+       "exit_status": 0,
+       "evidence": [
++        "reports/research_v2/environment_freeze.txt",
++        "reports/research_v2/logs/freeze_venv_pip_freeze.txt",
++        "reports/research_v2/logs/freeze_venv_install.log",
++        "reports/research_v2/logs/pytest_full_freeze_venv.log",
++        "reports/research_v2/logs/stage01_tracked_changes.patch",
++        "reports/research_v2/logs/stage01_source_manifest.json",
+         "scripts/research_v2/run.py",
+         "scripts/research_v2/validate_stage01_gates.py",
+-        "reports/research_v2/REPRODUCTION.md",
+-        "data/casablanca/online_results/research_v2/stage01_smoke_init/run_manifest.json"
++        "scripts/research_v2/archive_source_manifest.py",
++        "configs/research_v2/stage01_jobs.json",
++        "data/casablanca/online_results/research_v2/stage01_runner_v1/run_manifest.json",
++        ".github/workflows/tests.yml",
++        "reports/research_v2/REPRODUCTION.md"
+       ],
+-      "explanation": "Local research_v2 pytest green; gate validator; runner writes manifests under research_v2/. GitHub Actions not re-executed in this session."
++      "explanation": "Pinned environment: a fresh virtual environment built from reports/research_v2/environment_freeze.txt (torch installed from the PyTorch CPU index) matches all 61 pinned lines exactly, and pip check reports no broken requirements. The full test suite was executed in that environment (reports/research_v2/logs/pytest_full_freeze_venv.log). Source: the uncommitted tree is archived as a patch plus a SHA-256 manifest (no commit, reset or push). Runner: scripts/research_v2/run.py runs 12 keyed, idempotent C3 jobs (resume skips completed jobs and reruns failed ones; covered by tests). Verifier: this validator. Remote CI was NOT executed (no push was authorized); its workflow scope is narrower than the full suite (see AUDIT_REGISTER CI-SCOPE).",
++      "run_utc": "2026-12-06T22:05:42.789163+00:00",
++      "log": "reports/research_v2/logs/C6_reproducibility.log"
+     }
+   },
+   "artifacts": [
+@@ -88,14 +123,97 @@
+     "reports/research_v2/STAGE01_HANDOFF.md",
+     "reports/research_v2/stage01_gate.json",
+     "configs/research_v2/split_protocol.json",
++    "configs/research_v2/stage01_jobs.json",
+     "scripts/research_v2/validate_stage01_gates.py",
+     "scripts/research_v2/run.py",
+-    "data/casablanca/online_results/research_v2/stage01_smoke_init/run_manifest.json"
++    "scripts/research_v2/verify_c5_assets.py",
++    "scripts/research_v2/smoke_replay_casablanca.py",
++    "scripts/research_v2/archive_source_manifest.py",
++    "scripts/research_v2/bc_projection_audit.py",
++    "reports/research_v2/C5_asset_split_verification.json",
++    "reports/research_v2/logs/bc_projection_audit.json",
++    "data/casablanca/online_results/research_v2/stage01_c3_replay_smoke_v1/summary.json",
++    "data/casablanca/online_results/research_v2/stage01_runner_v1/run_manifest.json"
+   ],
+   "limitations": [
+-    "Message ledger module exists with tests but is not yet hooked into every OnlineSimulator broadcast.",
+-    "MAPPO.collect still resets at chunk start; prefer complete-episode collection in Stage 02.",
+-    "Optional Casablanca twin-world test may skip without osmnx/raw assets.",
+-    "Historical top_tier metrics are not research_v2 confirmatory evidence."
+-  ]
++    "Remote CI has not been executed (no push authorized). The local equivalent is the pinned-environment full-suite run.",
++    "FREEZE-DRIFT (open): sim/environment.py changed after the Stage 03 freeze. Bit-identical reproduction of the frozen rows is not re-verified; re-executing confirmatory jobs needs an explicit decision.",
++    "BC teacher labels are projected onto the learner's legal mask (about 10.7% of comm labels on one diagnostic scenario). Any BC result must report the projection counts.",
++    "Keyed channel loss is unit-tested but not used in any experiment (packet_loss_p = 0 everywhere).",
++    "The evaluator still reads legacy bid counters; they equal the ledger on all checked runs. The total versus incremental byte table is not yet produced for every method.",
++    "The CI workflow runs tests/research_v2 and a lightweight list, not the full suite (CI-SCOPE).",
++    "The canonical runner covers the C3 job kind only; the val split and the MARL training jobs have no Stage 01 job kind.",
++    "Historical top_tier results are not research_v2 evidence."
++  ],
++  "environment": {
++    "python_executable": "C:\\Users\\AYOUB\\venvs\\race_freeze_v2\\Scripts\\python.exe",
++    "python_version": "3.12.10",
++    "platform": "Windows-11-10.0.26300-SP0",
++    "pip_freeze_lines": 61,
++    "pip_freeze_sha256": "89f8e3bf8e9e321a9b7f2791611f54f8bc644e2b1e531abfba5e0e25cf358a55",
++    "pinned_freeze_file": "reports/research_v2/environment_freeze.txt",
++    "pinned_lines": 61,
++    "pinned_lines_exact_match": 61,
++    "pinned_lines_missing_in_live": [],
++    "live_lines_not_pinned": [],
++    "pip_freeze_exit_status": 0,
++    "captured_utc": "2026-12-06T22:22:40.435343+00:00"
++  },
++  "artifact_sha256": {
++    "reports/research_v2/AUDIT_REGISTER.md": "cbdd17e9ab90ad133015518678226b77dfd11b5c4503cb19809f5b8c8542504b",
++    "reports/research_v2/FORMULATION_AND_INFORMATION_CONTRACT.md": "4f544336417e90cf171543ad5f717ad23e9db0ef1e36910064aabdcc767f182e",
++    "reports/research_v2/PHYSICAL_VALIDATION.md": "85ff53f8a59d432185105c65c8769d1da65b8ed936bafd285878ab7ea0d00966",
++    "reports/research_v2/COMMUNICATION_ACCOUNTING.md": "16d4e712732e7d55a2a32c6dcf133942d8abf1585f686add8be84a109cf67701",
++    "reports/research_v2/DATA_AND_SPLIT_PROTOCOL.md": "643212ff873b8cfa7ad1dfe7cdcc13c638afeb4307eb023c0b0f0b6c8b15f71c",
++    "reports/research_v2/LITERATURE_REGISTER.md": "9076a331cef15e008cc8c6c5af2bcdb9f40fbc90f8cfab105e623cbf29be2da6",
++    "reports/research_v2/HISTORICAL_ARTIFACT_INDEX.md": "75f9c9a9e219b031da57067662636b9a53a9470bc70c2cbe2254e7b4cdd90bbc",
++    "reports/research_v2/REPRODUCTION.md": "5361d356af3eb5d6f5a66b8051d10991bc7a053e64ccb17fe34961ffb7519588",
++    "reports/research_v2/STAGE01_HANDOFF.md": "d0b2d9dcd717cedac1ad20d660f7f9ca5ed12f9cf19f2ea27ee18d0ad9b893bb",
++    "configs/research_v2/split_protocol.json": "bb8cc1b829a32750ae6da651d9a53668ec42d628a903b87348e04be8cd76f93e",
++    "configs/research_v2/stage01_jobs.json": "93c9393242614aa33fd20f4fa89f889e86822a63cffd62752c2e9f278ad35975",
++    "scripts/research_v2/validate_stage01_gates.py": "ec7f6f70e15ff6de452cad2615078c93185438f5b49c088707ff999108df217a",
++    "scripts/research_v2/run.py": "c84ad24957374c455c21e52c46de8a59bcc096e0aac16ef69647e3fc63076706",
++    "scripts/research_v2/verify_c5_assets.py": "1f97c673f6f1fdb6dec11631e966ebc01b2380d322293772c59f1e00dd2b5567",
++    "scripts/research_v2/smoke_replay_casablanca.py": "bcb7c7045b2d3cca18bf7a1dbe51413f865e5f3e0f5347f661cc8953f55a66e5",
++    "scripts/research_v2/archive_source_manifest.py": "3f45d2a454c1dd738a656ca0a0aabe0eb98f2300ecfb4f9062c708c98a6986ca",
++    "scripts/research_v2/bc_projection_audit.py": "a0d07c63b5f02bbcdf14ccfa566aa640829c1b1c944a96b3db03dd6dacaf5b0c",
++    "reports/research_v2/C5_asset_split_verification.json": "e103df3bbbe13d847429a1099edfa6cc7d36587464b5e66bc69c6c84221e7f7c",
++    "reports/research_v2/logs/bc_projection_audit.json": "16df72e812bc096a833a92d4634a866a7f915ca004353380cbe4a61278646fee",
++    "data/casablanca/online_results/research_v2/stage01_c3_replay_smoke_v1/summary.json": "ffb10afafe9ffe6e0673c16bd0143f1a427d0c984fda471924d2b86f332a6962",
++    "data/casablanca/online_results/research_v2/stage01_runner_v1/run_manifest.json": "84742a0e7bb173c04afd283296adf61fc6538ad5d27f398b9ce8339af044a9cf",
++    "tests/research_v2/test_research_v2_information_contract.py": "09fc025ae8d63d19d91c5242f1bbfa0117704bb42b4cadf7a5978d3db04f1f93",
++    "tests/research_v2/test_research_v2_event_causality.py": "66fd97b8d559b3acf57b1ff46a61de2a676d7689e8dc7c150984c41bfe12217b",
++    "src/race_casablanca/marl/env.py": "383ffef19cbcc49a7a6da04961eea02312cd2224abc39771d48c0e0e562406e7",
++    "src/race_casablanca/marl/staging.py": "8303e3558aa373c20af7e9eb369ea6bf679cd48f27b058eb7325d4c88a506b51",
++    "tests/research_v2/test_research_v2_ppo_likelihood.py": "e977272749687fd6394dd03104a9f4a51e423b367ee3c68f29ed86be23719700",
++    "tests/research_v2/test_research_v2_rollout_lifecycle.py": "c84c936c4ae93cc071080c29c759cbfdb8c47aafd9bf6abad63b6edeb603ee93",
++    "tests/research_v2/test_research_v2_freeze.py": "0d6e7b1a349d6853a91d8cbb18cf381c31e3688f264380b4011c8a0914b1da86",
++    "tests/research_v2/test_research_v2_bc_finiteness.py": "aba71df4c145a792a0dc26a3ea68487e459f806cd71890fd5cc57dee0735a421",
++    "tests/research_v2/test_research_v2_bc_label_mask.py": "19adaa32984de9dd87adbffd463ed08b4a4ff530bd92e2fdba8b0511c599e9b1",
++    "tests/research_v2/test_research_v2_resume.py": "5848084ad3bc63237d52732f4690170733e47934668ace8de495d47a84411b65",
++    "src/race_casablanca/marl/mappo.py": "a666345817eda8b8af87742e8c7b3a306a92018411c67efc98444f006cabb7e0",
++    "src/race_casablanca/marl/buffer.py": "719a5d4b9544bc9039cf878cc3e1dc9682dffad0f23214d137be5bb23b0c073c",
++    "src/race_casablanca/marl/bc.py": "62ee31c48d7d283c8013dda4e7163d09a81d19c471facd07f915c4729cbe11ae",
++    "tests/research_v2/test_research_v2_trace_replay.py": "d3f929fced825c5295d904faf967d3b765e8f4e3743be32ea46b9ddc89202723",
++    "tests/research_v2/test_research_v2_ledger_live.py": "1a9a71e55ad86d9e57ebb8a933e02c524a6db6f893f74ac1d25106ea63707d56",
++    "src/race_casablanca/sim/trace_replay.py": "6e5717ace07cca6ef678a1326c7f82f94625d4be1525cb60c0c6d286da3a3250",
++    "tests/research_v2/test_research_v2_accounting.py": "79f0eb856648392661ad53c7361f1e642294bebb87f3b968cace91c96641f011",
++    "src/race_casablanca/sim/message_ledger.py": "56552e4874b1bea0204e14c1eba7623b69459ecdf2c8cd3aca79f2608904e93d",
++    "src/race_casablanca/sim/environment.py": "c41135cd5d15ae5d62ebaab58156853eee73d95738c8543f877b25560ea4d886",
++    "data/casablanca/manifests/network_manifest.json": "be03d192f0069ddcbe4d0fff0ffa9348f615e273174f07c81d1a7b62a8a0f8ec",
++    "reports/research_v2/environment_freeze.txt": "004181dff1f144dcb9f115abe952f787a1116152c7720332232ba7524c6b4c00",
++    "reports/research_v2/logs/freeze_venv_pip_freeze.txt": "d7f7e15f14cd80019bac05d6e50fac1f2248d82b5299d77c75b54a8560ac6e68",
++    "reports/research_v2/logs/freeze_venv_install.log": "b71ddddb36110d8b2ec094e462205d101641c1919f8e2d0063c4d4e53a1d2f63",
++    "reports/research_v2/logs/pytest_full_freeze_venv.log": "24ff86288281aaeed878868768f533caae2eb151de76f6e4374c40bf8d13191e",
++    "reports/research_v2/logs/stage01_tracked_changes.patch": "ef77520885786ee575b452945a74c8a5dddd73e9e919fb04a63d955dd65293a7",
++    "reports/research_v2/logs/stage01_source_manifest.json": "44635755f30d9a86f3be49862da1244d6f6a938169bf37c6312b02ceef30b935",
++    ".github/workflows/tests.yml": "87baaf5fca52ac95cda5c2a43ae6dec0f01ea1e4be5d56fa4a9719f67b61697c",
++    "reports/research_v2/logs/C1_information.log": "89caf8c71a9ebd945219fa30a969facac1f2278972ff0a67acbc36c90d4f4b88",
++    "reports/research_v2/logs/C2_RL.log": "fa21ad23956b9c8da0beae301b76be930fcda7cfd378cf1b0cfd5bc4d6c4a4ef",
++    "reports/research_v2/logs/C3_physics.log": "e9c38993f4dbd418d51d812ee963d6fad381767431df0e8993bb55dc11476ad1",
++    "reports/research_v2/logs/C4_accounting.log": "34e05f4e6d9831c7bbaa69e17c6ed43da20cb72937dde7ed92640a68a5278992",
++    "reports/research_v2/logs/C5_data.log": "395e698cc5412f25d33bd89bbeef76639a2221ec47a5e88453796b9ac8d2e866",
++    "reports/research_v2/logs/C6_reproducibility.log": "3b7fa0cff9217fa33b9e398077a12195b828130358c70e3accf74e9409cb1cc7"
++  },
++  "validated_utc": "2026-12-06T22:22:40.468392+00:00"
+ }
+diff --git a/scripts/research_v2/run.py b/scripts/research_v2/run.py
+index 3e6a514..b383aa4 100644
+--- a/scripts/research_v2/run.py
++++ b/scripts/research_v2/run.py
+@@ -1,74 +1,260 @@
+ #!/usr/bin/env python3
+-"""Canonical research_v2 runner skeleton (Stage 01).
++"""Canonical research_v2 runner (Stage 01).
+ 
+-Idempotent job keys; writes under data/casablanca/online_results/research_v2/<run_id>/.
+-Does not touch confirmatory split materialization.
++Jobs come from a JSON jobs file (default ``configs/research_v2/stage01_jobs.json``). Each job has a
++deterministic key ``sha256(canonical_json({"job": job, "config_sha256": ...}))``.
++
++* Each job writes one record ``<out>/jobs/<key>.json`` (atomic write: temp file, then rename).
++* ``--resume`` skips jobs whose record has ``status == "ok"`` and never overwrites them. Missing and failed
++  jobs are executed again.
++* A job that raises, or whose checks return ``ok = false``, is recorded as ``failed`` with the exception
++  type, message and traceback (or the failed check list).
++* The run manifest ``<out>/run_manifest.json`` lists planned, completed, failed and skipped jobs, the config
++  hash, the git HEAD and the Python version.
++
++The confirmatory namespace is refused. Stage 01 implements only the ``c3_replay`` job kind on the ``dev``
++namespace. Outputs go to ``data/casablanca/online_results/research_v2/<run_id>/``.
+ """
+ 
+ from __future__ import annotations
+ 
+ import argparse
+ import hashlib
++import importlib.util
+ import json
++import platform
+ import subprocess
+ import sys
++import traceback
+ from datetime import datetime, timezone
+ from pathlib import Path
+-
++from typing import Any, Callable
+ 
+ ROOT = Path(__file__).resolve().parents[2]
++DEFAULT_JOBS = ROOT / "configs/research_v2/stage01_jobs.json"
++RESULTS_ROOT = ROOT / "data/casablanca/online_results/research_v2"
++FORBIDDEN_SPLITS = {"confirmatory", "locked_final", "val"}  # val has no Stage-01 job kind yet
++
++
++def canonical(obj: Any) -> str:
++    return json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False)
++
++
++def sha256_bytes(data: bytes) -> str:
++    return hashlib.sha256(data).hexdigest()
+ 
+ 
+-def _sha256_file(path: Path) -> str:
+-    h = hashlib.sha256()
+-    h.update(path.read_bytes())
+-    return h.hexdigest()
++def sha256_file(path: Path) -> str:
++    return sha256_bytes(path.read_bytes())
++
++
++def job_key(job: dict[str, Any], config_sha256: str) -> str:
++    return sha256_bytes(canonical({"job": job, "config_sha256": config_sha256}).encode("utf-8"))
++
++
++def atomic_write_json(path: Path, obj: Any) -> None:
++    path.parent.mkdir(parents=True, exist_ok=True)
++    tmp = path.with_suffix(path.suffix + ".tmp")
++    tmp.write_text(json.dumps(obj, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
++    tmp.replace(path)
+ 
+ 
+ def _git_head() -> str:
+     try:
+-        return subprocess.check_output(
+-            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
+-        ).strip()
++        return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+     except Exception:
+         return "UNKNOWN"
+ 
+ 
++def expand_jobs(spec: dict[str, Any]) -> list[dict[str, Any]]:
++    """Expand the jobs file into one canonical job dict per (regime, method, delay)."""
++    if spec.get("job_kind") != "c3_replay":
++        raise ValueError(f"unsupported job_kind {spec.get('job_kind')!r} (Stage 01 supports c3_replay)")
++    if spec.get("split") in FORBIDDEN_SPLITS or spec.get("split") != "dev":
++        raise ValueError(f"split {spec.get('split')!r} is not permitted in the Stage 01 runner")
++    jobs = []
++    for regime in spec["regimes"]:
++        for method_id in spec["methods"]:
++            for delay_s in spec["delays_s"]:
++                jobs.append(
++                    {
++                        "kind": "c3_replay",
++                        "split": "dev",
++                        "regime": str(regime),
++                        "method_id": str(method_id),
++                        "delay_s": float(delay_s),
++                        "master_seed": int(spec["master_seed"]),
++                        "n_vehicles": int(spec["n_vehicles"]),
++                        "soc": float(spec["soc"]),
++                    }
++                )
++    return jobs
++
++
++def run_jobs(
++    jobs: list[dict[str, Any]],
++    *,
++    config_sha256: str,
++    out_dir: Path,
++    executor: Callable[[dict[str, Any]], dict[str, Any]],
++    resume: bool,
++) -> dict[str, Any]:
++    """Execute jobs with idempotent records. Returns the counts and per-job status."""
++    jobs_dir = out_dir / "jobs"
++    jobs_dir.mkdir(parents=True, exist_ok=True)
++    counts = {"planned": len(jobs), "ok": 0, "failed": 0, "skipped_resumed": 0, "executed": 0}
++    per_job = []
++    for job in jobs:
++        key = job_key(job, config_sha256)
++        rec_path = jobs_dir / f"{key}.json"
++        if resume and rec_path.exists():
++            prev = json.loads(rec_path.read_text(encoding="utf-8"))
++            if prev.get("status") == "ok":
++                counts["skipped_resumed"] += 1
++                counts["ok"] += 1
++                per_job.append({"key": key, "status": "ok", "source": "resumed"})
++                continue
++        t0 = datetime.now(timezone.utc)
++        counts["executed"] += 1
++        try:
++            result = executor(job)
++            status = "ok" if bool(result.get("ok")) else "failed"
++            record = {"key": key, "job": job, "status": status, "result": result}
++            if status == "failed":
++                record["error"] = {"type": "CheckFailed", "message": "job checks returned ok=false"}
++        except Exception as exc:  # noqa: BLE001 - failures must be recorded, not hidden
++            status = "failed"
++            record = {
++                "key": key,
++                "job": job,
++                "status": status,
++                "error": {
++                    "type": type(exc).__name__,
++                    "message": str(exc),
++                    "traceback": traceback.format_exc(),
++                },
++            }
++        record["started_utc"] = t0.isoformat()
++        record["finished_utc"] = datetime.now(timezone.utc).isoformat()
++        atomic_write_json(rec_path, record)
++        counts["ok" if status == "ok" else "failed"] += 1
++        per_job.append({"key": key, "status": status, "source": "executed"})
++    return {"counts": counts, "jobs": per_job}
++
++
++_CACHE: dict[str, Any] = {}
++
++
++def _load_smoke():
++    spec = importlib.util.spec_from_file_location("smoke_replay_casablanca", ROOT / "scripts/research_v2/smoke_replay_casablanca.py")
++    mod = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(mod)  # also puts scripts/research_v2 on sys.path (for eval_dev_pilot)
++    return mod
++
++
++def c3_executor(job: dict[str, Any]) -> dict[str, Any]:
++    """One C3 job: simulate, export the trace, validate it independently and check ledger identities."""
++    smoke = _load_smoke()
++    from eval_dev_pilot import _dev_seed, _make_policy, _stable_u32  # type: ignore[import-not-found]
++    from race_casablanca.marl.episode_sampler import ProceduralEpisodeGenerator
++    from race_casablanca.sim.trace_replay import validate_trace
++
++    if "gen" not in _CACHE:
++        _CACHE["gen"] = ProceduralEpisodeGenerator.from_release(load_network=True)
++    gen = _CACHE["gen"]
++    seed = _dev_seed(job["master_seed"], job["regime"], 0)
++    episode = gen.make_episode(
++        regime=job["regime"], seed=seed, n_vehicles=int(job["n_vehicles"]), master_seed=job["master_seed"],
++        episode_index=0, energy_binding=False, seed_bank="research_v2/dev",
++    )
++    spread = job["regime"] == "conflict_dense"
++    episode["spread_vehicles"] = spread
++    sim = smoke._sim_for(
++        episode,
++        method_id=job["method_id"],
++        policy=_make_policy(job["method_id"]),
++        soc=float(job["soc"]),
++        delay_s=float(job["delay_s"]),
++        seed=seed + _stable_u32(job["method_id"], float(job["delay_s"])) % 997,
++        spread=spread,
++    )
++    metrics = sim.run().to_dict()
++    export = sim.replay_export()
++    rep = validate_trace(
++        requests=export["requests"],
++        events=export["events"],
++        fleet_init=export["fleet_init"],
++        usable_battery_kwh=float(sim.energy.battery_kwh_max),
++    )
++    ident = smoke._ledger_identities(sim)
++    identities_equal = all(c["equal"] for c in ident["checks"].values())
++    served_agrees = int(metrics["n_served"]) == int(rep.n_served)
++    ok = bool(rep.ok) and identities_equal and bool(ident["conservation_ok"]) and served_agrees
++    return {
++        "ok": ok,
++        "validator_ok": bool(rep.ok),
++        "validator_violations": [v.code for v in rep.violations],
++        "n_served": int(rep.n_served),
++        "n_on_time": int(rep.n_on_time),
++        "ledger_identities_equal": identities_equal,
++        "conservation_ok": bool(ident["conservation_ok"]),
++        "served_agrees_with_sim": served_agrees,
++        "trace_sha256": sha256_bytes(
++            json.dumps(export, sort_keys=True, separators=(",", ":"), allow_nan=False, default=str).encode("utf-8")
++        ),
++        "seed": int(seed),
++    }
++
++
++EXECUTORS = {"c3_replay": c3_executor}
++
++
+ def main(argv: list[str] | None = None) -> int:
+-    p = argparse.ArgumentParser(description=__doc__)
+-    p.add_argument("--config", type=Path, default=ROOT / "configs/research_v2/split_protocol.json")
+-    p.add_argument("--split", choices=["dev", "val"], required=True, help="confirmatory forbidden in Stage 01/02 runners")
++    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    p.add_argument("--jobs-file", type=Path, default=DEFAULT_JOBS)
++    p.add_argument("--split", choices=["dev"], required=True, help="only the dev namespace is runnable in Stage 01")
+     p.add_argument("--run-id", required=True)
+-    p.add_argument("--resume", action="store_true")
++    p.add_argument("--resume", action="store_true", help="skip successful jobs; rerun missing or failed jobs")
+     args = p.parse_args(argv)
+ 
+-    if not args.config.is_file():
+-        print(f"FAIL: missing config {args.config}", file=sys.stderr)
++    if not args.jobs_file.is_file():
++        print(f"FAIL: missing jobs file {args.jobs_file}", file=sys.stderr)
+         return 2
+-
+-    out = ROOT / "data/casablanca/online_results/research_v2" / args.run_id
+-    out.mkdir(parents=True, exist_ok=True)
++    config_sha256 = sha256_file(args.jobs_file)
++    spec = json.loads(args.jobs_file.read_text(encoding="utf-8"))
++    if spec.get("split") != args.split:
++        print(f"FAIL: --split {args.split} does not match jobs file split {spec.get('split')!r}", file=sys.stderr)
++        return 2
++    jobs = expand_jobs(spec)
++    out = RESULTS_ROOT / args.run_id
+     manifest_path = out / "run_manifest.json"
+     if manifest_path.exists() and not args.resume:
+         print(f"FAIL: run_id exists ({manifest_path}); use --resume", file=sys.stderr)
+         return 3
+ 
++    executor = EXECUTORS[spec["job_kind"]]
++    t0 = datetime.now(timezone.utc)
++    summary = run_jobs(jobs, config_sha256=config_sha256, out_dir=out, executor=executor, resume=args.resume)
++    counts = summary["counts"]
+     manifest = {
+-        "schema_version": "research_v2.run_manifest.v1",
++        "schema_version": "research_v2.run_manifest.v2",
+         "run_id": args.run_id,
+         "split": args.split,
+-        "config": str(args.config).replace("\\", "/"),
+-        "config_sha256": _sha256_file(args.config),
++        "job_kind": spec["job_kind"],
++        "jobs_file": args.jobs_file.resolve().relative_to(ROOT).as_posix(),
++        "config_sha256": config_sha256,
+         "git_head": _git_head(),
+-        "created_utc": datetime.now(timezone.utc).isoformat(),
+-        "status": "initialized",
+-        "note": "Stage 01 skeleton — no confirmatory evaluation; no policy training here.",
++        "python": platform.python_version(),
++        "counts": counts,
++        "status": "complete" if counts["failed"] == 0 else "incomplete",
++        "started_utc": t0.isoformat(),
++        "finished_utc": datetime.now(timezone.utc).isoformat(),
++        "jobs": summary["jobs"],
++        "note": "Stage 01 runner. Dev namespace only; no confirmatory or locked evaluation.",
+     }
+-    tmp = out / "run_manifest.json.tmp"
+-    tmp.write_text(json.dumps(manifest, indent=2, allow_nan=False), encoding="utf-8")
+-    tmp.replace(manifest_path)
+-    print(json.dumps(manifest, indent=2))
+-    return 0
++    atomic_write_json(manifest_path, manifest)
++    print(json.dumps({"run_id": args.run_id, "status": manifest["status"], "counts": counts}, indent=2))
++    return 0 if counts["failed"] == 0 else 1
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/scripts/research_v2/validate_stage01_gates.py b/scripts/research_v2/validate_stage01_gates.py
+index 4ae3c7a..568147f 100644
+--- a/scripts/research_v2/validate_stage01_gates.py
++++ b/scripts/research_v2/validate_stage01_gates.py
+@@ -1,19 +1,40 @@
+ #!/usr/bin/env python3
+-"""Validate research_v2 stage-01 gate JSON and required artifact files.
++"""Validate the research_v2 Stage-01 gate file, its evidence and recorded hashes.
+ 
+-Loads ``reports/research_v2/stage01_gate.json`` and checks that every listed
+-artifact path exists. Exit code 1 on any missing file or malformed gate.
++Checks (any violation -> exit 1):
++
++* ``schema_version`` is present and gates ``C1`` ... ``C6`` all exist;
++* each gate status is one of ``PASS``, ``FAIL``, ``BLOCKED``, ``NOT_RUN``;
++* ``PASS`` requires a non-empty exact ``command``, ``exit_status == 0``, a non-empty
++  ``evidence`` list whose paths exist, and an ``explanation``;
++* any non-PASS status requires an ``explanation``; a non-zero ``exit_status`` is never PASS;
++* every required report/config and every listed artifact exists;
++* every SHA-256 recorded in ``artifact_sha256`` matches the file on disk.
++
++Stage 01 counts as passed only if every gate is ``PASS`` (otherwise the script prints
++``STAGE01 NOT PASSED`` and exits 1). Use ``--allow-open`` to validate structure only.
++
++Modes:
++
++* ``--run-commands``: execute each gate's ``command`` from the repository root, write the
++  combined output to ``reports/research_v2/logs/<gate>.log``, and set ``exit_status``,
++  ``status`` (PASS iff exit 0, else FAIL) and ``run_utc`` in the gate file.
++* ``--record-hashes``: write the SHA-256 of every evidence/report/artifact file (and of the
++  command logs) into ``artifact_sha256``. The gate file itself is never hashed.
+ """
+ 
+ from __future__ import annotations
+ 
+ import argparse
++import hashlib
+ import json
++import subprocess
+ import sys
++from datetime import datetime, timezone
+ from pathlib import Path
+ 
+ 
+-# Mandatory handoff documents (Prompt 01 §10), relative to repo root.
++# Mandatory handoff documents (Prompt 01 section 10), relative to repo root.
+ REQUIRED_REPORTS = (
+     "reports/research_v2/AUDIT_REGISTER.md",
+     "reports/research_v2/FORMULATION_AND_INFORMATION_CONTRACT.md",
+@@ -31,6 +52,10 @@ REQUIRED_CONFIGS = (
+     "configs/research_v2/split_protocol.json",
+ )
+ 
++REQUIRED_GATES = ("C1", "C2", "C3", "C4", "C5", "C6")
++VALID_STATUSES = ("PASS", "FAIL", "BLOCKED", "NOT_RUN")
++LOG_DIR = "reports/research_v2/logs"
++
+ 
+ def _repo_root() -> Path:
+     return Path(__file__).resolve().parents[2]
+@@ -64,89 +89,249 @@ def _as_paths(raw) -> list[str]:
+     return []
+ 
+ 
++def _norm(path: str) -> str:
++    return path.replace("\\", "/").strip()
++
++
+ def collect_artifact_refs(gate: dict) -> list[str]:
++    """Top-level artifact lists plus every per-gate evidence path, de-duplicated in order."""
+     refs: list[str] = []
+-    for key in (
+-        "artifacts",
+-        "required_artifacts",
+-        "evidence",
+-        "evidence_paths",
+-        "files",
+-        "reports",
+-    ):
++    for key in ("artifacts", "required_artifacts", "evidence", "evidence_paths", "files", "reports"):
+         refs.extend(_as_paths(gate.get(key)))
+-    gates = gate.get("gates") or gate.get("correctness_gates") or {}
++    gates = gate.get("gates") or {}
+     if isinstance(gates, dict):
+         for g in gates.values():
+             if isinstance(g, dict):
+                 for key in ("evidence", "artifacts", "paths", "files"):
+                     refs.extend(_as_paths(g.get(key)))
+-    # Deduplicate preserving order
+     seen: set[str] = set()
+     out: list[str] = []
+     for r in refs:
+-        r = r.replace("\\", "/").strip()
+-        if not r or r in seen:
+-            continue
+-        seen.add(r)
+-        out.append(r)
++        r = _norm(r)
++        if r and r not in seen:
++            seen.add(r)
++            out.append(r)
+     return out
+ 
+ 
+-def main(argv: list[str] | None = None) -> int:
+-    parser = argparse.ArgumentParser(description=__doc__)
+-    parser.add_argument(
+-        "--root",
+-        type=Path,
+-        default=None,
+-        help="Repository root (default: inferred from script location)",
++def _sha256(path: Path) -> str:
++    h = hashlib.sha256()
++    with path.open("rb") as fh:
++        for chunk in iter(lambda: fh.read(1 << 20), b""):
++            h.update(chunk)
++    return h.hexdigest()
++
++
++def _gate_errors(gid: str, g: dict, root: Path) -> list[str]:
++    errs: list[str] = []
++    status = g.get("status")
++    if status not in VALID_STATUSES:
++        return [f"{gid}: status {status!r} not in {VALID_STATUSES}"]
++    if status != "PASS" and not str(g.get("explanation", "")).strip():
++        errs.append(f"{gid}: {status} gate needs an explanation")
++    if status == "PASS":
++        cmd = g.get("command")
++        if not isinstance(cmd, str) or not cmd.strip():
++            errs.append(f"{gid}: PASS needs a non-empty command")
++        ex = g.get("exit_status")
++        if not isinstance(ex, int) or isinstance(ex, bool):
++            errs.append(f"{gid}: PASS needs integer exit_status")
++        elif ex != 0:
++            errs.append(f"{gid}: PASS with non-zero exit_status {ex}")
++        ev = _as_paths(g.get("evidence"))
++        if not ev:
++            errs.append(f"{gid}: PASS needs non-empty evidence")
++        for rel in ev:
++            if not (root / _norm(rel)).exists():
++                errs.append(f"{gid}: evidence missing {rel}")
++        if not str(g.get("explanation", "")).strip():
++            errs.append(f"{gid}: PASS needs an explanation")
++    return errs
++
++
++def resolve_gate_key(gates: dict, short: str) -> str:
++    """Map a short id such as ``C1`` to its gate key (``C1`` or ``C1_information``)."""
++    for key in gates:
++        if key == short or key.startswith(short + "_"):
++            return key
++    raise KeyError(f"gate {short} missing")
++
++
++def run_commands(gate: dict, root: Path, ids: tuple[str, ...]) -> None:
++    """Execute each gate's command, capture logs, and update status/exit_status in place."""
++    log_dir = root / LOG_DIR
++    log_dir.mkdir(parents=True, exist_ok=True)
++    for short in ids:
++        key = resolve_gate_key(gate["gates"], short)
++        g = gate["gates"][key]
++        cmd = g.get("command")
++        if not isinstance(cmd, str) or not cmd.strip():
++            g["status"], g["exit_status"] = "NOT_RUN", None
++            continue
++        proc = subprocess.run(
++            cmd, shell=True, cwd=str(root), capture_output=True, text=True,
++            encoding="utf-8", errors="replace",
++        )
++        log_rel = f"{LOG_DIR}/{key}.log"
++        (root / log_rel).write_text(
++            f"$ {cmd}\n# exit_status={proc.returncode}\n\n--- stdout ---\n{proc.stdout}\n--- stderr ---\n{proc.stderr}\n",
++            encoding="utf-8",
++        )
++        g["exit_status"] = int(proc.returncode)
++        g["status"] = "PASS" if proc.returncode == 0 else "FAIL"
++        g["run_utc"] = datetime.now(timezone.utc).isoformat()
++        g["log"] = log_rel
++        print(f"ran {key}: exit={proc.returncode} status={g['status']}")
++
++
++def capture_environment(root: Path) -> dict:
++    """Record the interpreter and compare the live ``pip freeze`` with the committed freeze file."""
++    import platform
++
++    proc = subprocess.run(
++        [sys.executable, "-m", "pip", "freeze"], capture_output=True, text=True,
++        encoding="utf-8", errors="replace", cwd=str(root),
+     )
++    live = {ln.strip() for ln in proc.stdout.splitlines() if "==" in ln}
++    freeze_path = root / "reports/research_v2/environment_freeze.txt"
++    # The freeze file may start with a UTF-8 byte-order mark; strip it before parsing.
++    text = freeze_path.read_text(encoding="utf-8-sig")
++    pinned = {ln.strip().lstrip("\ufeff") for ln in text.splitlines() if "==" in ln}
++    return {
++        "python_executable": sys.executable,
++        "python_version": platform.python_version(),
++        "platform": platform.platform(),
++        "pip_freeze_lines": len(live),
++        "pip_freeze_sha256": hashlib.sha256("\n".join(sorted(live)).encode("utf-8")).hexdigest(),
++        "pinned_freeze_file": freeze_path.relative_to(root).as_posix(),
++        "pinned_lines": len(pinned),
++        "pinned_lines_exact_match": len(pinned & live),
++        "pinned_lines_missing_in_live": sorted(pinned - live),
++        "live_lines_not_pinned": sorted(live - pinned),
++        "pip_freeze_exit_status": int(proc.returncode),
++        "captured_utc": datetime.now(timezone.utc).isoformat(),
++    }
++
++
++def record_hashes(gate: dict, root: Path) -> None:
++    """Record SHA-256 of every referenced file plus the command logs (never the gate file)."""
++    paths: list[str] = []
++    paths.extend(REQUIRED_REPORTS + REQUIRED_CONFIGS)
++    paths.extend(collect_artifact_refs(gate))
++    for g in (gate.get("gates") or {}).values():
++        if isinstance(g, dict) and g.get("log"):
++            paths.append(g["log"])
++    out: dict[str, str] = {}
++    for rel in dict.fromkeys(_norm(p) for p in paths):
++        if rel == "reports/research_v2/stage01_gate.json":
++            continue
++        p = root / rel
++        if p.is_file():
++            out[rel] = _sha256(p)
++    gate["artifact_sha256"] = out
++
++
++def check_hashes(gate: dict, root: Path) -> list[str]:
++    errs: list[str] = []
++    recorded = gate.get("artifact_sha256")
++    if recorded is None:
++        return errs
++    if not isinstance(recorded, dict):
++        return ["artifact_sha256 must be an object"]
++    for rel, digest in recorded.items():
++        p = root / _norm(rel)
++        if not p.is_file():
++            errs.append(f"hash target missing: {rel}")
++        elif _sha256(p) != digest:
++            errs.append(f"SHA-256 mismatch: {rel}")
++    return errs
++
++
++def main(argv: list[str] | None = None) -> int:
++    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    parser.add_argument("--root", type=Path, default=None, help="Repository root (default: inferred)")
++    parser.add_argument("--gate", type=Path, default=None, help="Gate JSON path")
++    parser.add_argument("--run-commands", action="store_true", help="Execute gate commands and record exit status")
++    parser.add_argument("--only", default=None, help="Comma-separated gate ids to run (with --run-commands)")
++    parser.add_argument("--record-hashes", action="store_true", help="Record SHA-256 of referenced artifacts")
+     parser.add_argument(
+-        "--gate",
+-        type=Path,
+-        default=None,
+-        help="Path to stage01_gate.json (default: reports/research_v2/stage01_gate.json)",
++        "--capture-environment", action="store_true",
++        help="Re-capture the interpreter and pip-freeze comparison without running gate commands",
+     )
++    parser.add_argument("--allow-open", action="store_true", help="Validate structure without requiring all PASS")
+     args = parser.parse_args(argv)
++
+     root = (args.root or _repo_root()).resolve()
+     gate_path = (args.gate or (root / "reports" / "research_v2" / "stage01_gate.json")).resolve()
+-
+-    missing: list[str] = []
+     errors: list[str] = []
+ 
+     if not gate_path.is_file():
+         print(f"FAIL: missing gate file {gate_path}")
+         return 1
+-
+     try:
+         gate = json.loads(gate_path.read_text(encoding="utf-8"))
+     except json.JSONDecodeError as exc:
+         print(f"FAIL: invalid JSON in {gate_path}: {exc}")
+         return 1
+-
+     if not isinstance(gate, dict):
+         print("FAIL: stage01_gate.json root must be an object")
+         return 1
+ 
+-    for rel in REQUIRED_REPORTS + REQUIRED_CONFIGS:
+-        p = root / rel
+-        if not p.is_file():
+-            missing.append(rel)
++    gates = gate.get("gates")
++    if not isinstance(gates, dict):
++        print("FAIL: gates must be an object")
++        return 1
+ 
++    if args.run_commands or args.record_hashes or args.capture_environment:
++        if args.capture_environment and not args.run_commands:
++            gate["environment"] = capture_environment(root)
++        if args.run_commands:
++            ids = tuple(x.strip() for x in args.only.split(",")) if args.only else REQUIRED_GATES
++            gate["environment"] = capture_environment(root)
++            run_commands(gate, root, ids)
++        if args.record_hashes or args.run_commands:
++            record_hashes(gate, root)
++        gate["validated_utc"] = datetime.now(timezone.utc).isoformat()
++        gate_path.write_text(json.dumps(gate, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
++        print(f"wrote {gate_path.relative_to(root).as_posix()}")
++
++    if not gate.get("schema_version"):
++        errors.append("schema_version missing")
++    for gid in REQUIRED_GATES:
++        if gid not in gates and not any(k.startswith(gid + "_") for k in gates):
++            errors.append(f"gate {gid} missing")
++    for name, g in gates.items():
++        if not isinstance(g, dict):
++            errors.append(f"{name}: gate must be an object")
++            continue
++        errors.extend(_gate_errors(name, g, root))
++
++    for rel in REQUIRED_REPORTS + REQUIRED_CONFIGS:
++        if not (root / rel).is_file():
++            errors.append(f"missing required artifact {rel}")
+     for rel in collect_artifact_refs(gate):
+         p = Path(rel)
+-        if not p.is_absolute():
+-            p = root / rel
++        p = p if p.is_absolute() else root / rel
+         if not p.exists():
+-            missing.append(rel)
++            errors.append(f"missing artifact {rel}")
++    errors.extend(check_hashes(gate, root))
+ 
+-    if missing:
+-        print("FAIL: missing required artifacts:")
+-        for m in missing:
+-            print(f"  - {m}")
++    if errors:
++        print("FAIL: validation errors:")
++        for e in errors:
++            print(f"  - {e}")
+         return 1
+ 
+-    print(f"PASS: stage01 gate OK ({gate_path.relative_to(root).as_posix()})")
++    statuses = {name: g["status"] for name, g in gates.items()}
++    all_pass = all(s == "PASS" for s in statuses.values())
++    print(f"gate statuses: {statuses}")
++    if not all_pass and not args.allow_open:
++        print("STAGE01 NOT PASSED (structure valid; some gates are not PASS)")
++        return 1
++    if all_pass:
++        print(f"PASS: stage01 gate OK ({gate_path.relative_to(root).as_posix()})")
++    else:
++        print(f"OPEN: structure valid; gates not all PASS ({gate_path.relative_to(root).as_posix()})")
+     return 0
+ 
+ 
+diff --git a/src/race_casablanca/marl/__init__.py b/src/race_casablanca/marl/__init__.py
+index 69662b9..f53c3eb 100644
+--- a/src/race_casablanca/marl/__init__.py
++++ b/src/race_casablanca/marl/__init__.py
+@@ -1,23 +1,36 @@
+-"""Genuine MAPPO-based RACE-MARL (centralized training, decentralized execution)."""
+-
+-from race_casablanca.marl.env import (
+-    ABLATION_A,
+-    ABLATION_B,
+-    ABLATION_C,
+-    ABLATION_D,
+-    ABLATION_E,
+-    ABLATION_F,
+-    RaceMultiAgentEnv,
+-)
+-from race_casablanca.marl.mappo import MAPPOTrainer
+-
+-__all__ = [
+-    "RaceMultiAgentEnv",
+-    "MAPPOTrainer",
+-    "ABLATION_A",
+-    "ABLATION_B",
+-    "ABLATION_C",
+-    "ABLATION_D",
+-    "ABLATION_E",
+-    "ABLATION_F",
+-]
++"""Genuine MAPPO-based RACE-MARL (centralized training, decentralized execution).
++
++Exports are resolved lazily (PEP 562). The environment and staging code are importable
++without torch; only ``MAPPOTrainer`` (and its torch dependency) is loaded on first access.
++This keeps ``pip install -e .`` (core extras) usable for simulator-only tests.
++"""
++
++from __future__ import annotations
++
++import importlib
++from typing import Any
++
++_LAZY: dict[str, str] = {
++    "RaceMultiAgentEnv": "race_casablanca.marl.env",
++    "ABLATION_A": "race_casablanca.marl.env",
++    "ABLATION_B": "race_casablanca.marl.env",
++    "ABLATION_C": "race_casablanca.marl.env",
++    "ABLATION_D": "race_casablanca.marl.env",
++    "ABLATION_E": "race_casablanca.marl.env",
++    "ABLATION_F": "race_casablanca.marl.env",
++    "MAPPOTrainer": "race_casablanca.marl.mappo",
++}
++
++__all__ = sorted(_LAZY)
++
++
++def __getattr__(name: str) -> Any:
++    try:
++        module = _LAZY[name]
++    except KeyError as exc:
++        raise AttributeError(f"module {__name__!r} has no attribute {name!r}") from exc
++    return getattr(importlib.import_module(module), name)
++
++
++def __dir__() -> list[str]:
++    return sorted(set(globals()) | set(_LAZY))
+diff --git a/src/race_casablanca/marl/bc.py b/src/race_casablanca/marl/bc.py
+index 0c99c4c..5b305a2 100644
+--- a/src/race_casablanca/marl/bc.py
++++ b/src/race_casablanca/marl/bc.py
+@@ -480,6 +480,25 @@ def _advance_without_reexec(env: RaceMultiAgentEnv) -> dict:
+     return out
+ 
+ 
++def _project_to_legal(op_a: int, comm_a: int, st) -> tuple[int, int, bool, bool]:
++    """Project a teacher label onto the learner's legal mask at one decision (dataset only).
++
++    The native teacher can act outside the learner's mask (e.g. send to an infeasible, cooled-down
++    or send-capped task). Such labels are replaced by the always-legal DEFER / SUPPRESS action.
++    Returns (op, comm, projected_op, projected_comm). The executed teacher actions are not changed.
++    """
++    op_m = np.asarray(st.op_mask)
++    cm_m = np.asarray(st.comm_mask)
++    pj_op = (not (0 <= op_a < op_m.shape[0])) or op_m[op_a] < 0.5
++    pj_comm = (not (0 <= comm_a < cm_m.shape[0])) or cm_m[comm_a] < 0.5
++    return (
++        OP_DEFER if pj_op else int(op_a),
++        COMM_SUPPRESS if pj_comm else int(comm_a),
++        bool(pj_op),
++        bool(pj_comm),
++    )
++
++
+ def collect_bc_batch(
+     env: RaceMultiAgentEnv,
+     *,
+@@ -497,6 +516,9 @@ def collect_bc_batch(
+     """
+     steps = env.reset(seed=seed)
+     obs_l, op_l, comm_l, opm_l, cmm_l = [], [], [], [], []
++    n_proj_op = 0
++    n_proj_comm = 0
++    n_label_samples = 0
+     ep_seed = seed
+     coop = CooperativeTeacherAdapter() if teacher == "cooperative" else None
+     native_mode = None
+@@ -526,7 +548,7 @@ def collect_bc_batch(
+             already_executed = False
+         for vid, st in steps.items():
+             obs_l.append(st.obs)
+-            op_l.append(labels[vid][0])
++            op_a = int(labels[vid][0])
+             # F training: only imitate sends that need energy-cert / contest.
+             comm_a = int(labels[vid][1])
+             if getattr(env, "ablation", "") == "F_race_marl":
+@@ -543,6 +565,11 @@ def collect_bc_batch(
+                         )
+                         if not env._task_needs_energy_cert(obs, t, chk):
+                             comm_a = COMM_SUPPRESS
++            op_a, comm_a, pj_op, pj_comm = _project_to_legal(op_a, comm_a, st)
++            n_proj_op += int(pj_op)
++            n_proj_comm += int(pj_comm)
++            n_label_samples += 1
++            op_l.append(op_a)
+             comm_l.append(comm_a)
+             opm_l.append(st.op_mask)
+             cmm_l.append(st.comm_mask)
+@@ -564,6 +591,9 @@ def collect_bc_batch(
+         "op_mask": np.asarray(opm_l, dtype=np.float32),
+         "comm_mask": np.asarray(cmm_l, dtype=np.float32),
+         "teacher": teacher,
++        "n_label_samples": int(n_label_samples),
++        "n_projected_op": int(n_proj_op),
++        "n_projected_comm": int(n_proj_comm),
+     }
+ 
+ 
+@@ -579,6 +609,15 @@ def behavior_clone(
+ ) -> list[float]:
+     """Imitate teacher op/comm. ``send_boost`` upweights non-suppress comm classes (G4)."""
+     device = torch.device(device)
++    conflicts = label_mask_conflicts(batch)
++    if conflicts["op"] or conflicts["comm"]:
++        # A teacher label masked as illegal gives a masked logit ~finfo.min/2, so its cross-entropy
++        # is ~1e35 and overflows to inf under class weights (historical NaN mechanism, see
++        # reports/research_v2/AUDIT_REGISTER.md HIST-BC-NAN). Refuse rather than train on it.
++        raise ValueError(
++            f"teacher labels violate the legal action mask (op={conflicts['op']}, comm={conflicts['comm']}); "
++            "refusing to run behavior cloning on label/mask conflicts"
++        )
+     actor = actor.to(device)
+     opt = torch.optim.Adam(actor.parameters(), lr=lr)
+     obs = torch.as_tensor(batch["obs"], device=device)
+@@ -622,6 +661,22 @@ def behavior_clone(
+     return losses
+ 
+ 
++def label_mask_conflicts(batch: dict) -> dict[str, int]:
++    """Count teacher labels that are masked illegal (legal-mask coverage check)."""
++    op = np.asarray(batch["op"], dtype=np.int64)
++    comm = np.asarray(batch["comm"], dtype=np.int64)
++    n = int(len(op))
++    if n == 0:
++        return {"op": 0, "comm": 0}
++    opm = np.asarray(batch["op_mask"], dtype=np.float32)
++    cmm = np.asarray(batch["comm_mask"], dtype=np.float32)
++    idx = np.arange(n)
++    return {
++        "op": int(np.sum(opm[idx, op] < 0.5)),
++        "comm": int(np.sum(cmm[idx, comm] < 0.5)),
++    }
++
++
+ def evaluate_bc_accuracy(
+     actor: FactorizedActor,
+     batch: dict[str, np.ndarray],
+@@ -658,6 +713,7 @@ def evaluate_bc_accuracy(
+         "charge_accuracy_reason": charge_reason,
+         "n": int(len(batch["op"])),
+         "teacher": str(batch.get("teacher", "")),
++        "label_mask_conflicts": label_mask_conflicts(batch),
+     }
+ 
+ 
+@@ -686,6 +742,9 @@ def dagger_aggregate(
+     )
+     steps = env.reset(seed=seed)
+     obs_l, op_l, comm_l, opm_l, cmm_l = [], [], [], [], []
++    d_proj_op = 0
++    d_proj_comm = 0
++    d_label_samples = 0
+     ep_seed = seed
+     for _ in range(n_steps):
+         if label_teacher is not None:
+@@ -695,8 +754,14 @@ def dagger_aggregate(
+         student_actions: dict[str, tuple[int, int]] = {}
+         for vid, st in steps.items():
+             obs_l.append(st.obs)
+-            op_l.append(labels[vid][0])
+-            comm_l.append(labels[vid][1])
++            op_a, comm_a, pj_op, pj_comm = _project_to_legal(
++                int(labels[vid][0]), int(labels[vid][1]), st
++            )
++            d_proj_op += int(pj_op)
++            d_proj_comm += int(pj_comm)
++            d_label_samples += 1
++            op_l.append(op_a)
++            comm_l.append(comm_a)
+             opm_l.append(st.op_mask)
+             cmm_l.append(st.comm_mask)
+             with torch.no_grad():
+@@ -717,6 +782,11 @@ def dagger_aggregate(
+             if label_teacher is not None:
+                 label_teacher.reset()
+     tag = f"{teacher}_dagger"
++    counts = {
++        "n_label_samples": int(d_label_samples),
++        "n_projected_op": int(d_proj_op),
++        "n_projected_comm": int(d_proj_comm),
++    }
+     new = {
+         "obs": np.asarray(obs_l, dtype=np.float32),
+         "op": np.asarray(op_l, dtype=np.int64),
+@@ -724,6 +794,7 @@ def dagger_aggregate(
+         "op_mask": np.asarray(opm_l, dtype=np.float32),
+         "comm_mask": np.asarray(cmm_l, dtype=np.float32),
+         "teacher": tag,
++        **counts,
+     }
+     if prior_batch is None:
+         return new
+@@ -734,4 +805,5 @@ def dagger_aggregate(
+         "op_mask": np.concatenate([prior_batch["op_mask"], new["op_mask"]], axis=0),
+         "comm_mask": np.concatenate([prior_batch["comm_mask"], new["comm_mask"]], axis=0),
+         "teacher": tag,
++        **{k: int(prior_batch.get(k, 0)) + v for k, v in counts.items()},
+     }
+diff --git a/src/race_casablanca/marl/buffer.py b/src/race_casablanca/marl/buffer.py
+index ab6288b..51d92bc 100644
+--- a/src/race_casablanca/marl/buffer.py
++++ b/src/race_casablanca/marl/buffer.py
+@@ -26,14 +26,15 @@ def compute_gae_time(
+     lam: float = 0.95,
+     elapsed: np.ndarray | None = None,
+     dt_ref: float = 60.0,
++    next_values: np.ndarray | None = None,
+ ) -> tuple[np.ndarray, np.ndarray]:
+     """GAE along the time axis only.
+ 
+     ``dones[t]=1``: natural episode end (no bootstrap into next stored step).
+-    ``truncs[t]=1``: rollout/admin cut; also cuts GAE chain to the next stored
+-    step (which may be a new episode after reset). Bootstrap via ``last_value``
+-    applies only when ``t`` is the final index and the cut is a true mid-episode
+-    truncation without a following stored transition.
++    ``truncs[t]=1``: budget cut. The GAE chain is cut (the next stored step may belong
++    to a new episode), and the continuation value is ``next_values[t]``: the critic value
++    of the state the cut landed in. It is never 0 and never the next episode's value.
++    ``last_value`` bootstraps only a non-terminal, non-truncated final step.
+     """
+ 
+     rewards = np.asarray(rewards, dtype=np.float32)
+@@ -41,6 +42,12 @@ def compute_gae_time(
+     dones = np.asarray(dones, dtype=np.float32)
+     truncs = np.asarray(truncs, dtype=np.float32)
+     T = len(rewards)
++    if np.any(truncs > 0.5):
++        if next_values is None:
++            raise ValueError("truncated steps require next_values (critic value at the cut state)")
++        next_values = np.asarray(next_values, dtype=np.float32)
++        if next_values.shape[0] != T:
++            raise ValueError("next_values must have one entry per step")
+     adv = np.zeros(T, dtype=np.float32)
+     gae = 0.0
+     for t in reversed(range(T)):
+@@ -55,13 +62,14 @@ def compute_gae_time(
+             gamma_t = float(gamma)
+ 
+         if dones[t] > 0.5:
++            # Natural terminal: no continuation value.
+             next_v = 0.0
++        elif truncs[t] > 0.5:
++            # Budget cut: bootstrap from the value of the state the cut landed in.
++            next_v = float(next_values[t])
+         elif t == T - 1:
+-            # Mid-episode truncation at buffer end: bootstrap from critic.
++            # Non-terminal final step of the buffer: bootstrap from the chunk's last state.
+             next_v = float(last_value)
+-        elif truncs[t] > 0.5:
+-            # Admin cut followed by a stored reset: do not use next episode V.
+-            next_v = 0.0
+         else:
+             next_v = float(values[t + 1])
+ 
+@@ -90,6 +98,7 @@ class FleetRolloutBuffer:
+     op_masks: list = field(default_factory=list)
+     comm_masks: list = field(default_factory=list)
+     elapsed: list = field(default_factory=list)
++    next_values: list = field(default_factory=list)  # critic value at the state after a budget cut
+ 
+     def add(
+         self,
+@@ -107,6 +116,7 @@ class FleetRolloutBuffer:
+         comm_masks,
+         elapsed: float = 1.0,
+         comm_learnable=None,
++        next_value: float = 0.0,
+     ):
+         n = int(np.asarray(op_actions).shape[0])
+         self.obs.append(np.asarray(obs, dtype=np.float32))
+@@ -125,6 +135,7 @@ class FleetRolloutBuffer:
+         self.op_masks.append(np.asarray(op_masks, dtype=np.float32))
+         self.comm_masks.append(np.asarray(comm_masks, dtype=np.float32))
+         self.elapsed.append(float(elapsed))
++        self.next_values.append(float(next_value))
+ 
+     def clear(self):
+         self.__init__()
+@@ -151,6 +162,7 @@ class FleetRolloutBuffer:
+             lam=lam,
+             elapsed=np.asarray(self.elapsed, dtype=np.float32) if time_aware else None,
+             dt_ref=dt_ref,
++            next_values=np.asarray(self.next_values, dtype=np.float32),
+         )
+         n_agents = int(self.obs[0].shape[0])
+         adv = np.repeat(adv_t[:, None], n_agents, axis=1).reshape(-1)
+diff --git a/src/race_casablanca/marl/env.py b/src/race_casablanca/marl/env.py
+index 202dd23..0d14862 100644
+--- a/src/race_casablanca/marl/env.py
++++ b/src/race_casablanca/marl/env.py
+@@ -441,7 +441,7 @@ class RaceMultiAgentEnv:
+                 return False
+             elif ev.type == EventType.MESSAGE_DELIVER:
+                 msg = next(m for m in sim.bus.history if m.msg_id == ev.payload["msg_id"])
+-                sim.bus.deliver(msg)
++                sim._deliver_msg(msg)
+                 if msg.kind == "task_bid":
+                     sim._ingest_task_bid(msg.recipient, dict(msg.payload), sender=msg.sender)
+                 elif msg.kind == "state_update":
+diff --git a/src/race_casablanca/marl/mappo.py b/src/race_casablanca/marl/mappo.py
+index b616aa1..f9e0fec 100644
+--- a/src/race_casablanca/marl/mappo.py
++++ b/src/race_casablanca/marl/mappo.py
+@@ -54,11 +54,28 @@ class MAPPOTrainer:
+         n_agents = env.n_vehicles
+         self.actor = FactorizedActor(env.obs_dim, env.n_op, env.n_comm).to(self.device)
+         self.critic = Critic(env.obs_dim * n_agents).to(self.device)
+-        self.opt = torch.optim.Adam(
+-            list(self.actor.parameters()) + list(self.critic.parameters()), lr=lr
+-        )
++        # Trainer-level freezing (research_v2 C2). Frozen parameters get requires_grad=False
++        # and are excluded from the optimizer, so update() cannot move them.
++        # freeze_op: shared encoder + operational head. freeze_comm: communication head only;
++        # under freeze_comm the shared encoder still trains (documented).
++        if self.freeze_op:
++            for p in list(self.actor.encoder.parameters()) + list(self.actor.op_head.parameters()):
++                p.requires_grad_(False)
++        if self.freeze_comm:
++            for p in self.actor.comm_head.parameters():
++                p.requires_grad_(False)
++        trainable = [
++            p for p in list(self.actor.parameters()) + list(self.critic.parameters()) if p.requires_grad
++        ]
++        self.opt = torch.optim.Adam(trainable, lr=lr)
+         self.n_updates = 0
+         self.loss_history: list[dict] = []
++        # In-flight rollout, persisted across collect() calls (see drop_rollout).
++        self._roll: dict | None = None
++
++    def drop_rollout(self) -> None:
++        """Discard the in-flight rollout; the next collect() restarts the episode at env.seed."""
++        self._roll = None
+ 
+     def _select(self, obs, op_mask, comm_mask):
+         o = torch.as_tensor(obs, dtype=torch.float32, device=self.device).unsqueeze(0)
+@@ -78,9 +95,13 @@ class MAPPOTrainer:
+ 
+     def collect(self, n_steps: int) -> tuple[FleetRolloutBuffer, float, bool]:
+         buf = FleetRolloutBuffer()
+-        steps = self.env.reset(seed=self.env.seed)
+-        agent_ids = list(steps.keys())
+-        ep_seed = int(self.env.seed)
++        # Continue the in-flight episode across chunk boundaries (no per-chunk restart).
++        if self._roll is None:
++            steps0 = self.env.reset(seed=self.env.seed)
++            self._roll = {"steps": steps0, "agent_ids": list(steps0.keys()), "ep_seed": int(self.env.seed)}
++        steps = self._roll["steps"]
++        agent_ids = list(self._roll["agent_ids"])
++        ep_seed = int(self._roll["ep_seed"])
+         last_done = False
+         for _ in range(n_steps):
+             op_actions = []
+@@ -118,6 +139,16 @@ class MAPPOTrainer:
+                 trunc = False
+             team_reward = float(list(next_steps.values())[0].reward)
+             elapsed = float(list(next_steps.values())[0].info.get("elapsed_s", 1.0))
++            # Critic value of the state the step landed in; only consumed when the step is a budget cut.
++            next_v = 0.0
++            if trunc:
++                gobs_next = np.stack([next_steps[vid].obs for vid in agent_ids], axis=0).reshape(-1)
++                with torch.no_grad():
++                    next_v = float(
++                        self.critic(
++                            torch.as_tensor(gobs_next, dtype=torch.float32, device=self.device).unsqueeze(0)
++                        ).item()
++                    )
+ 
+             # Store *proposed* (sampled) actions + log-probs for PPO. Executed
+             # overrides are recorded in info for diagnostics only.
+@@ -148,6 +179,7 @@ class MAPPOTrainer:
+                 np.stack(comm_masks, axis=0),
+                 elapsed=elapsed,
+                 comm_learnable=np.asarray(learnable, dtype=np.float32),
++                next_value=next_v,
+             )
+             steps = next_steps
+             last_done = done
+@@ -156,10 +188,11 @@ class MAPPOTrainer:
+                 steps = self.env.reset(seed=ep_seed)
+                 agent_ids = list(steps.keys())
+         self.env.seed = ep_seed
+-        if last_done and buf.dones[-1] > 0.5:
++        self._roll = {"steps": steps, "agent_ids": list(agent_ids), "ep_seed": int(ep_seed)}
++        if last_done:
++            # The final stored transition ended an episode; its dones/truncs branch in GAE
++            # already supplies the continuation value, so no chunk bootstrap is used.
+             bootstrap = 0.0
+-        elif last_done and buf.truncs[-1] > 0.5:
+-            bootstrap = 0.0  # drained episode after budget cut
+         else:
+             gobs = np.concatenate([steps[vid].obs for vid in agent_ids], axis=0)
+             with torch.no_grad():
+@@ -264,6 +297,8 @@ class MAPPOTrainer:
+         return logs
+ 
+     def save(self, path: Path) -> None:
++        """Save a rollout-boundary checkpoint (in-flight episode is dropped; see load_training_state)."""
++        self.drop_rollout()
+         path = Path(path)
+         path.parent.mkdir(parents=True, exist_ok=True)
+         torch.save(
+@@ -276,6 +311,12 @@ class MAPPOTrainer:
+                 "n_op": self.env.n_op,
+                 "n_comm": self.env.n_comm,
+                 "n_vehicles": self.env.n_vehicles,
++                "optimizer": self.opt.state_dict(),
++                "torch_rng": torch.get_rng_state(),
++                "numpy_rng": np.random.get_state(),
++                "env_seed": int(self.env.seed),
++                "freeze_op": self.freeze_op,
++                "freeze_comm": self.freeze_comm,
+             },
+             path,
+         )
+@@ -292,27 +333,53 @@ class MAPPOTrainer:
+         self.n_updates = int(ckpt.get("n_updates", 0))
+         self.loss_history = list(ckpt.get("loss_history", []))
+ 
++    def load_training_state(self, path: Path) -> None:
++        """Exact resume at a rollout boundary: weights, optimizer, torch/numpy RNG and env seed.
++
++        Use only for resuming training. Evaluation-only callers keep using load(), which leaves
++        the env seed and RNG untouched.
++        """
++        ckpt = torch.load(path, map_location=self.device, weights_only=False)
++        self.load(path, require_critic=True)
++        if ckpt.get("freeze_op") != self.freeze_op or ckpt.get("freeze_comm") != self.freeze_comm:
++            raise ValueError("checkpoint freeze configuration does not match this trainer")
++        self.opt.load_state_dict(ckpt["optimizer"])
++        torch.set_rng_state(ckpt["torch_rng"])
++        np.random.set_state(ckpt["numpy_rng"])
++        self.env.seed = int(ckpt["env_seed"])
++        self.drop_rollout()
++
+     @torch.no_grad()
+     def evaluate_deterministic(self, n_episodes: int = 3) -> dict:
++        """Greedy evaluation on held-out seeds (base_seed + 1000 + ep).
++
++        Evaluation resets the shared environment, so it must not leak into training: the env
++        seed is restored afterwards and the in-flight training rollout is dropped.
++        """
++        base_seed = int(self.env.seed)
+         returns = []
+         ots = []
+-        for ep in range(n_episodes):
+-            steps = self.env.reset(seed=self.env.seed + 1000 + ep)
+-            done = False
+-            total_r = 0.0
+-            while not done:
+-                actions = {}
+-                for vid, st in steps.items():
+-                    o = torch.as_tensor(st.obs, dtype=torch.float32, device=self.device).unsqueeze(0)
+-                    om = torch.as_tensor(st.op_mask, dtype=torch.float32, device=self.device).unsqueeze(0)
+-                    cm = torch.as_tensor(st.comm_mask, dtype=torch.float32, device=self.device).unsqueeze(0)
+-                    op_logits, comm_logits = self.actor(o, om, cm)
+-                    op_a = int(torch.argmax(op_logits, dim=-1).item())
+-                    comm_a = int(torch.argmax(comm_logits, dim=-1).item())
+-                    actions[vid] = (op_a, comm_a)
+-                steps = self.env.step(actions)
+-                total_r += list(steps.values())[0].reward
+-                done = list(steps.values())[0].done
+-            returns.append(total_r)
+-            ots.append(float(self.env.final_metrics().get("on_time_rate_all", 0.0)))
++        try:
++            for ep in range(n_episodes):
++                steps = self.env.reset(seed=base_seed + 1000 + ep)
++                done = False
++                total_r = 0.0
++                while not done:
++                    actions = {}
++                    for vid, st in steps.items():
++                        o = torch.as_tensor(st.obs, dtype=torch.float32, device=self.device).unsqueeze(0)
++                        om = torch.as_tensor(st.op_mask, dtype=torch.float32, device=self.device).unsqueeze(0)
++                        cm = torch.as_tensor(st.comm_mask, dtype=torch.float32, device=self.device).unsqueeze(0)
++                        op_logits, comm_logits = self.actor(o, om, cm)
++                        op_a = int(torch.argmax(op_logits, dim=-1).item())
++                        comm_a = int(torch.argmax(comm_logits, dim=-1).item())
++                        actions[vid] = (op_a, comm_a)
++                    steps = self.env.step(actions)
++                    total_r += list(steps.values())[0].reward
++                    done = list(steps.values())[0].done
++                returns.append(total_r)
++                ots.append(float(self.env.final_metrics().get("on_time_rate_all", 0.0)))
++        finally:
++            self.env.seed = base_seed
++            self.drop_rollout()
+         return {"mean_return": float(np.mean(returns)), "mean_ot": float(np.mean(ots)), "n": n_episodes}
+diff --git a/src/race_casablanca/sim/environment.py b/src/race_casablanca/sim/environment.py
+index 8b5b966..394d431 100644
+--- a/src/race_casablanca/sim/environment.py
++++ b/src/race_casablanca/sim/environment.py
+@@ -3,7 +3,9 @@
+ from __future__ import annotations
+ 
+ import copy
++import hashlib
+ import heapq
++import json
+ import time
+ from dataclasses import dataclass, field
+ from typing import Any
+@@ -22,6 +24,7 @@ from race_casablanca.sim.feasibility_check import (
+     projected_state_after_lock,
+     simulate_plan_conservative,
+ )
++from race_casablanca.sim.message_ledger import LedgerEntry, MessageLedger
+ from race_casablanca.sim.metrics import EpisodeMetrics
+ from race_casablanca.sim.policy_api import (
+     ActionInterface,
+@@ -118,6 +121,10 @@ class OnlineSimulator:
+         self.router = router if router is not None else RouteCache(graph, model, day=config.day)
+         self.registry = TaskRegistry()
+         self.bus = MessageBus(delay_s=float(config.message_delay_s))
++        # research_v2 canonical ledger + replay log. Observation-only: never read by policies.
++        self.ledger = MessageLedger(episode_id=str(scenario_id))
++        self._ledger_by_msg: dict[int, LedgerEntry] = {}
++        self.replay_events: list[dict[str, Any]] = []
+ 
+         self.requests: dict[str, Request] = {r.request_id: copy.deepcopy(r) for r in requests}
+         for r in self.requests.values():
+@@ -138,6 +145,7 @@ class OnlineSimulator:
+                 load_kg=0.0,
+             )
+ 
++        self._init_battery_kwh = {vid: float(v.battery_kwh) for vid, v in self.vehicles.items()}
+         self.now_s = self.shift_start_s
+         self._eq: list[Event] = []
+         self._seq = 0
+@@ -179,9 +187,7 @@ class OnlineSimulator:
+         self._pending_assign_requests: set[str] = set()
+         # (sender, recipient, request_id) -> msg_id of latest scheduled delayed deliver
+         self._pending_bid_deliver_ids: dict[tuple[str, str, str], int] = {}
+-        import random as _random
+-
+-        self._packet_rng = _random.Random(int(config.packet_loss_seed) ^ (int(config.seed) * 10007))
++        # Channel loss is keyed by logical attempt (see _drop_packet), not by a shared draw stream.
+ 
+         for req in self.requests.values():
+             self._schedule(req.release_s, EventType.REQUEST_RELEASE, {"request_id": req.request_id})
+@@ -267,14 +273,14 @@ class OnlineSimulator:
+         if req.status != RequestStatus.AVAILABLE:
+             self.n_failed_claims += 1
+             return False
+-        if not self.registry.try_claim(request_id, vehicle_id, self.now_s):
++        if not self._registry_claim(request_id, vehicle_id, self.now_s):
+             self.n_failed_claims += 1
+             return False
+ 
+         self._sync_idle_ready(vehicle_id)
+         v = self.vehicles[vehicle_id]
+         if v.mode == VehicleMode.EMERGENCY_STRANDED:
+-            self.registry.release(request_id, vehicle_id)
++            self._registry_release(request_id, vehicle_id)
+             self.n_failed_claims += 1
+             return False
+ 
+@@ -328,7 +334,7 @@ class OnlineSimulator:
+                 best_suffix = new_suffix
+ 
+         if best_suffix is None:
+-            self.registry.release(request_id, vehicle_id)
++            self._registry_release(request_id, vehicle_id)
+             self.n_failed_claims += 1
+             return False
+ 
+@@ -392,7 +398,7 @@ class OnlineSimulator:
+             return False
+ 
+         # Commit: release from source then assign to dest
+-        self.registry.release(request_id, from_v)
++        self._registry_release(request_id, from_v)
+         fv.plan = new_from_plan
+         if request_id in fv.committed:
+             fv.committed.remove(request_id)
+@@ -405,7 +411,7 @@ class OnlineSimulator:
+             fv.committed = snap_from_committed
+             req.status = snap_req_status
+             req.owner = snap_req_owner
+-            self.registry.try_claim(request_id, from_v, self.now_s)
++            self._registry_claim(request_id, from_v, self.now_s)
+             return False
+         self.n_reassignments += 1
+         tv.n_reassignments += 1
+@@ -425,6 +431,7 @@ class OnlineSimulator:
+             "n_claims": self.n_claims,
+             "n_failed_claims": self.n_failed_claims,
+             "planned_energy_rejections": self.planned_energy_rejections,
++            "n_replay": len(self.replay_events),
+         }
+ 
+     def _restore_world(self, snap: dict[str, Any]) -> None:
+@@ -438,6 +445,8 @@ class OnlineSimulator:
+         self.n_claims = snap["n_claims"]
+         self.n_failed_claims = snap["n_failed_claims"]
+         self.planned_energy_rejections = snap["planned_energy_rejections"]
++        # Failed transaction rolled back: its replay events are rolled back too (ledger keeps the attempts).
++        del self.replay_events[int(snap["n_replay"]):]
+ 
+     def commit_fleet_plans(
+         self,
+@@ -533,7 +542,7 @@ class OnlineSimulator:
+                     if rid in locked:
+                         continue
+                     if self.requests[rid].status == RequestStatus.COMMITTED and self.requests[rid].owner == vid:
+-                        self.registry.release(rid, vid)
++                        self._registry_release(rid, vid)
+                         self.requests[rid].status = RequestStatus.AVAILABLE
+                         self.requests[rid].owner = None
+                     if rid in v.committed:
+@@ -561,12 +570,12 @@ class OnlineSimulator:
+                         other = self.requests[rid].owner
+                         if other not in touched:
+                             raise RuntimeError("ownership conflict during partial commit")
+-                        self.registry.release(rid, other)
++                        self._registry_release(rid, other)
+                         self.requests[rid].status = RequestStatus.AVAILABLE
+                         self.requests[rid].owner = None
+                         if rid in self.vehicles[other].committed:
+                             self.vehicles[other].committed.remove(rid)
+-                    if not self.registry.try_claim(rid, vid, self.now_s):
++                    if not self._registry_claim(rid, vid, self.now_s):
+                         if self.registry.owner_of(rid) != vid:
+                             raise RuntimeError(f"claim failed {rid}")
+                     if rid in newly_available:
+@@ -697,7 +706,7 @@ class OnlineSimulator:
+                 rid = stop.request_id
+                 if rid in v.committed:
+                     v.committed.remove(rid)
+-                self.registry.release(rid, vehicle_id)
++                self._registry_release(rid, vehicle_id)
+                 req = self.requests[rid]
+                 if req.status == RequestStatus.COMMITTED:
+                     req.status = RequestStatus.EXPIRED
+@@ -790,6 +799,9 @@ class OnlineSimulator:
+         if v.mode == VehicleMode.EMERGENCY_STRANDED:
+             return
+ 
++        self.replay_events.append(
++            {"type": "travel", "vehicle_id": vehicle_id, "t": float(self.now_s), "energy_kwh": float(v.battery_kwh)}
++        )
+         if stop.kind == "pickup":
+             req = self.requests[stop.request_id]
+             if req.status in {
+@@ -845,6 +857,9 @@ class OnlineSimulator:
+             )
+             if dur > 0:
+                 v.n_charges += 1
++                self.replay_events.append(
++                    {"type": "charge_start", "vehicle_id": vehicle_id, "t": float(self.now_s), "at_depot": True}
++                )
+                 v.mode = VehicleMode.CHARGING
+                 self._schedule(
+                     self.now_s + dur,
+@@ -880,7 +895,7 @@ class OnlineSimulator:
+         if request_id in v.committed:
+             v.committed.remove(request_id)
+         v.plan = [s for s in v.plan if not (s.kind == "pickup" and s.request_id == request_id)]
+-        self.registry.release(request_id, vehicle_id)
++        self._registry_release(request_id, vehicle_id)
+         req.owner = None
+         self.event_trace.append(
+             {
+@@ -922,6 +937,9 @@ class OnlineSimulator:
+         # Hard-deadline gate on arrival: COMPLETED ≡ on-time
+         req.on_time = True
+         req.status = RequestStatus.COMPLETED
++        self.replay_events.append(
++            {"type": "service", "vehicle_id": vehicle_id, "request_id": request_id, "t": float(self.now_s)}
++        )
+         if request_id in v.committed:
+             v.committed.remove(request_id)
+         # Remove by ID anywhere in plan (not only plan[0])
+@@ -937,6 +955,9 @@ class OnlineSimulator:
+         v = self.vehicles[vehicle_id]
+         before = float(v.battery_kwh)
+         v.battery_kwh = min(self.energy.battery_kwh_max, float(target_kwh))
++        self.replay_events.append(
++            {"type": "charge_end", "vehicle_id": vehicle_id, "t": float(self.now_s), "energy_kwh": float(v.battery_kwh)}
++        )
+         delivered = energy_delivered if energy_delivered > 0 else max(0.0, float(v.battery_kwh) - before)
+         v.energy_delivered_kwh += delivered
+         if duration_s > 0:
+@@ -1016,7 +1037,7 @@ class OnlineSimulator:
+                 continue
+             if abs(msg.deliver_s - self.now_s) > 1e-9:
+                 continue
+-            self.bus.deliver(msg)
++            self._deliver_msg(msg)
+             rid = str(msg.payload.get("request_id", ""))
+             sender = str(msg.payload.get("sender_id", msg.sender))
+             if rid:
+@@ -1038,9 +1059,16 @@ class OnlineSimulator:
+         for peer in self.vehicles:
+             if peer == vehicle_id:
+                 continue
+-            if self._drop_packet():
++            nb = len(json.dumps(payload, separators=(",", ":"), default=str).encode("utf-8"))
++            if self._drop_packet(f"state|{vehicle_id}|{peer}|{float(self.now_s)!r}"):
++                self.ledger.record(
++                    request_id=None, sender=str(vehicle_id), receiver=str(peer), msg_type="state_update",
++                    creation_s=float(self.now_s), send_s=float(self.now_s), scheduled_delivery_s=float(self.now_s),
++                    delivery_s=None, encoded_bytes=int(nb), delivered=False, dropped=True, expired=False,
++                    reason="packet_loss", attempt=1,
++                )
+                 continue
+-            self.bus.send(
++            msg = self.bus.send(
+                 vehicle_id,
+                 peer,
+                 "state_update",
+@@ -1048,17 +1076,138 @@ class OnlineSimulator:
+                 self.now_s,
+                 schedule_delivery=self._schedule_message,
+             )
++            self._ledger_bus(msg, msg_type="state_update", request_id=None, nbytes=nb)
+             self.n_state_broadcast_messages += 1
+ 
+-    def _drop_packet(self) -> bool:
++    def _drop_packet(self, key: str) -> bool:
++        """Keyed channel loss for one logical attempt.
++
++        The outcome is a pure function of (packet_loss_seed, seed, key), where ``key`` identifies the
++        logical attempt (kind, sender, receiver, request, send time). It does not depend on how many
++        other messages were drawn before it, so action-dependent send decisions cannot shift the
++        loss outcome of unrelated messages (common-random-numbers property).
++        """
+         p = float(self.config.packet_loss_p)
+         if p <= 0.0:
+             return False
+-        if self._packet_rng.random() < p:
++        digest = hashlib.sha256(
++            f"{int(self.config.packet_loss_seed)}|{int(self.config.seed)}|{key}".encode("utf-8")
++        ).digest()
++        u = int.from_bytes(digest[:8], "big") / float(2**64)
++        if u < p:
+             self.n_packets_dropped += 1
+             return True
+         return False
+ 
++    # ------------------------------------------------ research_v2 accounting and replay
++    def _registry_claim(self, request_id: str, vehicle_id: str, now_s: float) -> bool:
++        """Registry claim transaction: returns the ownership result, meters the attempt, logs ownership."""
++        ok = bool(self.registry.try_claim(request_id, vehicle_id, now_s))
++        body = {"op": "claim", "request_id": str(request_id), "vehicle_id": str(vehicle_id)}
++        nb = len(json.dumps(body, separators=(",", ":")).encode("utf-8"))
++        self.ledger.record(
++            request_id=str(request_id),
++            sender=str(vehicle_id),
++            receiver="registry",
++            msg_type="claim",
++            creation_s=float(now_s),
++            send_s=float(now_s),
++            scheduled_delivery_s=float(now_s),
++            delivery_s=float(now_s),
++            encoded_bytes=int(nb),
++            delivered=True,
++            dropped=False,
++            expired=False,
++            reason="registry_claim_ok" if ok else "registry_claim_rejected",
++            attempt=1,
++        )
++        if ok:
++            self.replay_events.append(
++                {"type": "claim", "vehicle_id": str(vehicle_id), "request_id": str(request_id), "t": float(now_s)}
++            )
++        return ok
++
++    def _registry_release(self, request_id: str, vehicle_id: str) -> None:
++        """Registry release; logged for replay only when the vehicle actually owned the request."""
++        was_owner = self.registry.owner_of(request_id) == vehicle_id
++        self.registry.release(request_id, vehicle_id)
++        if was_owner:
++            self.replay_events.append(
++                {"type": "release", "vehicle_id": str(vehicle_id), "request_id": str(request_id), "t": float(self.now_s)}
++            )
++
++    def _deliver_msg(self, msg: Message) -> None:
++        """Single delivery hook: bus delivery plus ledger update."""
++        if msg.delivered:
++            return
++        self.bus.deliver(msg)
++        e = self._ledger_by_msg.get(int(msg.msg_id))
++        if e is not None:
++            e.delivered = True
++            e.delivery_s = float(self.now_s)
++            e.reason = "delivered"
++
++    def _ledger_bus(self, msg: Message, *, msg_type: str, request_id, nbytes: int) -> None:
++        """Register a scheduled bus transmission (one entry per recipient)."""
++        e = self.ledger.record(
++            request_id=request_id,
++            sender=str(msg.sender),
++            receiver=str(msg.recipient),
++            msg_type=msg_type,
++            creation_s=float(msg.send_s),
++            send_s=float(msg.send_s),
++            scheduled_delivery_s=float(msg.deliver_s),
++            delivery_s=None,
++            encoded_bytes=int(nbytes),
++            delivered=False,
++            dropped=False,
++            expired=False,
++            reason="scheduled",
++            attempt=1,
++        )
++        self._ledger_by_msg[int(msg.msg_id)] = e
++
++    def _ledger_expire_msg(self, msg_id: int, reason: str) -> None:
++        e = self._ledger_by_msg.get(int(msg_id))
++        if e is not None and not e.delivered and not e.dropped:
++            e.expired = True
++            e.reason = reason
++
++    def _ledger_finalize(self) -> None:
++        """Undelivered, undropped transmissions at episode end are counted as expired (not silently lost)."""
++        for e in self.ledger.entries:
++            if not e.delivered and not e.dropped and not e.expired:
++                e.expired = True
++                e.reason = "undelivered_at_episode_end"
++
++    def ledger_summary(self) -> dict[str, Any]:
++        d = self.ledger.to_dict()
++        d.pop("entries", None)
++        return d
++
++    def replay_export(self) -> dict[str, Any]:
++        """Serializable inputs for sim.trace_replay.validate_trace (independent of policy code)."""
++        reqs = []
++        for r in self.requests.values():
++            reqs.append(
++                {
++                    "request_id": r.request_id,
++                    "release_s": float(r.release_s),
++                    "released": r.status != RequestStatus.UNRELEASED,
++                    "tw_end_s": float(r.tw_end_s),
++                    "payload_kg": float(r.weight_kg),
++                    "status": r.status.name,
++                    "owner": r.owner,
++                    "service_start_s": None if r.service_start_s is None else float(r.service_start_s),
++                    "service_end_s": None if r.service_end_s is None else float(r.service_end_s),
++                }
++            )
++        fleet = [
++            {"vehicle_id": vid, "battery_kwh": float(self._init_battery_kwh[vid]), "capacity_kg": float(self.payload_max)}
++            for vid in self.vehicles
++        ]
++        return {"requests": reqs, "events": list(self.replay_events), "fleet_init": fleet}
++
+     def _ingest_task_bid(self, recipient: str, payload: dict[str, Any], *, sender: str | None = None) -> None:
+         rid = str(payload.get("request_id", ""))
+         sid = str(payload.get("sender_id", sender or ""))
+@@ -1102,9 +1251,27 @@ class OnlineSimulator:
+                 continue
+             self.n_bid_attempted_messages += 1
+             self.n_bid_attempted_bytes += nbytes
+-            if self._drop_packet():
++            if self._drop_packet(
++                f"bid|{vehicle_id}|{peer}|{body.get('request_id', '')}|{float(self.now_s)!r}"
++            ):
+                 self.n_bid_dropped_messages += 1
+                 self.n_bid_dropped_bytes += nbytes
++                self.ledger.record(
++                    request_id=(str(body.get("request_id", "")) or None),
++                    sender=str(vehicle_id),
++                    receiver=str(peer),
++                    msg_type="task_bid",
++                    creation_s=float(self.now_s),
++                    send_s=float(self.now_s),
++                    scheduled_delivery_s=float(self.now_s),
++                    delivery_s=None,
++                    encoded_bytes=int(nbytes),
++                    delivered=False,
++                    dropped=True,
++                    expired=False,
++                    reason="packet_loss",
++                    attempt=1,
++                )
+                 continue
+             msg = self.bus.send(
+                 vehicle_id,
+@@ -1114,13 +1281,14 @@ class OnlineSimulator:
+                 self.now_s,
+                 schedule_delivery=None if zero_delay else self._schedule_message,
+             )
++            self._ledger_bus(msg, msg_type="task_bid", request_id=(str(body.get("request_id", "")) or None), nbytes=nbytes)
+             # Legacy + scheduled: only non-dropped frames (pre-Prompt-2 behavior).
+             self.n_bid_messages += 1
+             self.n_bid_bytes += nbytes
+             self.n_bid_scheduled_messages += 1
+             self.n_bid_scheduled_bytes += nbytes
+             if zero_delay:
+-                self.bus.deliver(msg)
++                self._deliver_msg(msg)
+                 self._ingest_task_bid(peer, body, sender=vehicle_id)
+                 self.n_bid_delivered_messages += 1
+                 self.n_bid_delivered_bytes += nbytes
+@@ -1164,13 +1332,14 @@ class OnlineSimulator:
+                     key = tuple(ev.payload.get("bid_key") or ())
+                     if key and self._pending_bid_deliver_ids.get(key) != mid:
+                         self.n_bid_delivers_coalesced += 1
++                        self._ledger_expire_msg(mid, "superseded_by_newer_bid")
+                         continue
+                     if key:
+                         self._pending_bid_deliver_ids.pop(key, None)
+                 msg = next(m for m in self.bus.history if m.msg_id == mid)
+                 if msg.delivered:
+                     continue
+-                self.bus.deliver(msg)
++                self._deliver_msg(msg)
+                 if msg.kind == "state_update":
+                     peer = msg.payload["vehicle_id"]
+                     self.local_views.setdefault(msg.recipient, {})[peer] = dict(msg.payload)
+@@ -1191,18 +1360,23 @@ class OnlineSimulator:
+                         key2 = tuple(ev2.payload.get("bid_key") or ())
+                         if key2 and self._pending_bid_deliver_ids.get(key2) != mid2:
+                             self.n_bid_delivers_coalesced += 1
++                            self._ledger_expire_msg(mid2, "superseded_by_newer_bid")
+                             continue
+                         if key2:
+                             self._pending_bid_deliver_ids.pop(key2, None)
+                     msg2 = next(m for m in self.bus.history if m.msg_id == mid2)
+                     if msg2.delivered:
+                         continue
+-                    self.bus.deliver(msg2)
++                    self._deliver_msg(msg2)
+                     if msg2.kind == "state_update":
+                         peer = msg2.payload["vehicle_id"]
+                         self.local_views.setdefault(msg2.recipient, {})[peer] = dict(msg2.payload)
+                     elif msg2.kind == "task_bid":
+                         self._ingest_task_bid(msg2.recipient, dict(msg2.payload), sender=msg2.sender)
++                        # research_v2 fix: drain-path ingests were previously not counted as delivered.
++                        _nb2 = len(json.dumps(dict(msg2.payload), separators=(",", ":")).encode("utf-8"))
++                        self.n_bid_delivered_messages += 1
++                        self.n_bid_delivered_bytes += _nb2
+                 if bool(self.config.message_triggers_decision):
+                     self._maybe_decide("message")
+             elif ev.type == EventType.PERIODIC_BROADCAST:
+@@ -1238,7 +1412,7 @@ class OnlineSimulator:
+                     v.plan = [s for s in v.plan if s.request_id != req.request_id]
+                     if req.request_id in v.committed:
+                         v.committed.remove(req.request_id)
+-                    self.registry.release(req.request_id, req.owner)
++                    self._registry_release(req.request_id, req.owner)
+                     req.owner = None
+                 if req.status not in {
+                     RequestStatus.COMPLETED,
+@@ -1253,6 +1427,7 @@ class OnlineSimulator:
+             req.status = RequestStatus.REJECTED
+ 
+     def _metrics(self) -> EpisodeMetrics:
++        self._ledger_finalize()
+         served = [r for r in self.requests.values() if r.status == RequestStatus.COMPLETED]
+         on_time = [r for r in served if r.on_time]
+         rejected = [r for r in self.requests.values() if r.status == RequestStatus.REJECTED]
+diff --git a/src/race_casablanca/sim/lookahead.py b/src/race_casablanca/sim/lookahead.py
+index 835452a..b163983 100644
+--- a/src/race_casablanca/sim/lookahead.py
++++ b/src/race_casablanca/sim/lookahead.py
+@@ -61,6 +61,11 @@ def clone_sim_state(sim):
+     fork.event_trace = []
+     fork.info_ages = []
+     fork.first_reserve_violation_trace = None
++    # Forks must never write into the real episode's ledger or replay log.
++    from race_casablanca.sim.message_ledger import MessageLedger as _ML
++    fork.ledger = _ML(episode_id=str(sim.scenario_id) + "/fork")
++    fork._ledger_by_msg = {}
++    fork.replay_events = []
+     # Share router (read-mostly cache). Do NOT deepcopy graph.
+     fork.router = sim.router
+     fork.rng = np.random.default_rng(int(sim.config.seed) + int(sim.now_s) % 10_000)
+diff --git a/src/race_casablanca/sim/message_ledger.py b/src/race_casablanca/sim/message_ledger.py
+index 915edce..32474f6 100644
+--- a/src/race_casablanca/sim/message_ledger.py
++++ b/src/race_casablanca/sim/message_ledger.py
+@@ -17,6 +17,7 @@ MessageType = Literal[
+     "claim_response",
+     "ack",
+     "registry",
++    "state_update",
+     "other",
+ ]
+ 
+@@ -74,17 +75,28 @@ class MessageLedger:
+             sum(e.encoded_bytes for e in self.entries if e.msg_type in ("claim", "claim_response", "registry"))
+         )
+ 
+-    def conservation_ok(self) -> bool:
+-        """Attempted = delivered + dropped + expired-undelivered (partition)."""
++    def expired_bytes(self) -> int:
++        """Bytes whose only outcome is expiry (superseded, or undelivered at episode end)."""
++        return int(sum(e.encoded_bytes for e in self.entries if e.expired and not e.delivered and not e.dropped))
++
++    def conservation_ok(self, *, final: bool = True) -> bool:
++        """Each frame has exactly one outcome and the outcome bytes partition the attempted bytes.
++
++        Outcomes: delivered, dropped (network loss), or expired (superseded, or still
++        undelivered at episode end). With ``final=True`` every frame must have an outcome.
++        Mid-episode (``final=False``) frames may still be in flight.
++        """
+         for e in self.entries:
+-            flags = int(e.delivered) + int(e.dropped) + int(e.expired and not e.delivered)
+-            # delivered XOR dropped for terminal outcomes; expired may overlap undelivered
+-            if e.delivered and e.dropped:
++            if e.delivered and (e.dropped or e.expired):
++                return False
++            if e.dropped and e.expired:
++                return False
++            if final and not (e.delivered or e.dropped or e.expired):
+                 return False
+-            if flags == 0 and e.delivery_s is None and not e.expired:
+-                # still in flight — allowed mid-episode
+-                continue
+-        return self.attempted_bytes() >= self.delivered_bytes()
++        partition = self.delivered_bytes() + self.dropped_bytes() + self.expired_bytes()
++        if final:
++            return partition == self.attempted_bytes()
++        return partition <= self.attempted_bytes()
+ 
+     def to_dict(self) -> dict[str, Any]:
+         return {
+@@ -92,6 +104,7 @@ class MessageLedger:
+             "attempted_bytes": self.attempted_bytes(),
+             "delivered_bytes": self.delivered_bytes(),
+             "dropped_bytes": self.dropped_bytes(),
++            "expired_bytes": self.expired_bytes(),
+             "peer_bid_attempted_bytes": self.peer_bid_attempted_bytes(),
+             "registry_attempted_bytes": self.registry_attempted_bytes(),
+             "n_entries": len(self.entries),
+diff --git a/src/race_casablanca/sim/trace_replay.py b/src/race_casablanca/sim/trace_replay.py
+index 04b87f3..0bad725 100644
+--- a/src/race_casablanca/sim/trace_replay.py
++++ b/src/race_casablanca/sim/trace_replay.py
+@@ -77,6 +77,9 @@ def validate_trace(
+                     ReplayViolation("duplicate_owner", f"{rid} claimed by {owners[rid]} and {vid}")
+                 )
+             owners[rid] = vid
++        elif et == "release" and rid is not None:
++            # Ownership ends (completion, miss, expiry, reassignment): next claim is legal.
++            owners.pop(str(rid), None)
+         elif et == "service" and rid is not None:
+             rid = str(rid)
+             if rid in served:
+diff --git a/tests/research_v2/test_research_v2_accounting.py b/tests/research_v2/test_research_v2_accounting.py
+index c93ea52..ebe1ffe 100644
+--- a/tests/research_v2/test_research_v2_accounting.py
++++ b/tests/research_v2/test_research_v2_accounting.py
+@@ -72,3 +72,103 @@ def test_registry_separated_from_peer():
+     )
+     assert led.registry_attempted_bytes() == 40
+     assert led.peer_bid_attempted_bytes() == 0
++
++
++def test_conservation_requires_one_outcome_per_frame():
++    led = MessageLedger(episode_id="ep2")
++    led.record(
++        request_id=None,
++        sender="v0",
++        receiver="v1",
++        msg_type="task_bid",
++        creation_s=0.0,
++        send_s=0.0,
++        scheduled_delivery_s=30.0,
++        delivery_s=None,
++        encoded_bytes=10,
++        delivered=False,
++        dropped=False,
++        expired=False,
++        reason="scheduled",
++    )
++    assert not led.conservation_ok()  # final: unaccounted frame must fail
++    assert led.conservation_ok(final=False)  # mid-episode: still in flight is allowed
++
++
++def test_conservation_rejects_delivered_and_dropped_frame():
++    led = MessageLedger(episode_id="ep3")
++    led.record(
++        request_id="r1",
++        sender="v0",
++        receiver="v1",
++        msg_type="task_bid",
++        creation_s=0.0,
++        send_s=0.0,
++        scheduled_delivery_s=0.0,
++        delivery_s=0.0,
++        encoded_bytes=10,
++        delivered=True,
++        dropped=True,
++        expired=False,
++        reason="bad",
++    )
++    assert not led.conservation_ok()
++
++
++def test_expired_bytes_partition():
++    led = MessageLedger(episode_id="ep4")
++    led.record(
++        request_id="r1",
++        sender="v0",
++        receiver="v1",
++        msg_type="task_bid",
++        creation_s=0.0,
++        send_s=0.0,
++        scheduled_delivery_s=30.0,
++        delivery_s=None,
++        encoded_bytes=25,
++        delivered=False,
++        dropped=False,
++        expired=True,
++        reason="superseded_by_newer_bid",
++    )
++    assert led.expired_bytes() == 25
++    assert led.conservation_ok()
++
++
++def test_keyed_channel_loss_is_order_independent_and_rate_matches():
++    """Channel loss is keyed by logical attempt: draw order and unrelated draws cannot change outcomes."""
++    from types import SimpleNamespace
++
++    from race_casablanca.sim.environment import OnlineSimulator
++
++    cfg = SimpleNamespace(packet_loss_p=0.3, packet_loss_seed=7, seed=11)
++    keys = [
++        f"bid|v{i}|v{j}|r{k}|{t!r}"
++        for i in range(3)
++        for j in range(3)
++        if i != j
++        for k in range(40)
++        for t in (0.0, 30.0)
++    ]
++    stub_a = SimpleNamespace(config=cfg, n_packets_dropped=0)
++    first = [OnlineSimulator._drop_packet(stub_a, k) for k in keys]
++
++    stub_b = SimpleNamespace(config=cfg, n_packets_dropped=0)
++    for _ in range(50):
++        OnlineSimulator._drop_packet(stub_b, "unrelated|attempt")
++    second = {k: OnlineSimulator._drop_packet(stub_b, k) for k in reversed(keys)}
++    assert first == [second[k] for k in keys]
++    rate = sum(first) / len(first)
++    assert 0.2 < rate < 0.4
++    assert stub_a.n_packets_dropped == sum(first)
++
++
++def test_zero_channel_loss_never_drops_and_draws_nothing():
++    from types import SimpleNamespace
++
++    from race_casablanca.sim.environment import OnlineSimulator
++
++    stub = SimpleNamespace(config=SimpleNamespace(packet_loss_p=0.0, packet_loss_seed=1, seed=2), n_packets_dropped=0)
++    assert not any(OnlineSimulator._drop_packet(stub, f"k{i}") for i in range(1000))
++    assert stub.n_packets_dropped == 0
+diff --git a/tests/research_v2/test_research_v2_freeze.py b/tests/research_v2/test_research_v2_freeze.py
+index 713295d..1f1b883 100644
+--- a/tests/research_v2/test_research_v2_freeze.py
++++ b/tests/research_v2/test_research_v2_freeze.py
+@@ -34,3 +34,66 @@ def test_freeze_op_leaves_op_logits_unchanged_for_fixed_obs():
+     with torch.no_grad():
+         op1, _ = actor(obs, opm, cmm)
+     assert torch.allclose(op0, op1, atol=1e-6, rtol=0)
++
++
++def _small_env(n_vehicles: int = 2):
++    from race_casablanca.marl.env import ABLATION_F, RaceMultiAgentEnv
++    from race_casablanca.sim.synthetic import make_two_request_scenario
++
++    def factory(seed: int = 0, n_vehicles: int = n_vehicles):
++        sc = make_two_request_scenario()
++        sc["fleet"] = {**sc["fleet"], "n_vehicles": n_vehicles}
++        return sc
++
++    return RaceMultiAgentEnv(
++        scenario_factory=factory,
++        n_vehicles=n_vehicles,
++        initial_soc=1.0,
++        ablation=ABLATION_F,
++        seed=0,
++        max_decisions=20,
++        message_delay_s=0.0,
++    )
++
++
++def test_trainer_freeze_op_is_bit_identical_across_updates():
++    """Trainer-level: freeze_op keeps encoder+op_head fixed through collect()/update() cycles."""
++    from race_casablanca.marl.mappo import MAPPOTrainer
++
++    torch.manual_seed(0)
++    trainer = MAPPOTrainer(_small_env(), epochs=2, device="cpu", freeze_op=True)
++    actor = trainer.actor
++    obs = torch.randn(3, trainer.env.obs_dim)
++    opm = torch.ones(3, trainer.env.n_op)
++    cmm = torch.ones(3, trainer.env.n_comm)
++    with torch.no_grad():
++        op0, comm0 = actor(obs, opm, cmm)
++    op0, comm0 = op0.clone(), comm0.clone()
++
++    opt_params = {id(p) for g in trainer.opt.param_groups for p in g["params"]}
++    for p in list(actor.encoder.parameters()) + list(actor.op_head.parameters()):
++        assert not p.requires_grad
++        assert id(p) not in opt_params
++
++    for _ in range(3):
++        buf, bootstrap, _ = trainer.collect(4)
++        trainer.update(buf, last_value=bootstrap)
++
++    with torch.no_grad():
++        op1, comm1 = actor(obs, opm, cmm)
++    assert torch.equal(op0, op1)  # exact, not allclose: operational logits are frozen
++    # The communication head is not frozen under freeze_op and must be able to move.
++    assert not torch.equal(comm0, comm1)
++
++
++def test_trainer_freeze_comm_freezes_only_comm_head():
++    from race_casablanca.marl.mappo import MAPPOTrainer
++
++    torch.manual_seed(1)
++    trainer = MAPPOTrainer(_small_env(), epochs=2, device="cpu", freeze_comm=True)
++    comm_ids = {id(p) for p in trainer.actor.comm_head.parameters()}
++    opt_params = {id(p) for g in trainer.opt.param_groups for p in g["params"]}
++    assert comm_ids.isdisjoint(opt_params)
++    # Documented semantics: the shared encoder and op_head remain trainable under freeze_comm.
++    assert all(p.requires_grad for p in trainer.actor.encoder.parameters())
++    assert all(p.requires_grad for p in trainer.actor.op_head.parameters())
+diff --git a/tests/research_v2/test_research_v2_rollout_lifecycle.py b/tests/research_v2/test_research_v2_rollout_lifecycle.py
+index dc4b2fe..5e25f25 100644
+--- a/tests/research_v2/test_research_v2_rollout_lifecycle.py
++++ b/tests/research_v2/test_research_v2_rollout_lifecycle.py
+@@ -26,6 +26,53 @@ def test_gae_cuts_across_natural_terminal():
+     assert float(adv[0]) != float(adv_no_cut[0])
+ 
+ 
++def test_truncated_final_step_bootstraps_from_cut_state_not_last_value():
++    """Budget cut at the buffer end: continuation is next_values[t], not 0 and not last_value."""
++    rewards = np.array([1.0, 1.0], dtype=np.float32)
++    values = np.array([0.0, 0.0], dtype=np.float32)
++    dones = np.array([0.0, 0.0], dtype=np.float32)
++    truncs = np.array([0.0, 1.0], dtype=np.float32)
++    next_values = np.array([0.0, 5.0], dtype=np.float32)
++    adv, ret = compute_gae_time(
++        rewards,
++        values,
++        dones,
++        truncs,
++        last_value=100.0,  # must be ignored at a truncated step
++        gamma=1.0,
++        lam=1.0,
++        next_values=next_values,
++    )
++    assert abs(float(adv[1]) - 6.0) < 1e-5  # 1 + V(cut state)=5
++    assert abs(float(adv[0]) - 7.0) < 1e-5  # 1 + V(values[1]) + adv[1]: chain continues before the cut
++
++
++def test_truncation_cuts_chain_and_uses_its_own_next_value():
++    rewards = np.array([1.0, 1.0], dtype=np.float32)
++    values = np.array([0.0, 0.0], dtype=np.float32)
++    dones = np.array([0.0, 0.0], dtype=np.float32)
++    truncs = np.array([1.0, 0.0], dtype=np.float32)  # cut at t=0, stored reset follows
++    next_values = np.array([5.0, 0.0], dtype=np.float32)
++    adv, _ = compute_gae_time(
++        rewards, values, dones, truncs, last_value=2.0, gamma=1.0, lam=1.0, next_values=next_values
++    )
++    # t=0: chain cut (no advantage from the next episode), bootstrap = 5.
++    assert abs(float(adv[0]) - 6.0) < 1e-5
++    # t=1: final non-terminal step, bootstrap = last_value = 2.
++    assert abs(float(adv[1]) - 3.0) < 1e-5
++
++
++def test_truncation_without_next_values_is_rejected():
++    rewards = np.array([1.0], dtype=np.float32)
++    values = np.array([0.0], dtype=np.float32)
++    dones = np.array([0.0], dtype=np.float32)
++    truncs = np.array([1.0], dtype=np.float32)
++    import pytest
++
++    with pytest.raises(ValueError):
++        compute_gae_time(rewards, values, dones, truncs, last_value=0.0)
++
++
+ def test_gae_zero_elapsed_uses_gamma_one():
+     rewards = np.array([1.0], dtype=np.float32)
+     values = np.array([0.0], dtype=np.float32)
+diff --git a/tests/research_v2/test_research_v2_trace_replay.py b/tests/research_v2/test_research_v2_trace_replay.py
+index 56ed63b..ceb17d8 100644
+--- a/tests/research_v2/test_research_v2_trace_replay.py
++++ b/tests/research_v2/test_research_v2_trace_replay.py
+@@ -59,3 +59,31 @@ def test_premature_service_rejected():
+     rep = validate_trace(requests=requests, events=events, fleet_init=fleet)
+     assert not rep.ok
+     assert any(v.code == "premature_service" for v in rep.violations)
++
++
++def test_reassignment_with_release_is_clean():
++    """claim v0 -> release -> claim v1 is a legal ownership history (no false duplicate_owner)."""
++    requests, fleet, _ = _clean()
++    fleet.append({"vehicle_id": "v1", "battery_kwh": 20.0, "capacity_kg": 50.0, "soc": 0.5})
++    events = [
++        {"type": "claim", "vehicle_id": "v0", "request_id": "r1", "t": 5.0},
++        {"type": "release", "vehicle_id": "v0", "request_id": "r1", "t": 6.0},
++        {"type": "claim", "vehicle_id": "v1", "request_id": "r1", "t": 7.0},
++        {"type": "service", "vehicle_id": "v1", "request_id": "r1", "t": 20.0},
++    ]
++    rep = validate_trace(requests=requests, events=events, fleet_init=fleet)
++    assert rep.ok, [v.code for v in rep.violations]
++    assert rep.n_served == 1
++
++
++def test_reassignment_without_release_is_rejected():
++    requests, fleet, _ = _clean()
++    fleet.append({"vehicle_id": "v1", "battery_kwh": 20.0, "capacity_kg": 50.0, "soc": 0.5})
++    events = [
++        {"type": "claim", "vehicle_id": "v0", "request_id": "r1", "t": 5.0},
++        {"type": "claim", "vehicle_id": "v1", "request_id": "r1", "t": 7.0},
++        {"type": "service", "vehicle_id": "v1", "request_id": "r1", "t": 20.0},
++    ]
++    rep = validate_trace(requests=requests, events=events, fleet_init=fleet)
++    assert not rep.ok
++    assert any(v.code == "duplicate_owner" for v in rep.violations)
+diff --git a/tests/test_marl_episode_sampler.py b/tests/test_marl_episode_sampler.py
+index e8272b4..f673e79 100644
+--- a/tests/test_marl_episode_sampler.py
++++ b/tests/test_marl_episode_sampler.py
+@@ -45,7 +45,9 @@ def test_curriculum_round_robin():
+     assert curriculum_regime(0) == "baseline"
+     assert curriculum_regime(1) == "peak_stress"
+     assert curriculum_regime(2) == "tight_windows"
+-    assert curriculum_regime(3) == "baseline"
++    # conflict_dense was appended to REGIME_ORDER in the top-tier phase (4-regime round robin).
++    assert curriculum_regime(3) == "conflict_dense"
++    assert curriculum_regime(4) == "baseline"
+ 
+ 
+ def test_protocol_file_exists_and_forbids_locked_training():
+diff --git a/tests/test_marl_stage82_correctness.py b/tests/test_marl_stage82_correctness.py
+index 0cd23f4..26f55a4 100644
+--- a/tests/test_marl_stage82_correctness.py
++++ b/tests/test_marl_stage82_correctness.py
+@@ -89,7 +89,11 @@ def test_gae_cuts_across_episode_reset_boundary():
+     # Same with trunc boundary (admin cut + reset)
+     dones2 = np.array([0.0, 1.0], dtype=np.float32)
+     truncs2 = np.array([1.0, 0.0], dtype=np.float32)
+-    adv2, _ = compute_gae_time(rewards, values, dones2, truncs2, last_value=0.0, gamma=0.99, lam=0.95)
++    # Truncated steps need the critic value of the cut state; 0 here is the state value (V=0).
++    adv2, _ = compute_gae_time(
++        rewards, values, dones2, truncs2, last_value=0.0, gamma=0.99, lam=0.95,
++        next_values=np.zeros(2, dtype=np.float32),
++    )
+     assert abs(adv2[0]) < 1e-5, f"trunc boundary leaked: {adv2[0]}"
+ 
+ 
+diff --git a/tests/test_marl_time_axis_and_gae.py b/tests/test_marl_time_axis_and_gae.py
+index d78498a..c6fa8b6 100644
+--- a/tests/test_marl_time_axis_and_gae.py
++++ b/tests/test_marl_time_axis_and_gae.py
+@@ -67,8 +67,10 @@ def test_truncation_bootstraps_but_done_does_not():
+     rewards = np.array([1.0], dtype=np.float32)
+     values = np.array([0.5], dtype=np.float32)
+     # Truncated: bootstrap last_value=10
++    # Truncation bootstraps from the critic value of the cut state (next_values), not last_value.
+     adv_tr, _ = compute_gae_time(
+-        rewards, values, dones=np.array([0.0]), truncs=np.array([1.0]), last_value=10.0, gamma=1.0, lam=1.0
++        rewards, values, dones=np.array([0.0]), truncs=np.array([1.0]), last_value=10.0, gamma=1.0, lam=1.0,
++        next_values=np.array([10.0], dtype=np.float32),
+     )
+     assert np.allclose(adv_tr, [1.0 + 10.0 - 0.5], atol=1e-5)
+     # Done: no bootstrap
+diff --git a/tests/test_phase2_conflict_po.py b/tests/test_phase2_conflict_po.py
+index 5e412fa..3115a69 100644
+--- a/tests/test_phase2_conflict_po.py
++++ b/tests/test_phase2_conflict_po.py
+@@ -131,6 +131,15 @@ def test_energy_binding_sets_low_soc():
+     assert float(ep["fleet"]["initial_soc"]) == pytest.approx(0.28)
+ 
+ 
++@pytest.mark.xfail(
++    strict=False,
++    reason=(
++        "SUPERSEDED historical gate (research_v2): the >=5 pp full-vs-none gain relied on legacy "
++        "request-snap staging that leaks future request geometry. With causal staging the measured "
++        "gain is ~0.5-2 pp (see reports/research_v2/FINAL_MECHANISM_AND_FAILURE_ANALYSIS.md). "
++        "Threshold intentionally NOT weakened; the failing assertion is the evidence."
++    ),
++)
+ @pytest.mark.slow
+ def test_g3_full_beats_none_on_conflict_dense():
+     """Gate G3: mean(full − none) OT ≥ 8 pp on conflict_dense native rollouts."""

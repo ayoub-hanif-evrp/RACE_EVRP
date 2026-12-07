@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import heapq
+import json
 import time
 from dataclasses import dataclass, field
 from typing import Any
@@ -22,6 +24,7 @@ from race_casablanca.sim.feasibility_check import (
     projected_state_after_lock,
     simulate_plan_conservative,
 )
+from race_casablanca.sim.message_ledger import LedgerEntry, MessageLedger
 from race_casablanca.sim.metrics import EpisodeMetrics
 from race_casablanca.sim.policy_api import (
     ActionInterface,
@@ -118,6 +121,10 @@ class OnlineSimulator:
         self.router = router if router is not None else RouteCache(graph, model, day=config.day)
         self.registry = TaskRegistry()
         self.bus = MessageBus(delay_s=float(config.message_delay_s))
+        # research_v2 canonical ledger + replay log. Observation-only: never read by policies.
+        self.ledger = MessageLedger(episode_id=str(scenario_id))
+        self._ledger_by_msg: dict[int, LedgerEntry] = {}
+        self.replay_events: list[dict[str, Any]] = []
 
         self.requests: dict[str, Request] = {r.request_id: copy.deepcopy(r) for r in requests}
         for r in self.requests.values():
@@ -138,6 +145,7 @@ class OnlineSimulator:
                 load_kg=0.0,
             )
 
+        self._init_battery_kwh = {vid: float(v.battery_kwh) for vid, v in self.vehicles.items()}
         self.now_s = self.shift_start_s
         self._eq: list[Event] = []
         self._seq = 0
@@ -179,9 +187,7 @@ class OnlineSimulator:
         self._pending_assign_requests: set[str] = set()
         # (sender, recipient, request_id) -> msg_id of latest scheduled delayed deliver
         self._pending_bid_deliver_ids: dict[tuple[str, str, str], int] = {}
-        import random as _random
-
-        self._packet_rng = _random.Random(int(config.packet_loss_seed) ^ (int(config.seed) * 10007))
+        # Channel loss is keyed by logical attempt (see _drop_packet), not by a shared draw stream.
 
         for req in self.requests.values():
             self._schedule(req.release_s, EventType.REQUEST_RELEASE, {"request_id": req.request_id})
@@ -267,14 +273,14 @@ class OnlineSimulator:
         if req.status != RequestStatus.AVAILABLE:
             self.n_failed_claims += 1
             return False
-        if not self.registry.try_claim(request_id, vehicle_id, self.now_s):
+        if not self._registry_claim(request_id, vehicle_id, self.now_s):
             self.n_failed_claims += 1
             return False
 
         self._sync_idle_ready(vehicle_id)
         v = self.vehicles[vehicle_id]
         if v.mode == VehicleMode.EMERGENCY_STRANDED:
-            self.registry.release(request_id, vehicle_id)
+            self._registry_release(request_id, vehicle_id)
             self.n_failed_claims += 1
             return False
 
@@ -328,7 +334,7 @@ class OnlineSimulator:
                 best_suffix = new_suffix
 
         if best_suffix is None:
-            self.registry.release(request_id, vehicle_id)
+            self._registry_release(request_id, vehicle_id)
             self.n_failed_claims += 1
             return False
 
@@ -392,7 +398,7 @@ class OnlineSimulator:
             return False
 
         # Commit: release from source then assign to dest
-        self.registry.release(request_id, from_v)
+        self._registry_release(request_id, from_v)
         fv.plan = new_from_plan
         if request_id in fv.committed:
             fv.committed.remove(request_id)
@@ -405,7 +411,7 @@ class OnlineSimulator:
             fv.committed = snap_from_committed
             req.status = snap_req_status
             req.owner = snap_req_owner
-            self.registry.try_claim(request_id, from_v, self.now_s)
+            self._registry_claim(request_id, from_v, self.now_s)
             return False
         self.n_reassignments += 1
         tv.n_reassignments += 1
@@ -425,6 +431,7 @@ class OnlineSimulator:
             "n_claims": self.n_claims,
             "n_failed_claims": self.n_failed_claims,
             "planned_energy_rejections": self.planned_energy_rejections,
+            "n_replay": len(self.replay_events),
         }
 
     def _restore_world(self, snap: dict[str, Any]) -> None:
@@ -438,6 +445,8 @@ class OnlineSimulator:
         self.n_claims = snap["n_claims"]
         self.n_failed_claims = snap["n_failed_claims"]
         self.planned_energy_rejections = snap["planned_energy_rejections"]
+        # Failed transaction rolled back: its replay events are rolled back too (ledger keeps the attempts).
+        del self.replay_events[int(snap["n_replay"]):]
 
     def commit_fleet_plans(
         self,
@@ -533,7 +542,7 @@ class OnlineSimulator:
                     if rid in locked:
                         continue
                     if self.requests[rid].status == RequestStatus.COMMITTED and self.requests[rid].owner == vid:
-                        self.registry.release(rid, vid)
+                        self._registry_release(rid, vid)
                         self.requests[rid].status = RequestStatus.AVAILABLE
                         self.requests[rid].owner = None
                     if rid in v.committed:
@@ -561,12 +570,12 @@ class OnlineSimulator:
                         other = self.requests[rid].owner
                         if other not in touched:
                             raise RuntimeError("ownership conflict during partial commit")
-                        self.registry.release(rid, other)
+                        self._registry_release(rid, other)
                         self.requests[rid].status = RequestStatus.AVAILABLE
                         self.requests[rid].owner = None
                         if rid in self.vehicles[other].committed:
                             self.vehicles[other].committed.remove(rid)
-                    if not self.registry.try_claim(rid, vid, self.now_s):
+                    if not self._registry_claim(rid, vid, self.now_s):
                         if self.registry.owner_of(rid) != vid:
                             raise RuntimeError(f"claim failed {rid}")
                     if rid in newly_available:
@@ -697,7 +706,7 @@ class OnlineSimulator:
                 rid = stop.request_id
                 if rid in v.committed:
                     v.committed.remove(rid)
-                self.registry.release(rid, vehicle_id)
+                self._registry_release(rid, vehicle_id)
                 req = self.requests[rid]
                 if req.status == RequestStatus.COMMITTED:
                     req.status = RequestStatus.EXPIRED
@@ -790,6 +799,9 @@ class OnlineSimulator:
         if v.mode == VehicleMode.EMERGENCY_STRANDED:
             return
 
+        self.replay_events.append(
+            {"type": "travel", "vehicle_id": vehicle_id, "t": float(self.now_s), "energy_kwh": float(v.battery_kwh)}
+        )
         if stop.kind == "pickup":
             req = self.requests[stop.request_id]
             if req.status in {
@@ -845,6 +857,9 @@ class OnlineSimulator:
             )
             if dur > 0:
                 v.n_charges += 1
+                self.replay_events.append(
+                    {"type": "charge_start", "vehicle_id": vehicle_id, "t": float(self.now_s), "at_depot": True}
+                )
                 v.mode = VehicleMode.CHARGING
                 self._schedule(
                     self.now_s + dur,
@@ -880,7 +895,7 @@ class OnlineSimulator:
         if request_id in v.committed:
             v.committed.remove(request_id)
         v.plan = [s for s in v.plan if not (s.kind == "pickup" and s.request_id == request_id)]
-        self.registry.release(request_id, vehicle_id)
+        self._registry_release(request_id, vehicle_id)
         req.owner = None
         self.event_trace.append(
             {
@@ -922,6 +937,9 @@ class OnlineSimulator:
         # Hard-deadline gate on arrival: COMPLETED ≡ on-time
         req.on_time = True
         req.status = RequestStatus.COMPLETED
+        self.replay_events.append(
+            {"type": "service", "vehicle_id": vehicle_id, "request_id": request_id, "t": float(self.now_s)}
+        )
         if request_id in v.committed:
             v.committed.remove(request_id)
         # Remove by ID anywhere in plan (not only plan[0])
@@ -937,6 +955,9 @@ class OnlineSimulator:
         v = self.vehicles[vehicle_id]
         before = float(v.battery_kwh)
         v.battery_kwh = min(self.energy.battery_kwh_max, float(target_kwh))
+        self.replay_events.append(
+            {"type": "charge_end", "vehicle_id": vehicle_id, "t": float(self.now_s), "energy_kwh": float(v.battery_kwh)}
+        )
         delivered = energy_delivered if energy_delivered > 0 else max(0.0, float(v.battery_kwh) - before)
         v.energy_delivered_kwh += delivered
         if duration_s > 0:
@@ -1016,7 +1037,7 @@ class OnlineSimulator:
                 continue
             if abs(msg.deliver_s - self.now_s) > 1e-9:
                 continue
-            self.bus.deliver(msg)
+            self._deliver_msg(msg)
             rid = str(msg.payload.get("request_id", ""))
             sender = str(msg.payload.get("sender_id", msg.sender))
             if rid:
@@ -1038,9 +1059,16 @@ class OnlineSimulator:
         for peer in self.vehicles:
             if peer == vehicle_id:
                 continue
-            if self._drop_packet():
+            nb = len(json.dumps(payload, separators=(",", ":"), default=str).encode("utf-8"))
+            if self._drop_packet(f"state|{vehicle_id}|{peer}|{float(self.now_s)!r}"):
+                self.ledger.record(
+                    request_id=None, sender=str(vehicle_id), receiver=str(peer), msg_type="state_update",
+                    creation_s=float(self.now_s), send_s=float(self.now_s), scheduled_delivery_s=float(self.now_s),
+                    delivery_s=None, encoded_bytes=int(nb), delivered=False, dropped=True, expired=False,
+                    reason="packet_loss", attempt=1,
+                )
                 continue
-            self.bus.send(
+            msg = self.bus.send(
                 vehicle_id,
                 peer,
                 "state_update",
@@ -1048,16 +1076,137 @@ class OnlineSimulator:
                 self.now_s,
                 schedule_delivery=self._schedule_message,
             )
+            self._ledger_bus(msg, msg_type="state_update", request_id=None, nbytes=nb)
             self.n_state_broadcast_messages += 1
 
-    def _drop_packet(self) -> bool:
+    def _drop_packet(self, key: str) -> bool:
+        """Keyed channel loss for one logical attempt.
+
+        The outcome is a pure function of (packet_loss_seed, seed, key), where ``key`` identifies the
+        logical attempt (kind, sender, receiver, request, send time). It does not depend on how many
+        other messages were drawn before it, so action-dependent send decisions cannot shift the
+        loss outcome of unrelated messages (common-random-numbers property).
+        """
         p = float(self.config.packet_loss_p)
         if p <= 0.0:
             return False
-        if self._packet_rng.random() < p:
+        digest = hashlib.sha256(
+            f"{int(self.config.packet_loss_seed)}|{int(self.config.seed)}|{key}".encode("utf-8")
+        ).digest()
+        u = int.from_bytes(digest[:8], "big") / float(2**64)
+        if u < p:
             self.n_packets_dropped += 1
             return True
         return False
+
+    # ------------------------------------------------ research_v2 accounting and replay
+    def _registry_claim(self, request_id: str, vehicle_id: str, now_s: float) -> bool:
+        """Registry claim transaction: returns the ownership result, meters the attempt, logs ownership."""
+        ok = bool(self.registry.try_claim(request_id, vehicle_id, now_s))
+        body = {"op": "claim", "request_id": str(request_id), "vehicle_id": str(vehicle_id)}
+        nb = len(json.dumps(body, separators=(",", ":")).encode("utf-8"))
+        self.ledger.record(
+            request_id=str(request_id),
+            sender=str(vehicle_id),
+            receiver="registry",
+            msg_type="claim",
+            creation_s=float(now_s),
+            send_s=float(now_s),
+            scheduled_delivery_s=float(now_s),
+            delivery_s=float(now_s),
+            encoded_bytes=int(nb),
+            delivered=True,
+            dropped=False,
+            expired=False,
+            reason="registry_claim_ok" if ok else "registry_claim_rejected",
+            attempt=1,
+        )
+        if ok:
+            self.replay_events.append(
+                {"type": "claim", "vehicle_id": str(vehicle_id), "request_id": str(request_id), "t": float(now_s)}
+            )
+        return ok
+
+    def _registry_release(self, request_id: str, vehicle_id: str) -> None:
+        """Registry release; logged for replay only when the vehicle actually owned the request."""
+        was_owner = self.registry.owner_of(request_id) == vehicle_id
+        self.registry.release(request_id, vehicle_id)
+        if was_owner:
+            self.replay_events.append(
+                {"type": "release", "vehicle_id": str(vehicle_id), "request_id": str(request_id), "t": float(self.now_s)}
+            )
+
+    def _deliver_msg(self, msg: Message) -> None:
+        """Single delivery hook: bus delivery plus ledger update."""
+        if msg.delivered:
+            return
+        self.bus.deliver(msg)
+        e = self._ledger_by_msg.get(int(msg.msg_id))
+        if e is not None:
+            e.delivered = True
+            e.delivery_s = float(self.now_s)
+            e.reason = "delivered"
+
+    def _ledger_bus(self, msg: Message, *, msg_type: str, request_id, nbytes: int) -> None:
+        """Register a scheduled bus transmission (one entry per recipient)."""
+        e = self.ledger.record(
+            request_id=request_id,
+            sender=str(msg.sender),
+            receiver=str(msg.recipient),
+            msg_type=msg_type,
+            creation_s=float(msg.send_s),
+            send_s=float(msg.send_s),
+            scheduled_delivery_s=float(msg.deliver_s),
+            delivery_s=None,
+            encoded_bytes=int(nbytes),
+            delivered=False,
+            dropped=False,
+            expired=False,
+            reason="scheduled",
+            attempt=1,
+        )
+        self._ledger_by_msg[int(msg.msg_id)] = e
+
+    def _ledger_expire_msg(self, msg_id: int, reason: str) -> None:
+        e = self._ledger_by_msg.get(int(msg_id))
+        if e is not None and not e.delivered and not e.dropped:
+            e.expired = True
+            e.reason = reason
+
+    def _ledger_finalize(self) -> None:
+        """Undelivered, undropped transmissions at episode end are counted as expired (not silently lost)."""
+        for e in self.ledger.entries:
+            if not e.delivered and not e.dropped and not e.expired:
+                e.expired = True
+                e.reason = "undelivered_at_episode_end"
+
+    def ledger_summary(self) -> dict[str, Any]:
+        d = self.ledger.to_dict()
+        d.pop("entries", None)
+        return d
+
+    def replay_export(self) -> dict[str, Any]:
+        """Serializable inputs for sim.trace_replay.validate_trace (independent of policy code)."""
+        reqs = []
+        for r in self.requests.values():
+            reqs.append(
+                {
+                    "request_id": r.request_id,
+                    "release_s": float(r.release_s),
+                    "released": r.status != RequestStatus.UNRELEASED,
+                    "tw_end_s": float(r.tw_end_s),
+                    "payload_kg": float(r.weight_kg),
+                    "status": r.status.name,
+                    "owner": r.owner,
+                    "service_start_s": None if r.service_start_s is None else float(r.service_start_s),
+                    "service_end_s": None if r.service_end_s is None else float(r.service_end_s),
+                }
+            )
+        fleet = [
+            {"vehicle_id": vid, "battery_kwh": float(self._init_battery_kwh[vid]), "capacity_kg": float(self.payload_max)}
+            for vid in self.vehicles
+        ]
+        return {"requests": reqs, "events": list(self.replay_events), "fleet_init": fleet}
 
     def _ingest_task_bid(self, recipient: str, payload: dict[str, Any], *, sender: str | None = None) -> None:
         rid = str(payload.get("request_id", ""))
@@ -1102,9 +1251,27 @@ class OnlineSimulator:
                 continue
             self.n_bid_attempted_messages += 1
             self.n_bid_attempted_bytes += nbytes
-            if self._drop_packet():
+            if self._drop_packet(
+                f"bid|{vehicle_id}|{peer}|{body.get('request_id', '')}|{float(self.now_s)!r}"
+            ):
                 self.n_bid_dropped_messages += 1
                 self.n_bid_dropped_bytes += nbytes
+                self.ledger.record(
+                    request_id=(str(body.get("request_id", "")) or None),
+                    sender=str(vehicle_id),
+                    receiver=str(peer),
+                    msg_type="task_bid",
+                    creation_s=float(self.now_s),
+                    send_s=float(self.now_s),
+                    scheduled_delivery_s=float(self.now_s),
+                    delivery_s=None,
+                    encoded_bytes=int(nbytes),
+                    delivered=False,
+                    dropped=True,
+                    expired=False,
+                    reason="packet_loss",
+                    attempt=1,
+                )
                 continue
             msg = self.bus.send(
                 vehicle_id,
@@ -1114,13 +1281,14 @@ class OnlineSimulator:
                 self.now_s,
                 schedule_delivery=None if zero_delay else self._schedule_message,
             )
+            self._ledger_bus(msg, msg_type="task_bid", request_id=(str(body.get("request_id", "")) or None), nbytes=nbytes)
             # Legacy + scheduled: only non-dropped frames (pre-Prompt-2 behavior).
             self.n_bid_messages += 1
             self.n_bid_bytes += nbytes
             self.n_bid_scheduled_messages += 1
             self.n_bid_scheduled_bytes += nbytes
             if zero_delay:
-                self.bus.deliver(msg)
+                self._deliver_msg(msg)
                 self._ingest_task_bid(peer, body, sender=vehicle_id)
                 self.n_bid_delivered_messages += 1
                 self.n_bid_delivered_bytes += nbytes
@@ -1164,13 +1332,14 @@ class OnlineSimulator:
                     key = tuple(ev.payload.get("bid_key") or ())
                     if key and self._pending_bid_deliver_ids.get(key) != mid:
                         self.n_bid_delivers_coalesced += 1
+                        self._ledger_expire_msg(mid, "superseded_by_newer_bid")
                         continue
                     if key:
                         self._pending_bid_deliver_ids.pop(key, None)
                 msg = next(m for m in self.bus.history if m.msg_id == mid)
                 if msg.delivered:
                     continue
-                self.bus.deliver(msg)
+                self._deliver_msg(msg)
                 if msg.kind == "state_update":
                     peer = msg.payload["vehicle_id"]
                     self.local_views.setdefault(msg.recipient, {})[peer] = dict(msg.payload)
@@ -1191,18 +1360,23 @@ class OnlineSimulator:
                         key2 = tuple(ev2.payload.get("bid_key") or ())
                         if key2 and self._pending_bid_deliver_ids.get(key2) != mid2:
                             self.n_bid_delivers_coalesced += 1
+                            self._ledger_expire_msg(mid2, "superseded_by_newer_bid")
                             continue
                         if key2:
                             self._pending_bid_deliver_ids.pop(key2, None)
                     msg2 = next(m for m in self.bus.history if m.msg_id == mid2)
                     if msg2.delivered:
                         continue
-                    self.bus.deliver(msg2)
+                    self._deliver_msg(msg2)
                     if msg2.kind == "state_update":
                         peer = msg2.payload["vehicle_id"]
                         self.local_views.setdefault(msg2.recipient, {})[peer] = dict(msg2.payload)
                     elif msg2.kind == "task_bid":
                         self._ingest_task_bid(msg2.recipient, dict(msg2.payload), sender=msg2.sender)
+                        # research_v2 fix: drain-path ingests were previously not counted as delivered.
+                        _nb2 = len(json.dumps(dict(msg2.payload), separators=(",", ":")).encode("utf-8"))
+                        self.n_bid_delivered_messages += 1
+                        self.n_bid_delivered_bytes += _nb2
                 if bool(self.config.message_triggers_decision):
                     self._maybe_decide("message")
             elif ev.type == EventType.PERIODIC_BROADCAST:
@@ -1238,7 +1412,7 @@ class OnlineSimulator:
                     v.plan = [s for s in v.plan if s.request_id != req.request_id]
                     if req.request_id in v.committed:
                         v.committed.remove(req.request_id)
-                    self.registry.release(req.request_id, req.owner)
+                    self._registry_release(req.request_id, req.owner)
                     req.owner = None
                 if req.status not in {
                     RequestStatus.COMPLETED,
@@ -1253,6 +1427,7 @@ class OnlineSimulator:
             req.status = RequestStatus.REJECTED
 
     def _metrics(self) -> EpisodeMetrics:
+        self._ledger_finalize()
         served = [r for r in self.requests.values() if r.status == RequestStatus.COMPLETED]
         on_time = [r for r in served if r.on_time]
         rejected = [r for r in self.requests.values() if r.status == RequestStatus.REJECTED]

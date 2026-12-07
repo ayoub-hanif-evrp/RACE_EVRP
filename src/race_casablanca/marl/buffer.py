@@ -26,14 +26,15 @@ def compute_gae_time(
     lam: float = 0.95,
     elapsed: np.ndarray | None = None,
     dt_ref: float = 60.0,
+    next_values: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """GAE along the time axis only.
 
     ``dones[t]=1``: natural episode end (no bootstrap into next stored step).
-    ``truncs[t]=1``: rollout/admin cut; also cuts GAE chain to the next stored
-    step (which may be a new episode after reset). Bootstrap via ``last_value``
-    applies only when ``t`` is the final index and the cut is a true mid-episode
-    truncation without a following stored transition.
+    ``truncs[t]=1``: budget cut. The GAE chain is cut (the next stored step may belong
+    to a new episode), and the continuation value is ``next_values[t]``: the critic value
+    of the state the cut landed in. It is never 0 and never the next episode's value.
+    ``last_value`` bootstraps only a non-terminal, non-truncated final step.
     """
 
     rewards = np.asarray(rewards, dtype=np.float32)
@@ -41,6 +42,12 @@ def compute_gae_time(
     dones = np.asarray(dones, dtype=np.float32)
     truncs = np.asarray(truncs, dtype=np.float32)
     T = len(rewards)
+    if np.any(truncs > 0.5):
+        if next_values is None:
+            raise ValueError("truncated steps require next_values (critic value at the cut state)")
+        next_values = np.asarray(next_values, dtype=np.float32)
+        if next_values.shape[0] != T:
+            raise ValueError("next_values must have one entry per step")
     adv = np.zeros(T, dtype=np.float32)
     gae = 0.0
     for t in reversed(range(T)):
@@ -55,13 +62,14 @@ def compute_gae_time(
             gamma_t = float(gamma)
 
         if dones[t] > 0.5:
+            # Natural terminal: no continuation value.
             next_v = 0.0
-        elif t == T - 1:
-            # Mid-episode truncation at buffer end: bootstrap from critic.
-            next_v = float(last_value)
         elif truncs[t] > 0.5:
-            # Admin cut followed by a stored reset: do not use next episode V.
-            next_v = 0.0
+            # Budget cut: bootstrap from the value of the state the cut landed in.
+            next_v = float(next_values[t])
+        elif t == T - 1:
+            # Non-terminal final step of the buffer: bootstrap from the chunk's last state.
+            next_v = float(last_value)
         else:
             next_v = float(values[t + 1])
 
@@ -90,6 +98,7 @@ class FleetRolloutBuffer:
     op_masks: list = field(default_factory=list)
     comm_masks: list = field(default_factory=list)
     elapsed: list = field(default_factory=list)
+    next_values: list = field(default_factory=list)  # critic value at the state after a budget cut
 
     def add(
         self,
@@ -107,6 +116,7 @@ class FleetRolloutBuffer:
         comm_masks,
         elapsed: float = 1.0,
         comm_learnable=None,
+        next_value: float = 0.0,
     ):
         n = int(np.asarray(op_actions).shape[0])
         self.obs.append(np.asarray(obs, dtype=np.float32))
@@ -125,6 +135,7 @@ class FleetRolloutBuffer:
         self.op_masks.append(np.asarray(op_masks, dtype=np.float32))
         self.comm_masks.append(np.asarray(comm_masks, dtype=np.float32))
         self.elapsed.append(float(elapsed))
+        self.next_values.append(float(next_value))
 
     def clear(self):
         self.__init__()
@@ -151,6 +162,7 @@ class FleetRolloutBuffer:
             lam=lam,
             elapsed=np.asarray(self.elapsed, dtype=np.float32) if time_aware else None,
             dt_ref=dt_ref,
+            next_values=np.asarray(self.next_values, dtype=np.float32),
         )
         n_agents = int(self.obs[0].shape[0])
         adv = np.repeat(adv_t[:, None], n_agents, axis=1).reshape(-1)

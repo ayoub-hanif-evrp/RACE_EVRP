@@ -1,0 +1,69 @@
+{
+  "schema_version": "research_v2.stage03_gate.v1",
+  "final_conclusion": "SCOPE-DOWN",
+  "route_executed": "R",
+  "go_claims": {"GO-L": false, "GO-R": false, "SCOPE-DOWN": true, "NO-GO": false},
+  "registered_primary": {
+    "H1_noninferior_vs_B": {"status": "PASS", "estimate_pp": 1.11, "ci95_pp": [0.35, 1.91]},
+    "H2_bytes_vs_B": {"status": "PASS", "estimate": 0.163, "ci95": [0.141, 0.187], "scope": "peer-bid payload only"},
+    "H3_superior_vs_D_and_E": {"status": "PASS", "I_minus_D_pp": [1.11, 0.29, 1.97], "I_minus_E_pp": [1.01, 0.15, 1.89]},
+    "practical_threshold_2pp_vs_strongest_baseline": {"status": "FAIL", "explanation": "I-A = +0.51 pp [-0.05, +1.08]; H3 effects ~1 pp < 2 pp; A was not in the registered family"}
+  },
+  "gates": {
+    "F1_correctness_information_contract": {
+      "status": "PASS_WITH_LIMITATIONS",
+      "evidence": ["tests/research_v2 (26 passed in clean env)", "reports/research_v2/full_suite_pytest.log: 279 passed, 1 xfailed", "reports/research_v2/stage01_gate.json"],
+      "limitations": ["MARL env.py fixes not exercised by the Stage-03 run", "MAPPO collect() chunk reset remains", "message ledger not wired into OnlineSimulator"]
+    },
+    "F2_frozen_provenance_no_contamination": {
+      "status": "PASS_WITH_LIMITATIONS",
+      "evidence": ["configs/research_v2/final_freeze_manifest.json (git_head 16d6f13; manifest fcd5000)", "seed overlap with dev = 0; scenario-id overlap = 0", "seed bank refuses generation without the manifest"],
+      "limitations": ["internal freeze, no external custodian or blind salt", "analysis/diagnostic scripts untracked at run time (no effect on frozen outputs)", "DEC constants have prior development exposure on legacy-staged conflict_dense", "content-level disjointness vs locked_final not hash-checked"]
+    },
+    "F3_planned_completed_fair_coverage": {
+      "status": "PARTIAL",
+      "evidence": ["800 planned / 800 completed / 0 failed", "rows_sha256 16f8586d3aff33e5464a4749f34aff9f52e4b409c30fa9fd6f218b4589d21ce4"],
+      "limitations": ["baseline C failed calibration (0 bytes), excluded", "no matched-budget D/E, tuning asymmetry", "no CBBA or other prior-art assignment baseline implemented"]
+    },
+    "F4_physical_replay_communication_accounting": {
+      "status": "PARTIAL",
+      "evidence": ["replay-lite sample 72/72 bit-identical, 0 violations (original env); 24/24 in clean env"],
+      "limitations": ["sample, request/vehicle-level only", "full event-level trace replay NOT_RUN", "bytes are attempted peer-bid payload only; ledger not wired"]
+    },
+    "F5_training_scenario_replication_valid_inference": {
+      "status": "BLOCKED_FOR_LEARNING",
+      "evidence": ["scenario-level inference valid: cell bootstrap and 80-cluster bootstrap agree"],
+      "limitations": ["no learned candidate, no training seeds, no rliable-style analysis", "n=20 episodes/regime (planned 50)"]
+    },
+    "F6_registered_hypotheses_practical_effect": {
+      "status": "PASS_STATISTICAL_FAIL_PRACTICAL",
+      "evidence": ["reports/research_v2/FINAL_RESULTS.md", "paper/research_v2/tables/contrasts.csv"],
+      "limitations": ["registered family omitted the strongest comparator (no-comm)", "mechanism placebo (exploratory) shows no benefit from sending"]
+    },
+    "F7_novelty_vs_prior_art": {
+      "status": "FAIL_FOR_NOVELTY_CLAIM",
+      "evidence": ["reports/research_v2/NOVELTY_MATRIX.md", "FINAL_REVIEW.md section D"],
+      "limitations": ["AC-DMTA/dynamic EVRP full texts not accessed"]
+    },
+    "F8_external_validity_limitations": {
+      "status": "LIMITED",
+      "evidence": ["reports/research_v2/FINAL_DATA_VALIDITY.md", "NOTICE", "paper/research_v2/DATA_CARD.md"],
+      "limitations": ["synthetic demand and hypothetical energy; one city; 3 vehicles; delays 0/30 s", "Mendeley and HCP licenses not re-verified; OSM ODbL verified 2026-12-05", "no external benchmark, scaling, charging, loss, transfer experiments"]
+    },
+    "F9_reproducibility_claim_audit": {
+      "status": "PARTIAL",
+      "evidence": ["reports/research_v2/FINAL_REPRODUCIBILITY.md", "REPRODUCE_FINAL.md", "paper/research_v2/claim_evidence.csv"],
+      "limitations": ["clean-checkout check is a self-audit on a subset (24 jobs) with graph copied in", "default `pip install -e .[dev]` fails (torch needed via [marl]); documented", "full 800-job clean re-run not performed", "no LICENSE file, no CITATION authors, no archive"]
+    }
+  },
+  "not_run": ["learned candidate and learning attribution", "matched-budget Pareto sweep", "charging target sensitivity", "fleet scaling runtime", "geographic/demand transfer", "packet loss", "Solomon/Schneider adaptation", "full event-level replay", "cover letter (no supported submission route)"],
+  "exploratory_findings_not_gating": {
+    "I_minus_A_pp": [0.51, -0.05, 1.08],
+    "B_minus_A_pp": [-0.60, -1.35, 0.11],
+    "sending_disabled_placebo_I_minus_nosend_pp": [-0.49, -1.58, 0.61],
+    "staging_ablation_B_minus_A_pp": {"legacy": 5.2, "causal": 0.5, "n_episodes": 8}
+  },
+  "commit": {"HEAD": "fcd5000", "working_tree": "uncommitted Stage 03 files present (not committed, not pushed)"},
+  "elapsed_compute_s": {"confirmatory": 8429, "replay_subset_72": 848, "mechanism_diag": 1977, "staging_diag": 399, "full_pytest": 572},
+  "user_decisions_needed": ["accept SCOPE-DOWN or authorize a new registered study with a new seed bank", "authors/affiliations/funding/LICENSE file", "archive deposit authorization", "HCP/Mendeley redistribution terms", "approve commit and push"]
+}

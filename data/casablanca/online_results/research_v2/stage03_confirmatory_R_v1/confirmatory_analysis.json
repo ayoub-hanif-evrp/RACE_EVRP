@@ -1,0 +1,75 @@
+{
+  "run_id": "stage03_confirmatory_R_v1",
+  "candidate": "v2_I_dec_rule",
+  "hypotheses": {
+    "H1_noninferior_vs_B": {
+      "n": 160,
+      "mean": 0.011145833333333336,
+      "lo": 0.003488281250000001,
+      "hi": 0.01911458333333334,
+      "pass": true,
+      "margin": -0.02
+    },
+    "H2_byte_ratio_vs_B": {
+      "n": 160,
+      "mean": 0.16320142169991597,
+      "lo": 0.14056253878937452,
+      "hi": 0.18651467058537174,
+      "pass": true,
+      "threshold": 0.75
+    },
+    "H3_superior_vs_DE": {
+      "contrasts": {
+        "v2_D_urgency_gate": {
+          "n": 160,
+          "mean": 0.011093750000000003,
+          "lo": 0.0028632812499999986,
+          "hi": 0.019687500000000004,
+          "pass_raw": true
+        },
+        "v2_E_event": {
+          "n": 160,
+          "mean": 0.010052083333333333,
+          "lo": 0.001458333333333337,
+          "hi": 0.018854166666666672,
+          "pass_raw": true
+        }
+      },
+      "pass": true,
+      "holm_note": "both CIs must exclude 0"
+    }
+  },
+  "by_method": {
+    "v2_A_no_comm": {
+      "n": 160,
+      "mean_ot": 0.7477083333333333,
+      "mean_bytes": 0.0
+    },
+    "v2_B_full_comm": {
+      "n": 160,
+      "mean_ot": 0.7416666666666668,
+      "mean_bytes": 338941.4625
+    },
+    "v2_D_urgency_gate": {
+      "n": 160,
+      "mean_ot": 0.74171875,
+      "mean_bytes": 125504.4
+    },
+    "v2_E_event": {
+      "n": 160,
+      "mean_ot": 0.7427604166666667,
+      "mean_bytes": 66787.8
+    },
+    "v2_I_dec_rule": {
+      "n": 160,
+      "mean_ot": 0.7528125000000001,
+      "mean_bytes": 26234.475
+    }
+  },
+  "gatekeeping": {
+    "H1": true,
+    "H2": true,
+    "H3": true,
+    "overall_primary_pass": true
+  }
+}

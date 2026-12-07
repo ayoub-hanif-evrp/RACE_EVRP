@@ -1,0 +1,12 @@
+{
+  "schema_version": "research_v2.stage01_jobs.v1",
+  "description": "Stage 01 canonical job list: C3 independent replay of Casablanca dev episodes (A, B, I at delays 0 and 30 s). Same definition as scripts/research_v2/smoke_replay_casablanca.py.",
+  "split": "dev",
+  "job_kind": "c3_replay",
+  "master_seed": 0,
+  "n_vehicles": 3,
+  "soc": 0.35,
+  "regimes": ["baseline", "conflict_dense"],
+  "methods": ["v2_A_no_comm", "v2_B_full_comm", "v2_I_dec_rule"],
+  "delays_s": [0.0, 30.0]
+}

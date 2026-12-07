@@ -1,0 +1,485 @@
+{
+ "requests": [
+  {
+   "request_id": "conflict_dense-30345347-0000",
+   "release_s": 28833.258978910468,
+   "released": true,
+   "tw_end_s": 31636.415062134864,
+   "payload_kg": 24.42077932251379,
+   "status": "COMPLETED",
+   "owner": "V1",
+   "service_start_s": 29454.578542229672,
+   "service_end_s": 30001.523339332358
+  },
+  {
+   "request_id": "conflict_dense-30345347-0001",
+   "release_s": 28848.3536575798,
+   "released": true,
+   "tw_end_s": 31756.266028228012,
+   "payload_kg": 23.157581156195846,
+   "status": "COMPLETED",
+   "owner": "V2",
+   "service_start_s": 29607.660879448176,
+   "service_end_s": 30245.554356495668
+  },
+  {
+   "request_id": "conflict_dense-30345347-0002",
+   "release_s": 28902.827131651884,
+   "released": true,
+   "tw_end_s": 31793.937697626192,
+   "payload_kg": 23.25984978142376,
+   "status": "COMPLETED",
+   "owner": "V3",
+   "service_start_s": 30259.094018051775,
+   "service_end_s": 30940.453249963866
+  },
+  {
+   "request_id": "conflict_dense-30345347-0003",
+   "release_s": 29242.742748893914,
+   "released": true,
+   "tw_end_s": 31632.143635267945,
+   "payload_kg": 24.608704000077147,
+   "status": "REJECTED",
+   "owner": null,
+   "service_start_s": null,
+   "service_end_s": null
+  },
+  {
+   "request_id": "conflict_dense-30345347-0004",
+   "release_s": 29244.02239655137,
+   "released": true,
+   "tw_end_s": 32255.986695315485,
+   "payload_kg": 22.779416647193088,
+   "status": "REJECTED",
+   "owner": null,
+   "service_start_s": null,
+   "service_end_s": null
+  },
+  {
+   "request_id": "conflict_dense-30345347-0005",
+   "release_s": 29263.44922197129,
+   "released": true,
+   "tw_end_s": 32130.764038141057,
+   "payload_kg": 22.116814715128505,
+   "status": "COMPLETED",
+   "owner": "V3",
+   "service_start_s": 31360.356568238687,
+   "service_end_s": 32057.779293344793
+  },
+  {
+   "request_id": "conflict_dense-30345347-0006",
+   "release_s": 29271.318635543106,
+   "released": true,
+   "tw_end_s": 31921.013848538107,
+   "payload_kg": 22.850899162487252,
+   "status": "COMPLETED",
+   "owner": "V1",
+   "service_start_s": 31121.339614552107,
+   "service_end_s": 31678.47092763562
+  },
+  {
+   "request_id": "conflict_dense-30345347-0007",
+   "release_s": 29343.93853568321,
+   "released": true,
+   "tw_end_s": 31738.48019329515,
+   "payload_kg": 21.550331826016823,
+   "status": "COMPLETED",
+   "owner": "V2",
+   "service_start_s": 30824.132404920536,
+   "service_end_s": 31491.284058864494
+  },
+  {
+   "request_id": "conflict_dense-30345347-0008",
+   "release_s": 29384.39927929969,
+   "released": true,
+   "tw_end_s": 32212.028235690446,
+   "payload_kg": 24.41250891099095,
+   "status": "REJECTED",
+   "owner": null,
+   "service_start_s": null,
+   "service_end_s": null
+  },
+  {
+   "request_id": "conflict_dense-30345347-0009",
+   "release_s": 29391.003570339308,
+   "released": true,
+   "tw_end_s": 32188.124474836946,
+   "payload_kg": 15.264525134807611,
+   "status": "REJECTED",
+   "owner": null,
+   "service_start_s": null,
+   "service_end_s": null
+  },
+  {
+   "request_id": "conflict_dense-30345347-0010",
+   "release_s": 29442.980502194205,
+   "released": true,
+   "tw_end_s": 31832.833271576797,
+   "payload_kg": 23.735503834472603,
+   "status": "REJECTED",
+   "owner": null,
+   "service_start_s": null,
+   "service_end_s": null
+  },
+  {
+   "request_id": "conflict_dense-30345347-0011",
+   "release_s": 29552.995880050956,
+   "released": true,
+   "tw_end_s": 31979.865382496748,
+   "payload_kg": 18.46379484277968,
+   "status": "REJECTED",
+   "owner": null,
+   "service_start_s": null,
+   "service_end_s": null
+  },
+  {
+   "request_id": "conflict_dense-30345347-0012",
+   "release_s": 29601.436395849167,
+   "released": true,
+   "tw_end_s": 32494.82086474864,
+   "payload_kg": 17.771388073815338,
+   "status": "REJECTED",
+   "owner": null,
+   "service_start_s": null,
+   "service_end_s": null
+  },
+  {
+   "request_id": "conflict_dense-30345347-0013",
+   "release_s": 29795.659546283576,
+   "released": true,
+   "tw_end_s": 32353.812453364862,
+   "payload_kg": 22.311120081669088,
+   "status": "REJECTED",
+   "owner": null,
+   "service_start_s": null,
+   "service_end_s": null
+  },
+  {
+   "request_id": "conflict_dense-30345347-0014",
+   "release_s": 29806.064172687613,
+   "released": true,
+   "tw_end_s": 32409.32079641826,
+   "payload_kg": 19.831058191288125,
+   "status": "COMPLETED",
+   "owner": "V1",
+   "service_start_s": 30258.722697398196,
+   "service_end_s": 30753.399662176205
+  },
+  {
+   "request_id": "conflict_dense-30345347-0015",
+   "release_s": 29821.590689796914,
+   "released": true,
+   "tw_end_s": 32808.38691853252,
+   "payload_kg": 18.98062173643856,
+   "status": "REJECTED",
+   "owner": null,
+   "service_start_s": null,
+   "service_end_s": null
+  },
+  {
+   "request_id": "conflict_dense-30345347-0016",
+   "release_s": 29875.22220135121,
+   "released": true,
+   "tw_end_s": 32732.956293280902,
+   "payload_kg": 20.17132096698722,
+   "status": "REJECTED",
+   "owner": null,
+   "service_start_s": null,
+   "service_end_s": null
+  },
+  {
+   "request_id": "conflict_dense-30345347-0017",
+   "release_s": 29897.73039405896,
+   "released": true,
+   "tw_end_s": 32806.7005989753,
+   "payload_kg": 15.269871023771884,
+   "status": "REJECTED",
+   "owner": null,
+   "service_start_s": null,
+   "service_end_s": null
+  },
+  {
+   "request_id": "conflict_dense-30345347-0018",
+   "release_s": 30326.24233443782,
+   "released": true,
+   "tw_end_s": 33135.89465863289,
+   "payload_kg": 24.709874347093542,
+   "status": "COMPLETED",
+   "owner": "V3",
+   "service_start_s": 32314.215491952986,
+   "service_end_s": 32821.84825828755
+  },
+  {
+   "request_id": "conflict_dense-30345347-0019",
+   "release_s": 30424.821880349744,
+   "released": true,
+   "tw_end_s": 33462.9254974184,
+   "payload_kg": 15.324058869805977,
+   "status": "REJECTED",
+   "owner": null,
+   "service_start_s": null,
+   "service_end_s": null
+  },
+  {
+   "request_id": "conflict_dense-30345347-0020",
+   "release_s": 30443.14500930172,
+   "released": true,
+   "tw_end_s": 32937.82537606943,
+   "payload_kg": 20.99162924886432,
+   "status": "COMPLETED",
+   "owner": "V2",
+   "service_start_s": 32272.320010683983,
+   "service_end_s": 32826.319567684244
+  },
+  {
+   "request_id": "conflict_dense-30345347-0021",
+   "release_s": 30456.809081750223,
+   "released": true,
+   "tw_end_s": 33400.91502846449,
+   "payload_kg": 18.25196632954201,
+   "status": "REJECTED",
+   "owner": null,
+   "service_start_s": null,
+   "service_end_s": null
+  },
+  {
+   "request_id": "conflict_dense-30345347-0022",
+   "release_s": 30457.71029047695,
+   "released": true,
+   "tw_end_s": 33504.97994036935,
+   "payload_kg": 18.396044467614125,
+   "status": "COMPLETED",
+   "owner": "V1",
+   "service_start_s": 32536.308287286334,
+   "service_end_s": 33172.95029928499
+  },
+  {
+   "request_id": "conflict_dense-30345347-0023",
+   "release_s": 30590.328010714104,
+   "released": true,
+   "tw_end_s": 32949.70072822468,
+   "payload_kg": 15.557776394898482,
+   "status": "REJECTED",
+   "owner": null,
+   "service_start_s": null,
+   "service_end_s": null
+  }
+ ],
+ "events": [
+  {
+   "type": "claim",
+   "vehicle_id": "V1",
+   "request_id": "conflict_dense-30345347-0000",
+   "t": 28870.758978910468
+  },
+  {
+   "type": "claim",
+   "vehicle_id": "V2",
+   "request_id": "conflict_dense-30345347-0001",
+   "t": 28870.758978910468
+  },
+  {
+   "type": "claim",
+   "vehicle_id": "V3",
+   "request_id": "conflict_dense-30345347-0002",
+   "t": 28940.327131651884
+  },
+  {
+   "type": "claim",
+   "vehicle_id": "V1",
+   "request_id": "conflict_dense-30345347-0006",
+   "t": 29280.242748893914
+  },
+  {
+   "type": "claim",
+   "vehicle_id": "V3",
+   "request_id": "conflict_dense-30345347-0005",
+   "t": 29280.242748893914
+  },
+  {
+   "type": "claim",
+   "vehicle_id": "V2",
+   "request_id": "conflict_dense-30345347-0007",
+   "t": 29381.43853568321
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V1",
+   "t": 29454.578542229672,
+   "energy_kwh": 39.40716121089173
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V2",
+   "t": 29607.660879448176,
+   "energy_kwh": 39.27141528243887
+  },
+  {
+   "type": "claim",
+   "vehicle_id": "V1",
+   "request_id": "conflict_dense-30345347-0014",
+   "t": 29833.159546283576
+  },
+  {
+   "type": "service",
+   "vehicle_id": "V1",
+   "request_id": "conflict_dense-30345347-0000",
+   "t": 30001.523339332358
+  },
+  {
+   "type": "service",
+   "vehicle_id": "V2",
+   "request_id": "conflict_dense-30345347-0001",
+   "t": 30245.554356495668
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V1",
+   "t": 30258.722697398196,
+   "energy_kwh": 39.1628048946451
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V3",
+   "t": 30259.094018051775,
+   "energy_kwh": 38.47134663592038
+  },
+  {
+   "type": "claim",
+   "vehicle_id": "V3",
+   "request_id": "conflict_dense-30345347-0018",
+   "t": 30363.74233443782
+  },
+  {
+   "type": "claim",
+   "vehicle_id": "V1",
+   "request_id": "conflict_dense-30345347-0022",
+   "t": 30462.321880349744
+  },
+  {
+   "type": "claim",
+   "vehicle_id": "V2",
+   "request_id": "conflict_dense-30345347-0020",
+   "t": 30462.321880349744
+  },
+  {
+   "type": "service",
+   "vehicle_id": "V1",
+   "request_id": "conflict_dense-30345347-0014",
+   "t": 30753.399662176205
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V2",
+   "t": 30824.132404920536,
+   "energy_kwh": 38.72172806067656
+  },
+  {
+   "type": "service",
+   "vehicle_id": "V3",
+   "request_id": "conflict_dense-30345347-0002",
+   "t": 30940.453249963866
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V1",
+   "t": 31121.339614552107,
+   "energy_kwh": 38.81323772605396
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V3",
+   "t": 31360.356568238687,
+   "energy_kwh": 37.95993808231633
+  },
+  {
+   "type": "service",
+   "vehicle_id": "V2",
+   "request_id": "conflict_dense-30345347-0007",
+   "t": 31491.284058864494
+  },
+  {
+   "type": "service",
+   "vehicle_id": "V1",
+   "request_id": "conflict_dense-30345347-0006",
+   "t": 31678.47092763562
+  },
+  {
+   "type": "service",
+   "vehicle_id": "V3",
+   "request_id": "conflict_dense-30345347-0005",
+   "t": 32057.779293344793
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V2",
+   "t": 32272.320010683983,
+   "energy_kwh": 37.35639126521699
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V3",
+   "t": 32314.215491952986,
+   "energy_kwh": 37.64761936580619
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V1",
+   "t": 32536.308287286334,
+   "energy_kwh": 38.00054758185304
+  },
+  {
+   "type": "service",
+   "vehicle_id": "V3",
+   "request_id": "conflict_dense-30345347-0018",
+   "t": 32821.84825828755
+  },
+  {
+   "type": "service",
+   "vehicle_id": "V2",
+   "request_id": "conflict_dense-30345347-0020",
+   "t": 32826.319567684244
+  },
+  {
+   "type": "service",
+   "vehicle_id": "V1",
+   "request_id": "conflict_dense-30345347-0022",
+   "t": 33172.95029928499
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V1",
+   "t": 33862.144985577586,
+   "energy_kwh": 37.3183323437108
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V2",
+   "t": 34198.02255560741,
+   "energy_kwh": 35.919653855730566
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V3",
+   "t": 34456.775686246554,
+   "energy_kwh": 35.93640890138511
+  }
+ ],
+ "fleet_init": [
+  {
+   "vehicle_id": "V1",
+   "battery_kwh": 40.0,
+   "capacity_kg": 600.0
+  },
+  {
+   "vehicle_id": "V2",
+   "battery_kwh": 40.0,
+   "capacity_kg": 600.0
+  },
+  {
+   "vehicle_id": "V3",
+   "battery_kwh": 40.0,
+   "capacity_kg": 600.0
+  }
+ ]
+}

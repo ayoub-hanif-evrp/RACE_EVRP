@@ -1,0 +1,27 @@
+RACE-EVRP -- NOTICE (third-party data attribution; legal review by the owner required)
+
+Code: declared Apache-2.0 in pyproject.toml. NOTE: no LICENSE file is present in the repository
+root; the owner must add the license text before any release.
+
+Data (separate from code license):
+
+1. Road network, administrative boundaries and pickup candidate POIs derive from OpenStreetMap data
+   (c) OpenStreetMap contributors, available under the Open Database License (ODbL).
+   https://www.openstreetmap.org/copyright
+   Derived databases (graph files, candidate tables, scenario files that embed OSM geometry) must be
+   distributed under ODbL with attribution. Verified from the OSM copyright page on 2026-12-05.
+   Archived extract used for provenance: Geofabrik morocco-260101.osm.pbf (not redistributed here;
+   *.osm.pbf is git-ignored).
+
+2. Zone-by-day-by-hour congestion (TTI) workbook: Rouky & Bousouf, Mendeley Data,
+   DOI 10.17632/8hj76bpzpv.1. License recorded in reports/CASABLANCA_DATA_SOURCES.md as CC BY 4.0.
+   The live Mendeley page could not be fetched in this session (timeout), so the license text was
+   NOT re-verified on 2026-12-05. Verify before redistribution; give exact attribution.
+
+3. HCP (Haut-Commissariat au Plan, Morocco) RGPH-2024 population tables used only as demand-weight
+   covariates (16/22 zones matched, 15 used). Redistribution terms were not verified; the processed
+   weights are derived, but the owner must confirm HCP terms before releasing the raw tables.
+
+The demand (arrival times, time windows, weights, service times), fleet (energy per km, charging
+curve) and travel-time modifiers are SYNTHETIC / MODELED and are not measured courier orders or
+calibrated vehicle energy. No data from other cities is used.

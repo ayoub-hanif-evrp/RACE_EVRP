@@ -441,7 +441,7 @@ class RaceMultiAgentEnv:
                 return False
             elif ev.type == EventType.MESSAGE_DELIVER:
                 msg = next(m for m in sim.bus.history if m.msg_id == ev.payload["msg_id"])
-                sim.bus.deliver(msg)
+                sim._deliver_msg(msg)
                 if msg.kind == "task_bid":
                     sim._ingest_task_bid(msg.recipient, dict(msg.payload), sender=msg.sender)
                 elif msg.kind == "state_update":

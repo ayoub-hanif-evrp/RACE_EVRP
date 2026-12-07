@@ -1,0 +1,8 @@
+{
+  "status": "REPLAY_LITE_SAMPLE",
+  "n_jobs": 72,
+  "n_deterministic_match": 72,
+  "n_with_violations": 0,
+  "wall_s": 848.3078719999903,
+  "coverage_note": "stratified sample (first N episodes per regime), request/vehicle-level invariants only"
+}

@@ -1,0 +1,147 @@
+........................................................................ [ 22%]
+......................................F................................F [ 45%]
+.......F...........................xF.F................................. [ 68%]
+........................................................................ [ 91%]
+.................FF........                                              [100%]
+================================== FAILURES ===================================
+___________________ test_bc_smoke_native_execute_student_ot ___________________
+tests\test_marl_bc_smoke.py:57: in test_bc_smoke_native_execute_student_ot
+    behavior_clone(actor, batch, epochs=15, lr=1e-3)
+src\race_casablanca\marl\bc.py:587: in behavior_clone
+    raise ValueError(
+E   ValueError: teacher labels violate the legal action mask (op=0, comm=41); refusing to run behavior cloning on label/mask conflicts
+_________________ test_gae_cuts_across_episode_reset_boundary _________________
+tests\test_marl_stage82_correctness.py:92: in test_gae_cuts_across_episode_reset_boundary
+    adv2, _ = compute_gae_time(rewards, values, dones2, truncs2, last_value=0.0, gamma=0.99, lam=0.95)
+src\race_casablanca\marl\buffer.py:47: in compute_gae_time
+    raise ValueError("truncated steps require next_values (critic value at the cut state)")
+E   ValueError: truncated steps require next_values (critic value at the cut state)
+________________ test_truncation_bootstraps_but_done_does_not _________________
+tests\test_marl_time_axis_and_gae.py:70: in test_truncation_bootstraps_but_done_does_not
+    adv_tr, _ = compute_gae_time(
+src\race_casablanca\marl\buffer.py:47: in compute_gae_time
+    raise ValueError("truncated steps require next_values (critic value at the cut state)")
+E   ValueError: truncated steps require next_values (critic value at the cut state)
+____________________ test_eval_bc_g2_smoke_returns_metrics ____________________
+tests\test_phase3_g2_bc.py:12: in test_eval_bc_g2_smoke_returns_metrics
+    out = eval_bc_g2(
+src\race_casablanca\marl\phase3_eval.py:286: in eval_bc_g2
+    losses = behavior_clone(
+src\race_casablanca\marl\bc.py:587: in behavior_clone
+    raise ValueError(
+E   ValueError: teacher labels violate the legal action mask (op=0, comm=1); refusing to run behavior cloning on label/mask conflicts
+______________________ test_phase3_mappo_smoke_conflict _______________________
+tests\test_phase3_reward_train.py:77: in test_phase3_mappo_smoke_conflict
+    behavior_clone(trainer.actor, batch, epochs=3, device=trainer.device)
+src\race_casablanca\marl\bc.py:587: in behavior_clone
+    raise ValueError(
+E   ValueError: teacher labels violate the legal action mask (op=0, comm=6); refusing to run behavior cloning on label/mask conflicts
+_____________________________ test_communes_count _____________________________
+..\..\..\..\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\compat\_optional.py:158: in import_optional_dependency
+    module = importlib.import_module(name)
+..\..\..\..\AppData\Local\Programs\Python\Python312\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+E   ModuleNotFoundError: No module named 'openpyxl'
+
+The above exception was the direct cause of the following exception:
+tests\test_traffic_parsing.py:17: in test_communes_count
+    communes = load_communes(_workbook())
+src\race_casablanca\traffic\workbook.py:29: in load_communes
+    raw = pd.read_excel(path, sheet_name="Table 1. Population size in eac", header=None)
+..\..\..\..\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\io\excel\_base.py:481: in read_excel
+    io = ExcelFile(
+..\..\..\..\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\io\excel\_base.py:1621: in __init__
+    self._reader = self._engines[engine](
+..\..\..\..\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\io\excel\_openpyxl.py:559: in __init__
+    import_optional_dependency("openpyxl")
+..\..\..\..\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\compat\_optional.py:161: in import_optional_dependency
+    raise ImportError(msg) from err
+E   ImportError: `Import openpyxl` failed.  Use pip or conda to install the openpyxl package.
+__________________ test_trajectory_hours_cover_week_and_day ___________________
+..\..\..\..\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\compat\_optional.py:158: in import_optional_dependency
+    module = importlib.import_module(name)
+..\..\..\..\AppData\Local\Programs\Python\Python312\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+E   ModuleNotFoundError: No module named 'openpyxl'
+
+The above exception was the direct cause of the following exception:
+tests\test_traffic_parsing.py:22: in test_trajectory_hours_cover_week_and_day
+    traj = load_all_trajectories(_workbook())
+src\race_casablanca\traffic\workbook.py:162: in load_all_trajectories
+    frames = [_parse_day_sheet(path, day, sheet) for day, sheet in DAY_SHEETS.items()]
+src\race_casablanca\traffic\workbook.py:107: in _parse_day_sheet
+    raw = pd.read_excel(path, sheet_name=sheet, header=None)
+..\..\..\..\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\io\excel\_base.py:481: in read_excel
+    io = ExcelFile(
+..\..\..\..\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\io\excel\_base.py:1621: in __init__
+    self._reader = self._engines[engine](
+..\..\..\..\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\io\excel\_openpyxl.py:559: in __init__
+    import_optional_dependency("openpyxl")
+..\..\..\..\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\compat\_optional.py:161: in import_optional_dependency
+    raise ImportError(msg) from err
+E   ImportError: `Import openpyxl` failed.  Use pip or conda to install the openpyxl package.
+============================== warnings summary ===============================
+..\..\..\..\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\_fontconfig_pattern.py:64
+  C:\Users\AYOUB\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\_fontconfig_pattern.py:64: PyparsingDeprecationWarning: 'oneOf' deprecated - use 'one_of'
+    prop = Group((name + Suppress("=") + comma_separated(value)) | oneOf(_CONSTANTS))
+
+..\..\..\..\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\_fontconfig_pattern.py:85
+..\..\..\..\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\_fontconfig_pattern.py:85
+..\..\..\..\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\_fontconfig_pattern.py:85
+..\..\..\..\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\_fontconfig_pattern.py:85
+..\..\..\..\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\_fontconfig_pattern.py:85
+..\..\..\..\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\_fontconfig_pattern.py:85
+  C:\Users\AYOUB\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\_fontconfig_pattern.py:85: PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'
+    parse = parser.parseString(pattern)
+
+..\..\..\..\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\_fontconfig_pattern.py:89
+..\..\..\..\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\_fontconfig_pattern.py:89
+..\..\..\..\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\_fontconfig_pattern.py:89
+..\..\..\..\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\_fontconfig_pattern.py:89
+..\..\..\..\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\_fontconfig_pattern.py:89
+..\..\..\..\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\_fontconfig_pattern.py:89
+  C:\Users\AYOUB\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\_fontconfig_pattern.py:89: PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'
+    parser.resetCache()
+
+..\..\..\..\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\_mathtext.py:45
+  C:\Users\AYOUB\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\_mathtext.py:45: PyparsingDeprecationWarning: 'enablePackrat' deprecated - use 'enable_packrat'
+    ParserElement.enablePackrat()
+
+tests\test_marl_bc_smoke.py:18
+  C:\Users\AYOUB\OneDrive - EMSI\Bureau\PHD_WORK\RACE\tests\test_marl_bc_smoke.py:18: PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.slow
+
+tests\test_marl_native_parity.py:193
+  C:\Users\AYOUB\OneDrive - EMSI\Bureau\PHD_WORK\RACE\tests\test_marl_native_parity.py:193: PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.slow
+
+tests\test_marl_native_parity.py:215
+  C:\Users\AYOUB\OneDrive - EMSI\Bureau\PHD_WORK\RACE\tests\test_marl_native_parity.py:215: PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.slow
+
+tests\test_marl_stage83_bridge.py:10
+  C:\Users\AYOUB\OneDrive - EMSI\Bureau\PHD_WORK\RACE\tests\test_marl_stage83_bridge.py:10: PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.slow
+
+tests\test_phase2_conflict_po.py:143
+  C:\Users\AYOUB\OneDrive - EMSI\Bureau\PHD_WORK\RACE\tests\test_phase2_conflict_po.py:143: PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.slow
+
+tests\test_phase3_g2_bc.py:8
+  C:\Users\AYOUB\OneDrive - EMSI\Bureau\PHD_WORK\RACE\tests\test_phase3_g2_bc.py:8: PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.slow
+
+tests\test_phase3_reward_train.py:56
+  C:\Users\AYOUB\OneDrive - EMSI\Bureau\PHD_WORK\RACE\tests\test_phase3_reward_train.py:56: PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.slow
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_marl_bc_smoke.py::test_bc_smoke_native_execute_student_ot
+FAILED tests/test_marl_stage82_correctness.py::test_gae_cuts_across_episode_reset_boundary
+FAILED tests/test_marl_time_axis_and_gae.py::test_truncation_bootstraps_but_done_does_not
+FAILED tests/test_phase3_g2_bc.py::test_eval_bc_g2_smoke_returns_metrics - Va...
+FAILED tests/test_phase3_reward_train.py::test_phase3_mappo_smoke_conflict - ...
+FAILED tests/test_traffic_parsing.py::test_communes_count - ImportError: `Imp...
+FAILED tests/test_traffic_parsing.py::test_trajectory_hours_cover_week_and_day
+PYTEST_EXIT=0  

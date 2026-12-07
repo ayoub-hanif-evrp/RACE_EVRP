@@ -480,6 +480,25 @@ def _advance_without_reexec(env: RaceMultiAgentEnv) -> dict:
     return out
 
 
+def _project_to_legal(op_a: int, comm_a: int, st) -> tuple[int, int, bool, bool]:
+    """Project a teacher label onto the learner's legal mask at one decision (dataset only).
+
+    The native teacher can act outside the learner's mask (e.g. send to an infeasible, cooled-down
+    or send-capped task). Such labels are replaced by the always-legal DEFER / SUPPRESS action.
+    Returns (op, comm, projected_op, projected_comm). The executed teacher actions are not changed.
+    """
+    op_m = np.asarray(st.op_mask)
+    cm_m = np.asarray(st.comm_mask)
+    pj_op = (not (0 <= op_a < op_m.shape[0])) or op_m[op_a] < 0.5
+    pj_comm = (not (0 <= comm_a < cm_m.shape[0])) or cm_m[comm_a] < 0.5
+    return (
+        OP_DEFER if pj_op else int(op_a),
+        COMM_SUPPRESS if pj_comm else int(comm_a),
+        bool(pj_op),
+        bool(pj_comm),
+    )
+
+
 def collect_bc_batch(
     env: RaceMultiAgentEnv,
     *,
@@ -497,6 +516,9 @@ def collect_bc_batch(
     """
     steps = env.reset(seed=seed)
     obs_l, op_l, comm_l, opm_l, cmm_l = [], [], [], [], []
+    n_proj_op = 0
+    n_proj_comm = 0
+    n_label_samples = 0
     ep_seed = seed
     coop = CooperativeTeacherAdapter() if teacher == "cooperative" else None
     native_mode = None
@@ -526,7 +548,7 @@ def collect_bc_batch(
             already_executed = False
         for vid, st in steps.items():
             obs_l.append(st.obs)
-            op_l.append(labels[vid][0])
+            op_a = int(labels[vid][0])
             # F training: only imitate sends that need energy-cert / contest.
             comm_a = int(labels[vid][1])
             if getattr(env, "ablation", "") == "F_race_marl":
@@ -543,6 +565,11 @@ def collect_bc_batch(
                         )
                         if not env._task_needs_energy_cert(obs, t, chk):
                             comm_a = COMM_SUPPRESS
+            op_a, comm_a, pj_op, pj_comm = _project_to_legal(op_a, comm_a, st)
+            n_proj_op += int(pj_op)
+            n_proj_comm += int(pj_comm)
+            n_label_samples += 1
+            op_l.append(op_a)
             comm_l.append(comm_a)
             opm_l.append(st.op_mask)
             cmm_l.append(st.comm_mask)
@@ -564,6 +591,9 @@ def collect_bc_batch(
         "op_mask": np.asarray(opm_l, dtype=np.float32),
         "comm_mask": np.asarray(cmm_l, dtype=np.float32),
         "teacher": teacher,
+        "n_label_samples": int(n_label_samples),
+        "n_projected_op": int(n_proj_op),
+        "n_projected_comm": int(n_proj_comm),
     }
 
 
@@ -579,6 +609,15 @@ def behavior_clone(
 ) -> list[float]:
     """Imitate teacher op/comm. ``send_boost`` upweights non-suppress comm classes (G4)."""
     device = torch.device(device)
+    conflicts = label_mask_conflicts(batch)
+    if conflicts["op"] or conflicts["comm"]:
+        # A teacher label masked as illegal gives a masked logit ~finfo.min/2, so its cross-entropy
+        # is ~1e35 and overflows to inf under class weights (historical NaN mechanism, see
+        # reports/research_v2/AUDIT_REGISTER.md HIST-BC-NAN). Refuse rather than train on it.
+        raise ValueError(
+            f"teacher labels violate the legal action mask (op={conflicts['op']}, comm={conflicts['comm']}); "
+            "refusing to run behavior cloning on label/mask conflicts"
+        )
     actor = actor.to(device)
     opt = torch.optim.Adam(actor.parameters(), lr=lr)
     obs = torch.as_tensor(batch["obs"], device=device)
@@ -622,6 +661,22 @@ def behavior_clone(
     return losses
 
 
+def label_mask_conflicts(batch: dict) -> dict[str, int]:
+    """Count teacher labels that are masked illegal (legal-mask coverage check)."""
+    op = np.asarray(batch["op"], dtype=np.int64)
+    comm = np.asarray(batch["comm"], dtype=np.int64)
+    n = int(len(op))
+    if n == 0:
+        return {"op": 0, "comm": 0}
+    opm = np.asarray(batch["op_mask"], dtype=np.float32)
+    cmm = np.asarray(batch["comm_mask"], dtype=np.float32)
+    idx = np.arange(n)
+    return {
+        "op": int(np.sum(opm[idx, op] < 0.5)),
+        "comm": int(np.sum(cmm[idx, comm] < 0.5)),
+    }
+
+
 def evaluate_bc_accuracy(
     actor: FactorizedActor,
     batch: dict[str, np.ndarray],
@@ -658,6 +713,7 @@ def evaluate_bc_accuracy(
         "charge_accuracy_reason": charge_reason,
         "n": int(len(batch["op"])),
         "teacher": str(batch.get("teacher", "")),
+        "label_mask_conflicts": label_mask_conflicts(batch),
     }
 
 
@@ -686,6 +742,9 @@ def dagger_aggregate(
     )
     steps = env.reset(seed=seed)
     obs_l, op_l, comm_l, opm_l, cmm_l = [], [], [], [], []
+    d_proj_op = 0
+    d_proj_comm = 0
+    d_label_samples = 0
     ep_seed = seed
     for _ in range(n_steps):
         if label_teacher is not None:
@@ -695,8 +754,14 @@ def dagger_aggregate(
         student_actions: dict[str, tuple[int, int]] = {}
         for vid, st in steps.items():
             obs_l.append(st.obs)
-            op_l.append(labels[vid][0])
-            comm_l.append(labels[vid][1])
+            op_a, comm_a, pj_op, pj_comm = _project_to_legal(
+                int(labels[vid][0]), int(labels[vid][1]), st
+            )
+            d_proj_op += int(pj_op)
+            d_proj_comm += int(pj_comm)
+            d_label_samples += 1
+            op_l.append(op_a)
+            comm_l.append(comm_a)
             opm_l.append(st.op_mask)
             cmm_l.append(st.comm_mask)
             with torch.no_grad():
@@ -717,6 +782,11 @@ def dagger_aggregate(
             if label_teacher is not None:
                 label_teacher.reset()
     tag = f"{teacher}_dagger"
+    counts = {
+        "n_label_samples": int(d_label_samples),
+        "n_projected_op": int(d_proj_op),
+        "n_projected_comm": int(d_proj_comm),
+    }
     new = {
         "obs": np.asarray(obs_l, dtype=np.float32),
         "op": np.asarray(op_l, dtype=np.int64),
@@ -724,6 +794,7 @@ def dagger_aggregate(
         "op_mask": np.asarray(opm_l, dtype=np.float32),
         "comm_mask": np.asarray(cmm_l, dtype=np.float32),
         "teacher": tag,
+        **counts,
     }
     if prior_batch is None:
         return new
@@ -734,4 +805,5 @@ def dagger_aggregate(
         "op_mask": np.concatenate([prior_batch["op_mask"], new["op_mask"]], axis=0),
         "comm_mask": np.concatenate([prior_batch["comm_mask"], new["comm_mask"]], axis=0),
         "teacher": tag,
+        **{k: int(prior_batch.get(k, 0)) + v for k, v in counts.items()},
     }

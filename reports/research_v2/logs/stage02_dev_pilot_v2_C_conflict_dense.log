@@ -1,0 +1,34 @@
+Loading network for run_id=stage02_dev_pilot_v2_C_conflict_dense ...
+  progress 10/24
+  progress 20/24
+  progress 24/24
+{
+  "run_id": "stage02_dev_pilot_v2_C_conflict_dense",
+  "split": "research_v2/dev",
+  "created_utc": "2026-12-07T16:50:15.001791+00:00",
+  "n_planned": 24,
+  "n_completed": 24,
+  "n_failed": 0,
+  "wall_s": 492.04066490000696,
+  "methods": [
+    "v2_C_random_matched"
+  ],
+  "regimes": [
+    "conflict_dense"
+  ],
+  "delays": [
+    0.0,
+    30.0
+  ],
+  "n_per_regime": 12,
+  "by_method": {
+    "v2_C_random_matched": {
+      "n": 24,
+      "mean_ot": 0.3611111111111111,
+      "mean_bytes": 12261.75
+    }
+  },
+  "rows_sha256": "e732e4c9bc2ba1cd16531651855b250b2de79e15d7945b216172533a699fe5c1"
+}
+Wrote C:\Users\AYOUB\OneDrive - EMSI\Bureau\PHD_WORK\RACE\data\casablanca\online_results\research_v2\stage02_dev_pilot_v2_C_conflict_dense\rows.json
+DEV_DONE  

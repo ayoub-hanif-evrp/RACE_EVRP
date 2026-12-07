@@ -1,0 +1,83 @@
+{
+  "config_sha256": "93c9393242614aa33fd20f4fa89f889e86822a63cffd62752c2e9f278ad35975",
+  "counts": {
+    "executed": 0,
+    "failed": 0,
+    "ok": 12,
+    "planned": 12,
+    "skipped_resumed": 12
+  },
+  "finished_utc": "2026-12-06T22:05:42.776569+00:00",
+  "git_head": "fcd5000721aca1bdcb9596bc6742d2733e68a1dc",
+  "job_kind": "c3_replay",
+  "jobs": [
+    {
+      "key": "1b7e463b5fbf895ea5ae38c3fd6b3b78aef5930a95588a13dbdfd4b7ed0f0206",
+      "source": "resumed",
+      "status": "ok"
+    },
+    {
+      "key": "3c08bb4090aeb8ddb213130fca533a5efdb57f6b6c9464277e6159bfa1aac673",
+      "source": "resumed",
+      "status": "ok"
+    },
+    {
+      "key": "7b83d398a20f9f0a39ff3d51b6c2c6fc8716b0c88e0147221b42b5a972d8c5ed",
+      "source": "resumed",
+      "status": "ok"
+    },
+    {
+      "key": "6444404fd668ad7acce0fd06ea04d2a763248945c4fafcedd2b6fd63532ee5c4",
+      "source": "resumed",
+      "status": "ok"
+    },
+    {
+      "key": "91f6987255e1afda352ee18803173900e7bbdfedcd744eccb1ec825899cd8b2a",
+      "source": "resumed",
+      "status": "ok"
+    },
+    {
+      "key": "30ba50eda5876048ba3c78a1946efaefc10d7db4e9c5db84f90321ae78c71e79",
+      "source": "resumed",
+      "status": "ok"
+    },
+    {
+      "key": "ef55a89d249a498d1762d4cd9a249020083ae49cd038a279cfd53da1966ad0f5",
+      "source": "resumed",
+      "status": "ok"
+    },
+    {
+      "key": "75f41ba38a019b7bdd64e120ebb7b1a17a8faf049f93dcb474e4867d432cbe09",
+      "source": "resumed",
+      "status": "ok"
+    },
+    {
+      "key": "c2405a2a0750575490ce757f2db1a86454d58d5a4dd76e4fc24db560a996ba0d",
+      "source": "resumed",
+      "status": "ok"
+    },
+    {
+      "key": "7f1d685c84f0bf57a4fb5b15e890d65a632c9163bd3ea5b68c880c3985d2bc61",
+      "source": "resumed",
+      "status": "ok"
+    },
+    {
+      "key": "4bebd66eabdf82b922d14eb58c326367ac1156b2a16c23b2d224a1fd37137a85",
+      "source": "resumed",
+      "status": "ok"
+    },
+    {
+      "key": "55647f3acdb38a6914c9fbdbe6179fe41b0724359a122b7c0a6e278a549442a2",
+      "source": "resumed",
+      "status": "ok"
+    }
+  ],
+  "jobs_file": "configs/research_v2/stage01_jobs.json",
+  "note": "Stage 01 runner. Dev namespace only; no confirmatory or locked evaluation.",
+  "python": "3.12.10",
+  "run_id": "stage01_runner_v1",
+  "schema_version": "research_v2.run_manifest.v2",
+  "split": "dev",
+  "started_utc": "2026-12-06T22:05:42.745527+00:00",
+  "status": "complete"
+}

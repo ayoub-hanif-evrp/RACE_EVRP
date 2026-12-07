@@ -1,7 +1,8 @@
 {
-  "schema_version": "research_v2.stage01_gate.v1",
+  "schema_version": "research_v2.stage01_gate.v2",
   "head_at_audit": "75d8394d9d71e9799ec4b4e47c9c248383113025",
   "branch": "research_v2/correctness-foundations",
+  "working_tree": "dirty: Stage 01 patches uncommitted; archived in reports/research_v2/logs/stage01_tracked_changes.patch and stage01_source_manifest.json",
   "gates": {
     "C1_information": {
       "status": "PASS",
@@ -14,66 +15,100 @@
         "src/race_casablanca/marl/staging.py",
         "reports/research_v2/FORMULATION_AND_INFORMATION_CONTRACT.md"
       ],
-      "explanation": "Local cert filter is primary; oracle_global isolated; causal staging; twin-world and future-snap tests pass. Optional Casablanca twin may skip without osmnx."
+      "explanation": "Local certificate filter is primary; the global oracle is isolated as oracle_global (diagnostic only). Causal staging (depot_neighbors / all_depot) is future-invariant to unreleased requests. Twin-world peer-battery and leaky-staging negative controls are tested. The optional Casablanca twin-world test runs here because osmnx 2.1.1 is installed in the pinned environment. Remote and fleet-wide information limits are documented in FORMULATION_AND_INFORMATION_CONTRACT.md.",
+      "run_utc": "2026-12-06T22:02:01.761215+00:00",
+      "log": "reports/research_v2/logs/C1_information.log"
     },
     "C2_RL": {
       "status": "PASS",
-      "command": "python -m pytest tests/research_v2/test_research_v2_ppo_likelihood.py tests/research_v2/test_research_v2_rollout_lifecycle.py tests/research_v2/test_research_v2_freeze.py tests/research_v2/test_research_v2_bc_finiteness.py -q",
+      "command": "python -m pytest tests/research_v2/test_research_v2_ppo_likelihood.py tests/research_v2/test_research_v2_rollout_lifecycle.py tests/research_v2/test_research_v2_freeze.py tests/research_v2/test_research_v2_bc_finiteness.py tests/research_v2/test_research_v2_bc_label_mask.py tests/research_v2/test_research_v2_resume.py -q",
       "exit_status": 0,
       "evidence": [
         "tests/research_v2/test_research_v2_ppo_likelihood.py",
         "tests/research_v2/test_research_v2_rollout_lifecycle.py",
         "tests/research_v2/test_research_v2_freeze.py",
         "tests/research_v2/test_research_v2_bc_finiteness.py",
+        "tests/research_v2/test_research_v2_bc_label_mask.py",
+        "tests/research_v2/test_research_v2_resume.py",
         "src/race_casablanca/marl/mappo.py",
-        "src/race_casablanca/marl/bc.py"
+        "src/race_casablanca/marl/buffer.py",
+        "src/race_casablanca/marl/bc.py",
+        "reports/research_v2/AUDIT_REGISTER.md"
       ],
-      "explanation": "PPO stores proposed actions/logprobs; GAE episode-boundary and freeze_op tests pass; BC finiteness + allow_nan=False."
+      "explanation": "PPO stores proposed actions and log-probabilities (analytical and regression tests). Truncated steps cut the GAE chain and bootstrap from the cut-state critic value (next_values); natural terminals do not bootstrap. Rollouts persist across collect calls and resume bit-identically at a rollout boundary. Freezing op/comm heads is bit-identical across updates at trainer level. BC refuses teacher labels that violate the legal mask and projects them (dataset only, counted). BC losses are finite and JSON is written with allow_nan=false. Disclosed: the native teacher places about 10.7% of comm labels outside the learner mask on one diagnostic scenario (reports/research_v2/logs/bc_projection_audit.json).",
+      "run_utc": "2026-12-06T22:07:43.429498+00:00",
+      "log": "reports/research_v2/logs/C2_RL.log"
     },
     "C3_physics": {
       "status": "PASS",
-      "command": "python -m pytest tests/research_v2/test_research_v2_trace_replay.py -q",
+      "command": "python -m pytest tests/research_v2/test_research_v2_trace_replay.py -q && python scripts/research_v2/smoke_replay_casablanca.py",
       "exit_status": 0,
       "evidence": [
         "tests/research_v2/test_research_v2_trace_replay.py",
+        "tests/research_v2/test_research_v2_ledger_live.py",
         "src/race_casablanca/sim/trace_replay.py",
+        "scripts/research_v2/smoke_replay_casablanca.py",
+        "data/casablanca/online_results/research_v2/stage01_c3_replay_smoke_v1/summary.json",
+        "data/casablanca/online_results/research_v2/stage01_runner_v1/run_manifest.json",
         "reports/research_v2/PHYSICAL_VALIDATION.md"
       ],
-      "explanation": "Independent replay validator rejects corrupted traces; charging units documented. Broader Casablanca schedule-parity smoke recommended in Stage 02."
+      "explanation": "Independent replay validator (no policy feasibility code) rejects corrupted traces (duplicate owner, charging away from depot, premature service, reassignment without release) and accepts clean and live traces, including a low-SOC trace with depot charging. Casablanca C3 smoke: 12 dev-namespace runs (A, B, I; delays 0 and 30 s; baseline and conflict_dense) all pass the validator with zero violations and identical ledger and legacy bid counters. This is an internal-consistency check, not a performance result, and it does not validate the EV energy model against measured data.",
+      "run_utc": "2026-12-06T22:05:17.631305+00:00",
+      "log": "reports/research_v2/logs/C3_physics.log"
     },
     "C4_accounting": {
       "status": "PASS",
-      "command": "python -m pytest tests/research_v2/test_research_v2_accounting.py -q",
+      "command": "python -m pytest tests/research_v2/test_research_v2_accounting.py tests/research_v2/test_research_v2_ledger_live.py -q",
       "exit_status": 0,
       "evidence": [
         "tests/research_v2/test_research_v2_accounting.py",
+        "tests/research_v2/test_research_v2_ledger_live.py",
         "src/race_casablanca/sim/message_ledger.py",
+        "src/race_casablanca/sim/environment.py",
         "reports/research_v2/COMMUNICATION_ACCOUNTING.md"
       ],
-      "explanation": "Ledger conservation and NA byte ratios pass. Full OnlineSimulator send-path wiring is a Stage 02 completion item."
+      "explanation": "Ledger conservation holds (exactly one outcome per entry; delivered + dropped + expired bytes equal attempted bytes). Per-recipient fan-out is metered. Zero denominators return null (NA), never max(1, den). Registry traffic is separated from peer traffic. Live ledger bid totals equal the legacy counters for several policies, delays and loss levels; two live bugs were found and fixed. Keyed channel loss is order-independent (unit tests). Open limits: the evaluator still reads legacy counters (equal on all checked runs), and the total versus incremental byte table is not yet published for every method.",
+      "run_utc": "2026-12-06T22:05:19.639104+00:00",
+      "log": "reports/research_v2/logs/C4_accounting.log"
     },
     "C5_data": {
       "status": "PASS",
-      "command": "python -c \"import json; from pathlib import Path; json.loads(Path('configs/research_v2/split_protocol.json').read_text(encoding='utf-8')); print('ok')\"",
+      "command": "python scripts/research_v2/verify_c5_assets.py",
       "exit_status": 0,
       "evidence": [
+        "reports/research_v2/C5_asset_split_verification.json",
+        "scripts/research_v2/verify_c5_assets.py",
         "configs/research_v2/split_protocol.json",
         "reports/research_v2/DATA_AND_SPLIT_PROTOCOL.md",
-        "reports/research_v2/HISTORICAL_ARTIFACT_INDEX.md"
+        "reports/research_v2/HISTORICAL_ARTIFACT_INDEX.md",
+        "data/casablanca/manifests/network_manifest.json"
       ],
-      "explanation": "Split namespaces declared; confirmatory not materialized; causal staging demonstrated; no confirmatory evaluation performed."
+      "explanation": "The raw OSM PBF SHA-256 and MD5 match their manifest and sidecar; the derived graph loads and is strongly connected. The protocol ranges equal the ranges enforced in seed_banks (a correction was made to the JSON). Dev, val and confirmatory namespaces are pairwise disjoint and disjoint from training and historical banks. Causal staging is demonstrated by tests. No confirmatory scenario is materialized and no new confirmatory evaluation was run in Stage 01. Disclosed open item (not a C5 failure): sim/environment.py changed after the Stage 03 freeze; bit-identical reproduction of the frozen rows is not re-verified (see AUDIT_REGISTER FREEZE-DRIFT).",
+      "run_utc": "2026-12-06T22:05:22.496445+00:00",
+      "log": "reports/research_v2/logs/C5_data.log"
     },
     "C6_reproducibility": {
       "status": "PASS",
-      "command": "python -m pytest tests/research_v2 -q && python scripts/research_v2/validate_stage01_gates.py",
+      "command": "python -m pytest tests/research_v2 -q && python scripts/research_v2/run.py --split dev --run-id stage01_runner_v1 --resume",
       "exit_status": 0,
       "evidence": [
+        "reports/research_v2/environment_freeze.txt",
+        "reports/research_v2/logs/freeze_venv_pip_freeze.txt",
+        "reports/research_v2/logs/freeze_venv_install.log",
+        "reports/research_v2/logs/pytest_full_freeze_venv.log",
+        "reports/research_v2/logs/stage01_tracked_changes.patch",
+        "reports/research_v2/logs/stage01_source_manifest.json",
         "scripts/research_v2/run.py",
         "scripts/research_v2/validate_stage01_gates.py",
-        "reports/research_v2/REPRODUCTION.md",
-        "data/casablanca/online_results/research_v2/stage01_smoke_init/run_manifest.json"
+        "scripts/research_v2/archive_source_manifest.py",
+        "configs/research_v2/stage01_jobs.json",
+        "data/casablanca/online_results/research_v2/stage01_runner_v1/run_manifest.json",
+        ".github/workflows/tests.yml",
+        "reports/research_v2/REPRODUCTION.md"
       ],
-      "explanation": "Local research_v2 pytest green; gate validator; runner writes manifests under research_v2/. GitHub Actions not re-executed in this session."
+      "explanation": "Pinned environment: a fresh virtual environment built from reports/research_v2/environment_freeze.txt (torch installed from the PyTorch CPU index) matches all 61 pinned lines exactly, and pip check reports no broken requirements. The full test suite was executed in that environment (reports/research_v2/logs/pytest_full_freeze_venv.log). Source: the uncommitted tree is archived as a patch plus a SHA-256 manifest (no commit, reset or push). Runner: scripts/research_v2/run.py runs 12 keyed, idempotent C3 jobs (resume skips completed jobs and reruns failed ones; covered by tests). Verifier: this validator. Remote CI was NOT executed (no push was authorized); its workflow scope is narrower than the full suite (see AUDIT_REGISTER CI-SCOPE).",
+      "run_utc": "2026-12-06T22:05:42.789163+00:00",
+      "log": "reports/research_v2/logs/C6_reproducibility.log"
     }
   },
   "artifacts": [
@@ -88,14 +123,97 @@
     "reports/research_v2/STAGE01_HANDOFF.md",
     "reports/research_v2/stage01_gate.json",
     "configs/research_v2/split_protocol.json",
+    "configs/research_v2/stage01_jobs.json",
     "scripts/research_v2/validate_stage01_gates.py",
     "scripts/research_v2/run.py",
-    "data/casablanca/online_results/research_v2/stage01_smoke_init/run_manifest.json"
+    "scripts/research_v2/verify_c5_assets.py",
+    "scripts/research_v2/smoke_replay_casablanca.py",
+    "scripts/research_v2/archive_source_manifest.py",
+    "scripts/research_v2/bc_projection_audit.py",
+    "reports/research_v2/C5_asset_split_verification.json",
+    "reports/research_v2/logs/bc_projection_audit.json",
+    "data/casablanca/online_results/research_v2/stage01_c3_replay_smoke_v1/summary.json",
+    "data/casablanca/online_results/research_v2/stage01_runner_v1/run_manifest.json"
   ],
   "limitations": [
-    "Message ledger module exists with tests but is not yet hooked into every OnlineSimulator broadcast.",
-    "MAPPO.collect still resets at chunk start; prefer complete-episode collection in Stage 02.",
-    "Optional Casablanca twin-world test may skip without osmnx/raw assets.",
-    "Historical top_tier metrics are not research_v2 confirmatory evidence."
-  ]
+    "Remote CI has not been executed (no push authorized). The local equivalent is the pinned-environment full-suite run.",
+    "FREEZE-DRIFT (open): sim/environment.py changed after the Stage 03 freeze. Bit-identical reproduction of the frozen rows is not re-verified; re-executing confirmatory jobs needs an explicit decision.",
+    "BC teacher labels are projected onto the learner's legal mask (about 10.7% of comm labels on one diagnostic scenario). Any BC result must report the projection counts.",
+    "Keyed channel loss is unit-tested but not used in any experiment (packet_loss_p = 0 everywhere).",
+    "The evaluator still reads legacy bid counters; they equal the ledger on all checked runs. The total versus incremental byte table is not yet produced for every method.",
+    "The CI workflow runs tests/research_v2 and a lightweight list, not the full suite (CI-SCOPE).",
+    "The canonical runner covers the C3 job kind only; the val split and the MARL training jobs have no Stage 01 job kind.",
+    "Historical top_tier results are not research_v2 evidence."
+  ],
+  "environment": {
+    "python_executable": "C:\\Users\\AYOUB\\venvs\\race_freeze_v2\\Scripts\\python.exe",
+    "python_version": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "pip_freeze_lines": 61,
+    "pip_freeze_sha256": "89f8e3bf8e9e321a9b7f2791611f54f8bc644e2b1e531abfba5e0e25cf358a55",
+    "pinned_freeze_file": "reports/research_v2/environment_freeze.txt",
+    "pinned_lines": 61,
+    "pinned_lines_exact_match": 61,
+    "pinned_lines_missing_in_live": [],
+    "live_lines_not_pinned": [],
+    "pip_freeze_exit_status": 0,
+    "captured_utc": "2026-12-06T22:22:56.472106+00:00"
+  },
+  "artifact_sha256": {
+    "reports/research_v2/AUDIT_REGISTER.md": "cbdd17e9ab90ad133015518678226b77dfd11b5c4503cb19809f5b8c8542504b",
+    "reports/research_v2/FORMULATION_AND_INFORMATION_CONTRACT.md": "4f544336417e90cf171543ad5f717ad23e9db0ef1e36910064aabdcc767f182e",
+    "reports/research_v2/PHYSICAL_VALIDATION.md": "85ff53f8a59d432185105c65c8769d1da65b8ed936bafd285878ab7ea0d00966",
+    "reports/research_v2/COMMUNICATION_ACCOUNTING.md": "16d4e712732e7d55a2a32c6dcf133942d8abf1585f686add8be84a109cf67701",
+    "reports/research_v2/DATA_AND_SPLIT_PROTOCOL.md": "643212ff873b8cfa7ad1dfe7cdcc13c638afeb4307eb023c0b0f0b6c8b15f71c",
+    "reports/research_v2/LITERATURE_REGISTER.md": "9076a331cef15e008cc8c6c5af2bcdb9f40fbc90f8cfab105e623cbf29be2da6",
+    "reports/research_v2/HISTORICAL_ARTIFACT_INDEX.md": "75f9c9a9e219b031da57067662636b9a53a9470bc70c2cbe2254e7b4cdd90bbc",
+    "reports/research_v2/REPRODUCTION.md": "5361d356af3eb5d6f5a66b8051d10991bc7a053e64ccb17fe34961ffb7519588",
+    "reports/research_v2/STAGE01_HANDOFF.md": "76496fd6641c06a771aa5638a98529da79bd21a547ba54266360614aff16bc70",
+    "configs/research_v2/split_protocol.json": "bb8cc1b829a32750ae6da651d9a53668ec42d628a903b87348e04be8cd76f93e",
+    "configs/research_v2/stage01_jobs.json": "93c9393242614aa33fd20f4fa89f889e86822a63cffd62752c2e9f278ad35975",
+    "scripts/research_v2/validate_stage01_gates.py": "ec7f6f70e15ff6de452cad2615078c93185438f5b49c088707ff999108df217a",
+    "scripts/research_v2/run.py": "c84ad24957374c455c21e52c46de8a59bcc096e0aac16ef69647e3fc63076706",
+    "scripts/research_v2/verify_c5_assets.py": "1f97c673f6f1fdb6dec11631e966ebc01b2380d322293772c59f1e00dd2b5567",
+    "scripts/research_v2/smoke_replay_casablanca.py": "bcb7c7045b2d3cca18bf7a1dbe51413f865e5f3e0f5347f661cc8953f55a66e5",
+    "scripts/research_v2/archive_source_manifest.py": "3f45d2a454c1dd738a656ca0a0aabe0eb98f2300ecfb4f9062c708c98a6986ca",
+    "scripts/research_v2/bc_projection_audit.py": "a0d07c63b5f02bbcdf14ccfa566aa640829c1b1c944a96b3db03dd6dacaf5b0c",
+    "reports/research_v2/C5_asset_split_verification.json": "e103df3bbbe13d847429a1099edfa6cc7d36587464b5e66bc69c6c84221e7f7c",
+    "reports/research_v2/logs/bc_projection_audit.json": "16df72e812bc096a833a92d4634a866a7f915ca004353380cbe4a61278646fee",
+    "data/casablanca/online_results/research_v2/stage01_c3_replay_smoke_v1/summary.json": "ffb10afafe9ffe6e0673c16bd0143f1a427d0c984fda471924d2b86f332a6962",
+    "data/casablanca/online_results/research_v2/stage01_runner_v1/run_manifest.json": "84742a0e7bb173c04afd283296adf61fc6538ad5d27f398b9ce8339af044a9cf",
+    "tests/research_v2/test_research_v2_information_contract.py": "09fc025ae8d63d19d91c5242f1bbfa0117704bb42b4cadf7a5978d3db04f1f93",
+    "tests/research_v2/test_research_v2_event_causality.py": "66fd97b8d559b3acf57b1ff46a61de2a676d7689e8dc7c150984c41bfe12217b",
+    "src/race_casablanca/marl/env.py": "383ffef19cbcc49a7a6da04961eea02312cd2224abc39771d48c0e0e562406e7",
+    "src/race_casablanca/marl/staging.py": "8303e3558aa373c20af7e9eb369ea6bf679cd48f27b058eb7325d4c88a506b51",
+    "tests/research_v2/test_research_v2_ppo_likelihood.py": "e977272749687fd6394dd03104a9f4a51e423b367ee3c68f29ed86be23719700",
+    "tests/research_v2/test_research_v2_rollout_lifecycle.py": "c84c936c4ae93cc071080c29c759cbfdb8c47aafd9bf6abad63b6edeb603ee93",
+    "tests/research_v2/test_research_v2_freeze.py": "0d6e7b1a349d6853a91d8cbb18cf381c31e3688f264380b4011c8a0914b1da86",
+    "tests/research_v2/test_research_v2_bc_finiteness.py": "aba71df4c145a792a0dc26a3ea68487e459f806cd71890fd5cc57dee0735a421",
+    "tests/research_v2/test_research_v2_bc_label_mask.py": "19adaa32984de9dd87adbffd463ed08b4a4ff530bd92e2fdba8b0511c599e9b1",
+    "tests/research_v2/test_research_v2_resume.py": "5848084ad3bc63237d52732f4690170733e47934668ace8de495d47a84411b65",
+    "src/race_casablanca/marl/mappo.py": "a666345817eda8b8af87742e8c7b3a306a92018411c67efc98444f006cabb7e0",
+    "src/race_casablanca/marl/buffer.py": "719a5d4b9544bc9039cf878cc3e1dc9682dffad0f23214d137be5bb23b0c073c",
+    "src/race_casablanca/marl/bc.py": "62ee31c48d7d283c8013dda4e7163d09a81d19c471facd07f915c4729cbe11ae",
+    "tests/research_v2/test_research_v2_trace_replay.py": "d3f929fced825c5295d904faf967d3b765e8f4e3743be32ea46b9ddc89202723",
+    "tests/research_v2/test_research_v2_ledger_live.py": "1a9a71e55ad86d9e57ebb8a933e02c524a6db6f893f74ac1d25106ea63707d56",
+    "src/race_casablanca/sim/trace_replay.py": "6e5717ace07cca6ef678a1326c7f82f94625d4be1525cb60c0c6d286da3a3250",
+    "tests/research_v2/test_research_v2_accounting.py": "79f0eb856648392661ad53c7361f1e642294bebb87f3b968cace91c96641f011",
+    "src/race_casablanca/sim/message_ledger.py": "56552e4874b1bea0204e14c1eba7623b69459ecdf2c8cd3aca79f2608904e93d",
+    "src/race_casablanca/sim/environment.py": "c41135cd5d15ae5d62ebaab58156853eee73d95738c8543f877b25560ea4d886",
+    "data/casablanca/manifests/network_manifest.json": "be03d192f0069ddcbe4d0fff0ffa9348f615e273174f07c81d1a7b62a8a0f8ec",
+    "reports/research_v2/environment_freeze.txt": "004181dff1f144dcb9f115abe952f787a1116152c7720332232ba7524c6b4c00",
+    "reports/research_v2/logs/freeze_venv_pip_freeze.txt": "d7f7e15f14cd80019bac05d6e50fac1f2248d82b5299d77c75b54a8560ac6e68",
+    "reports/research_v2/logs/freeze_venv_install.log": "b71ddddb36110d8b2ec094e462205d101641c1919f8e2d0063c4d4e53a1d2f63",
+    "reports/research_v2/logs/pytest_full_freeze_venv.log": "24ff86288281aaeed878868768f533caae2eb151de76f6e4374c40bf8d13191e",
+    "reports/research_v2/logs/stage01_tracked_changes.patch": "9bd07c8411a1488e073e58a55ab8cd633cf8cce28892f849b071f9bbcc243319",
+    "reports/research_v2/logs/stage01_source_manifest.json": "abbb31704b0dc35e268fd0a74a703651ec8601854f952a5524574de581f7494d",
+    ".github/workflows/tests.yml": "87baaf5fca52ac95cda5c2a43ae6dec0f01ea1e4be5d56fa4a9719f67b61697c",
+    "reports/research_v2/logs/C1_information.log": "89caf8c71a9ebd945219fa30a969facac1f2278972ff0a67acbc36c90d4f4b88",
+    "reports/research_v2/logs/C2_RL.log": "fa21ad23956b9c8da0beae301b76be930fcda7cfd378cf1b0cfd5bc4d6c4a4ef",
+    "reports/research_v2/logs/C3_physics.log": "e9c38993f4dbd418d51d812ee963d6fad381767431df0e8993bb55dc11476ad1",
+    "reports/research_v2/logs/C4_accounting.log": "34e05f4e6d9831c7bbaa69e17c6ed43da20cb72937dde7ed92640a68a5278992",
+    "reports/research_v2/logs/C5_data.log": "395e698cc5412f25d33bd89bbeef76639a2221ec47a5e88453796b9ac8d2e866",
+    "reports/research_v2/logs/C6_reproducibility.log": "3b7fa0cff9217fa33b9e398077a12195b828130358c70e3accf74e9409cb1cc7"
+  },
+  "validated_utc": "2026-12-06T22:22:56.511790+00:00"
 }

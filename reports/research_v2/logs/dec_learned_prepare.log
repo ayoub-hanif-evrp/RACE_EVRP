@@ -1,0 +1,3 @@
+prepare: 192 training rollouts (label mode = rule decisions)
+prepare: 192 items, 8822 gate decisions, send rate 0.505
+PREPARE_DONE  

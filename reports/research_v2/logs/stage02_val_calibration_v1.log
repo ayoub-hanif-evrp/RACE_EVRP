@@ -1,0 +1,50 @@
+Loading network for run_id=stage02_val_calibration_v1 ...
+  progress 10/160
+  progress 20/160
+  progress 30/160
+  progress 40/160
+  progress 50/160
+  progress 60/160
+  progress 70/160
+  progress 80/160
+  progress 90/160
+  progress 100/160
+  progress 110/160
+  progress 120/160
+  progress 130/160
+  progress 140/160
+  progress 150/160
+  progress 160/160
+{
+  "run_id": "stage02_val_calibration_v1",
+  "split": "research_v2/val",
+  "created_utc": "2026-12-07T00:16:02.833397+00:00",
+  "n_planned": 160,
+  "n_completed": 160,
+  "n_failed": 0,
+  "wall_s": 2759.5494917999895,
+  "methods": [
+    "v2_I_dec_rule"
+  ],
+  "regimes": [
+    "baseline",
+    "conflict_dense",
+    "peak_stress",
+    "tight_windows"
+  ],
+  "delays": [
+    0.0,
+    30.0
+  ],
+  "n_per_regime": 20,
+  "by_method": {
+    "v2_I_dec_rule": {
+      "n": 160,
+      "mean_ot": 0.7536458333333333,
+      "mean_bytes": 26208.5125
+    }
+  },
+  "rows_sha256": "0f5520dcd13e1df37361d6fa73f9d21dc20ade044a9abb07812cbcf50172c4ab"
+}
+Wrote C:\Users\AYOUB\OneDrive - EMSI\Bureau\PHD_WORK\RACE\data\casablanca\online_results\research_v2\stage02_val_calibration_v1\rows.json
+CALIB_DONE  

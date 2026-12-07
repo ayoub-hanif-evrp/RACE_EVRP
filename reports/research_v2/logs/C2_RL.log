@@ -1,0 +1,8 @@
+$ python -m pytest tests/research_v2/test_research_v2_ppo_likelihood.py tests/research_v2/test_research_v2_rollout_lifecycle.py tests/research_v2/test_research_v2_freeze.py tests/research_v2/test_research_v2_bc_finiteness.py tests/research_v2/test_research_v2_bc_label_mask.py tests/research_v2/test_research_v2_resume.py -q
+# exit_status=0
+
+--- stdout ---
+.........................                                                [100%]
+
+--- stderr ---
+

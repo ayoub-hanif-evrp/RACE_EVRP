@@ -1,0 +1,75 @@
+Loading network for run_id=stage02_dev_pilot_v2_conflict_dense ...
+  progress 10/120
+  progress 20/120
+  progress 30/120
+  progress 40/120
+  progress 50/120
+  progress 60/120
+  progress 70/120
+  progress 80/120
+  progress 90/120
+  progress 100/120
+  progress 110/120
+  progress 120/120
+{
+  "run_id": "stage02_dev_pilot_v2_conflict_dense",
+  "split": "research_v2/dev",
+  "created_utc": "2026-12-07T00:22:26.049734+00:00",
+  "n_planned": 120,
+  "n_completed": 120,
+  "n_failed": 0,
+  "wall_s": 2730.880587599997,
+  "methods": [
+    "v2_A_no_comm",
+    "v2_B_full_comm",
+    "v2_D_urgency_gate",
+    "v2_E_event",
+    "v2_I_dec_rule"
+  ],
+  "regimes": [
+    "conflict_dense"
+  ],
+  "delays": [
+    0.0,
+    30.0
+  ],
+  "n_per_regime": 12,
+  "by_method": {
+    "v2_A_no_comm": {
+      "n": 24,
+      "mean_ot": 0.359375,
+      "mean_bytes": 0.0
+    },
+    "v2_B_full_comm": {
+      "n": 24,
+      "mean_ot": 0.3767361111111111,
+      "mean_bytes": 721438.5
+    },
+    "v2_D_urgency_gate": {
+      "n": 24,
+      "mean_ot": 0.3663194444444444,
+      "mean_bytes": 23869.416666666668
+    },
+    "v2_E_event": {
+      "n": 24,
+      "mean_ot": 0.3576388888888889,
+      "mean_bytes": 20138.75
+    },
+    "v2_I_dec_rule": {
+      "n": 24,
+      "mean_ot": 0.3663194444444444,
+      "mean_bytes": 13023.416666666666
+    }
+  },
+  "paired": {
+    "n": 24,
+    "mean_I_minus_A_ot": 0.0069444444444444475,
+    "mean_I_minus_B_ot": -0.010416666666666664,
+    "mean_B_minus_A_ot": 0.017361111111111112,
+    "mean_I_bytes": 13023.416666666666,
+    "mean_B_bytes": 721438.5
+  },
+  "rows_sha256": "b260004690c204dab9343e71b16006caa8f971af2b38a462307c96a11edbdb6e"
+}
+Wrote C:\Users\AYOUB\OneDrive - EMSI\Bureau\PHD_WORK\RACE\data\casablanca\online_results\research_v2\stage02_dev_pilot_v2_conflict_dense\rows.json
+DEV_DONE  

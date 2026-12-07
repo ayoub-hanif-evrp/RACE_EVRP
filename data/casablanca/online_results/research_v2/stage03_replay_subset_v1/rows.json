@@ -1,0 +1,722 @@
+[
+  {
+    "regime": "baseline",
+    "episode_index": 0,
+    "delay_s": 0.0,
+    "method_id": "v2_A_no_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 1.0,
+    "ot_frozen": 1.0
+  },
+  {
+    "regime": "baseline",
+    "episode_index": 0,
+    "delay_s": 0.0,
+    "method_id": "v2_B_full_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 1.0,
+    "ot_frozen": 1.0
+  },
+  {
+    "regime": "baseline",
+    "episode_index": 0,
+    "delay_s": 0.0,
+    "method_id": "v2_I_dec_rule",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.9166666666666666,
+    "ot_frozen": 0.9166666666666666
+  },
+  {
+    "regime": "baseline",
+    "episode_index": 0,
+    "delay_s": 30.0,
+    "method_id": "v2_A_no_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 1.0,
+    "ot_frozen": 1.0
+  },
+  {
+    "regime": "baseline",
+    "episode_index": 0,
+    "delay_s": 30.0,
+    "method_id": "v2_B_full_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.9166666666666666,
+    "ot_frozen": 0.9166666666666666
+  },
+  {
+    "regime": "baseline",
+    "episode_index": 0,
+    "delay_s": 30.0,
+    "method_id": "v2_I_dec_rule",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 1.0,
+    "ot_frozen": 1.0
+  },
+  {
+    "regime": "baseline",
+    "episode_index": 1,
+    "delay_s": 0.0,
+    "method_id": "v2_A_no_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 1.0,
+    "ot_frozen": 1.0
+  },
+  {
+    "regime": "baseline",
+    "episode_index": 1,
+    "delay_s": 0.0,
+    "method_id": "v2_B_full_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 1.0,
+    "ot_frozen": 1.0
+  },
+  {
+    "regime": "baseline",
+    "episode_index": 1,
+    "delay_s": 0.0,
+    "method_id": "v2_I_dec_rule",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 1.0,
+    "ot_frozen": 1.0
+  },
+  {
+    "regime": "baseline",
+    "episode_index": 1,
+    "delay_s": 30.0,
+    "method_id": "v2_A_no_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 1.0,
+    "ot_frozen": 1.0
+  },
+  {
+    "regime": "baseline",
+    "episode_index": 1,
+    "delay_s": 30.0,
+    "method_id": "v2_B_full_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 1.0,
+    "ot_frozen": 1.0
+  },
+  {
+    "regime": "baseline",
+    "episode_index": 1,
+    "delay_s": 30.0,
+    "method_id": "v2_I_dec_rule",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 1.0,
+    "ot_frozen": 1.0
+  },
+  {
+    "regime": "baseline",
+    "episode_index": 2,
+    "delay_s": 0.0,
+    "method_id": "v2_A_no_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.9166666666666666,
+    "ot_frozen": 0.9166666666666666
+  },
+  {
+    "regime": "baseline",
+    "episode_index": 2,
+    "delay_s": 0.0,
+    "method_id": "v2_B_full_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.9166666666666666,
+    "ot_frozen": 0.9166666666666666
+  },
+  {
+    "regime": "baseline",
+    "episode_index": 2,
+    "delay_s": 0.0,
+    "method_id": "v2_I_dec_rule",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.9166666666666666,
+    "ot_frozen": 0.9166666666666666
+  },
+  {
+    "regime": "baseline",
+    "episode_index": 2,
+    "delay_s": 30.0,
+    "method_id": "v2_A_no_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.9166666666666666,
+    "ot_frozen": 0.9166666666666666
+  },
+  {
+    "regime": "baseline",
+    "episode_index": 2,
+    "delay_s": 30.0,
+    "method_id": "v2_B_full_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.8333333333333334,
+    "ot_frozen": 0.8333333333333334
+  },
+  {
+    "regime": "baseline",
+    "episode_index": 2,
+    "delay_s": 30.0,
+    "method_id": "v2_I_dec_rule",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.9166666666666666,
+    "ot_frozen": 0.9166666666666666
+  },
+  {
+    "regime": "conflict_dense",
+    "episode_index": 0,
+    "delay_s": 0.0,
+    "method_id": "v2_A_no_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.4583333333333333,
+    "ot_frozen": 0.4583333333333333
+  },
+  {
+    "regime": "conflict_dense",
+    "episode_index": 0,
+    "delay_s": 0.0,
+    "method_id": "v2_B_full_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.4583333333333333,
+    "ot_frozen": 0.4583333333333333
+  },
+  {
+    "regime": "conflict_dense",
+    "episode_index": 0,
+    "delay_s": 0.0,
+    "method_id": "v2_I_dec_rule",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.4583333333333333,
+    "ot_frozen": 0.4583333333333333
+  },
+  {
+    "regime": "conflict_dense",
+    "episode_index": 0,
+    "delay_s": 30.0,
+    "method_id": "v2_A_no_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.5,
+    "ot_frozen": 0.5
+  },
+  {
+    "regime": "conflict_dense",
+    "episode_index": 0,
+    "delay_s": 30.0,
+    "method_id": "v2_B_full_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.4166666666666667,
+    "ot_frozen": 0.4166666666666667
+  },
+  {
+    "regime": "conflict_dense",
+    "episode_index": 0,
+    "delay_s": 30.0,
+    "method_id": "v2_I_dec_rule",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.5,
+    "ot_frozen": 0.5
+  },
+  {
+    "regime": "conflict_dense",
+    "episode_index": 1,
+    "delay_s": 0.0,
+    "method_id": "v2_A_no_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.2916666666666667,
+    "ot_frozen": 0.2916666666666667
+  },
+  {
+    "regime": "conflict_dense",
+    "episode_index": 1,
+    "delay_s": 0.0,
+    "method_id": "v2_B_full_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.3333333333333333,
+    "ot_frozen": 0.3333333333333333
+  },
+  {
+    "regime": "conflict_dense",
+    "episode_index": 1,
+    "delay_s": 0.0,
+    "method_id": "v2_I_dec_rule",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.2916666666666667,
+    "ot_frozen": 0.2916666666666667
+  },
+  {
+    "regime": "conflict_dense",
+    "episode_index": 1,
+    "delay_s": 30.0,
+    "method_id": "v2_A_no_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.2916666666666667,
+    "ot_frozen": 0.2916666666666667
+  },
+  {
+    "regime": "conflict_dense",
+    "episode_index": 1,
+    "delay_s": 30.0,
+    "method_id": "v2_B_full_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.2916666666666667,
+    "ot_frozen": 0.2916666666666667
+  },
+  {
+    "regime": "conflict_dense",
+    "episode_index": 1,
+    "delay_s": 30.0,
+    "method_id": "v2_I_dec_rule",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.3333333333333333,
+    "ot_frozen": 0.3333333333333333
+  },
+  {
+    "regime": "conflict_dense",
+    "episode_index": 2,
+    "delay_s": 0.0,
+    "method_id": "v2_A_no_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.4583333333333333,
+    "ot_frozen": 0.4583333333333333
+  },
+  {
+    "regime": "conflict_dense",
+    "episode_index": 2,
+    "delay_s": 0.0,
+    "method_id": "v2_B_full_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.4583333333333333,
+    "ot_frozen": 0.4583333333333333
+  },
+  {
+    "regime": "conflict_dense",
+    "episode_index": 2,
+    "delay_s": 0.0,
+    "method_id": "v2_I_dec_rule",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.5,
+    "ot_frozen": 0.5
+  },
+  {
+    "regime": "conflict_dense",
+    "episode_index": 2,
+    "delay_s": 30.0,
+    "method_id": "v2_A_no_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.4583333333333333,
+    "ot_frozen": 0.4583333333333333
+  },
+  {
+    "regime": "conflict_dense",
+    "episode_index": 2,
+    "delay_s": 30.0,
+    "method_id": "v2_B_full_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.5,
+    "ot_frozen": 0.5
+  },
+  {
+    "regime": "conflict_dense",
+    "episode_index": 2,
+    "delay_s": 30.0,
+    "method_id": "v2_I_dec_rule",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.5,
+    "ot_frozen": 0.5
+  },
+  {
+    "regime": "peak_stress",
+    "episode_index": 0,
+    "delay_s": 0.0,
+    "method_id": "v2_A_no_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.9,
+    "ot_frozen": 0.9
+  },
+  {
+    "regime": "peak_stress",
+    "episode_index": 0,
+    "delay_s": 0.0,
+    "method_id": "v2_B_full_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.925,
+    "ot_frozen": 0.925
+  },
+  {
+    "regime": "peak_stress",
+    "episode_index": 0,
+    "delay_s": 0.0,
+    "method_id": "v2_I_dec_rule",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.9,
+    "ot_frozen": 0.9
+  },
+  {
+    "regime": "peak_stress",
+    "episode_index": 0,
+    "delay_s": 30.0,
+    "method_id": "v2_A_no_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.9,
+    "ot_frozen": 0.9
+  },
+  {
+    "regime": "peak_stress",
+    "episode_index": 0,
+    "delay_s": 30.0,
+    "method_id": "v2_B_full_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.8,
+    "ot_frozen": 0.8
+  },
+  {
+    "regime": "peak_stress",
+    "episode_index": 0,
+    "delay_s": 30.0,
+    "method_id": "v2_I_dec_rule",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.9,
+    "ot_frozen": 0.9
+  },
+  {
+    "regime": "peak_stress",
+    "episode_index": 1,
+    "delay_s": 0.0,
+    "method_id": "v2_A_no_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.825,
+    "ot_frozen": 0.825
+  },
+  {
+    "regime": "peak_stress",
+    "episode_index": 1,
+    "delay_s": 0.0,
+    "method_id": "v2_B_full_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.85,
+    "ot_frozen": 0.85
+  },
+  {
+    "regime": "peak_stress",
+    "episode_index": 1,
+    "delay_s": 0.0,
+    "method_id": "v2_I_dec_rule",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.95,
+    "ot_frozen": 0.95
+  },
+  {
+    "regime": "peak_stress",
+    "episode_index": 1,
+    "delay_s": 30.0,
+    "method_id": "v2_A_no_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.825,
+    "ot_frozen": 0.825
+  },
+  {
+    "regime": "peak_stress",
+    "episode_index": 1,
+    "delay_s": 30.0,
+    "method_id": "v2_B_full_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.9,
+    "ot_frozen": 0.9
+  },
+  {
+    "regime": "peak_stress",
+    "episode_index": 1,
+    "delay_s": 30.0,
+    "method_id": "v2_I_dec_rule",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.925,
+    "ot_frozen": 0.925
+  },
+  {
+    "regime": "peak_stress",
+    "episode_index": 2,
+    "delay_s": 0.0,
+    "method_id": "v2_A_no_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.95,
+    "ot_frozen": 0.95
+  },
+  {
+    "regime": "peak_stress",
+    "episode_index": 2,
+    "delay_s": 0.0,
+    "method_id": "v2_B_full_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.95,
+    "ot_frozen": 0.95
+  },
+  {
+    "regime": "peak_stress",
+    "episode_index": 2,
+    "delay_s": 0.0,
+    "method_id": "v2_I_dec_rule",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.975,
+    "ot_frozen": 0.975
+  },
+  {
+    "regime": "peak_stress",
+    "episode_index": 2,
+    "delay_s": 30.0,
+    "method_id": "v2_A_no_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.95,
+    "ot_frozen": 0.95
+  },
+  {
+    "regime": "peak_stress",
+    "episode_index": 2,
+    "delay_s": 30.0,
+    "method_id": "v2_B_full_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.85,
+    "ot_frozen": 0.85
+  },
+  {
+    "regime": "peak_stress",
+    "episode_index": 2,
+    "delay_s": 30.0,
+    "method_id": "v2_I_dec_rule",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.9,
+    "ot_frozen": 0.9
+  },
+  {
+    "regime": "tight_windows",
+    "episode_index": 0,
+    "delay_s": 0.0,
+    "method_id": "v2_A_no_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.7666666666666667,
+    "ot_frozen": 0.7666666666666667
+  },
+  {
+    "regime": "tight_windows",
+    "episode_index": 0,
+    "delay_s": 0.0,
+    "method_id": "v2_B_full_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.8,
+    "ot_frozen": 0.8
+  },
+  {
+    "regime": "tight_windows",
+    "episode_index": 0,
+    "delay_s": 0.0,
+    "method_id": "v2_I_dec_rule",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.7666666666666667,
+    "ot_frozen": 0.7666666666666667
+  },
+  {
+    "regime": "tight_windows",
+    "episode_index": 0,
+    "delay_s": 30.0,
+    "method_id": "v2_A_no_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.7666666666666667,
+    "ot_frozen": 0.7666666666666667
+  },
+  {
+    "regime": "tight_windows",
+    "episode_index": 0,
+    "delay_s": 30.0,
+    "method_id": "v2_B_full_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.7333333333333333,
+    "ot_frozen": 0.7333333333333333
+  },
+  {
+    "regime": "tight_windows",
+    "episode_index": 0,
+    "delay_s": 30.0,
+    "method_id": "v2_I_dec_rule",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.7333333333333333,
+    "ot_frozen": 0.7333333333333333
+  },
+  {
+    "regime": "tight_windows",
+    "episode_index": 1,
+    "delay_s": 0.0,
+    "method_id": "v2_A_no_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.8333333333333334,
+    "ot_frozen": 0.8333333333333334
+  },
+  {
+    "regime": "tight_windows",
+    "episode_index": 1,
+    "delay_s": 0.0,
+    "method_id": "v2_B_full_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.9,
+    "ot_frozen": 0.9
+  },
+  {
+    "regime": "tight_windows",
+    "episode_index": 1,
+    "delay_s": 0.0,
+    "method_id": "v2_I_dec_rule",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.8666666666666667,
+    "ot_frozen": 0.8666666666666667
+  },
+  {
+    "regime": "tight_windows",
+    "episode_index": 1,
+    "delay_s": 30.0,
+    "method_id": "v2_A_no_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.8333333333333334,
+    "ot_frozen": 0.8333333333333334
+  },
+  {
+    "regime": "tight_windows",
+    "episode_index": 1,
+    "delay_s": 30.0,
+    "method_id": "v2_B_full_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.7,
+    "ot_frozen": 0.7
+  },
+  {
+    "regime": "tight_windows",
+    "episode_index": 1,
+    "delay_s": 30.0,
+    "method_id": "v2_I_dec_rule",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.8666666666666667,
+    "ot_frozen": 0.8666666666666667
+  },
+  {
+    "regime": "tight_windows",
+    "episode_index": 2,
+    "delay_s": 0.0,
+    "method_id": "v2_A_no_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.7333333333333333,
+    "ot_frozen": 0.7333333333333333
+  },
+  {
+    "regime": "tight_windows",
+    "episode_index": 2,
+    "delay_s": 0.0,
+    "method_id": "v2_B_full_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.7333333333333333,
+    "ot_frozen": 0.7333333333333333
+  },
+  {
+    "regime": "tight_windows",
+    "episode_index": 2,
+    "delay_s": 0.0,
+    "method_id": "v2_I_dec_rule",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.8,
+    "ot_frozen": 0.8
+  },
+  {
+    "regime": "tight_windows",
+    "episode_index": 2,
+    "delay_s": 30.0,
+    "method_id": "v2_A_no_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.7333333333333333,
+    "ot_frozen": 0.7333333333333333
+  },
+  {
+    "regime": "tight_windows",
+    "episode_index": 2,
+    "delay_s": 30.0,
+    "method_id": "v2_B_full_comm",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.7666666666666667,
+    "ot_frozen": 0.7666666666666667
+  },
+  {
+    "regime": "tight_windows",
+    "episode_index": 2,
+    "delay_s": 30.0,
+    "method_id": "v2_I_dec_rule",
+    "deterministic_match": true,
+    "violations": [],
+    "ot": 0.7666666666666667,
+    "ot_frozen": 0.7666666666666667
+  }
+]

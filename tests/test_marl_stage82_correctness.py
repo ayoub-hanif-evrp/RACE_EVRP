@@ -89,7 +89,11 @@ def test_gae_cuts_across_episode_reset_boundary():
     # Same with trunc boundary (admin cut + reset)
     dones2 = np.array([0.0, 1.0], dtype=np.float32)
     truncs2 = np.array([1.0, 0.0], dtype=np.float32)
-    adv2, _ = compute_gae_time(rewards, values, dones2, truncs2, last_value=0.0, gamma=0.99, lam=0.95)
+    # Truncated steps need the critic value of the cut state; 0 here is the state value (V=0).
+    adv2, _ = compute_gae_time(
+        rewards, values, dones2, truncs2, last_value=0.0, gamma=0.99, lam=0.95,
+        next_values=np.zeros(2, dtype=np.float32),
+    )
     assert abs(adv2[0]) < 1e-5, f"trunc boundary leaked: {adv2[0]}"
 
 

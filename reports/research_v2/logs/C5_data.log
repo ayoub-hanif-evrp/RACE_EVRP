@@ -1,0 +1,29 @@
+$ python scripts/research_v2/verify_c5_assets.py
+# exit_status=0
+
+--- stdout ---
+ok   pbf_sha256_matches_manifest
+ok   pbf_md5_matches_sidecar
+ok   graph_n_nodes_matches_manifest
+ok   graph_n_edges_matches_manifest
+ok   graph_strongly_connected
+ok   protocol_range_equals_enforced_dev
+ok   protocol_range_equals_enforced_val
+ok   protocol_range_equals_enforced_confirmatory
+ok   disjoint_dev_val
+ok   disjoint_dev_confirmatory
+ok   disjoint_val_confirmatory
+ok   disjoint_dev_vs_procedural_train
+ok   disjoint_val_vs_procedural_train
+ok   disjoint_confirmatory_vs_procedural_train
+ok   disjoint_dev_vs_solomon_train
+ok   disjoint_val_vs_solomon_train
+ok   disjoint_confirmatory_vs_solomon_train
+ok   no_historical_bank_seeds_in_dev
+ok   no_historical_bank_seeds_in_val
+ok   no_historical_bank_seeds_in_confirmatory
+ok   confirmatory_results_only_after_freeze
+wrote reports/research_v2/C5_asset_split_verification.json; all_checks_ok=True; drifted_sources=1
+
+--- stderr ---
+

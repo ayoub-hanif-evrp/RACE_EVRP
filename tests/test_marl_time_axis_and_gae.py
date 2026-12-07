@@ -67,8 +67,10 @@ def test_truncation_bootstraps_but_done_does_not():
     rewards = np.array([1.0], dtype=np.float32)
     values = np.array([0.5], dtype=np.float32)
     # Truncated: bootstrap last_value=10
+    # Truncation bootstraps from the critic value of the cut state (next_values), not last_value.
     adv_tr, _ = compute_gae_time(
-        rewards, values, dones=np.array([0.0]), truncs=np.array([1.0]), last_value=10.0, gamma=1.0, lam=1.0
+        rewards, values, dones=np.array([0.0]), truncs=np.array([1.0]), last_value=10.0, gamma=1.0, lam=1.0,
+        next_values=np.array([10.0], dtype=np.float32),
     )
     assert np.allclose(adv_tr, [1.0 + 10.0 - 0.5], atol=1e-5)
     # Done: no bootstrap

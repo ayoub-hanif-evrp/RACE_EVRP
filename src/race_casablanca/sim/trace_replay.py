@@ -77,6 +77,9 @@ def validate_trace(
                     ReplayViolation("duplicate_owner", f"{rid} claimed by {owners[rid]} and {vid}")
                 )
             owners[rid] = vid
+        elif et == "release" and rid is not None:
+            # Ownership ends (completion, miss, expiry, reassignment): next claim is legal.
+            owners.pop(str(rid), None)
         elif et == "service" and rid is not None:
             rid = str(rid)
             if rid in served:

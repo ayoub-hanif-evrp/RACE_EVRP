@@ -1,0 +1,407 @@
+{
+ "requests": [
+  {
+   "request_id": "baseline-30460405-0000",
+   "release_s": 29597.613319543605,
+   "released": true,
+   "tw_end_s": 38865.93479322719,
+   "payload_kg": 10.315009695432837,
+   "status": "COMPLETED",
+   "owner": "V1",
+   "service_start_s": 36476.01312392276,
+   "service_end_s": 37135.292192077395
+  },
+  {
+   "request_id": "baseline-30460405-0001",
+   "release_s": 30230.970942012216,
+   "released": true,
+   "tw_end_s": 39799.92594016033,
+   "payload_kg": 17.175639710653474,
+   "status": "COMPLETED",
+   "owner": "V2",
+   "service_start_s": 36479.14473077599,
+   "service_end_s": 37048.714457770686
+  },
+  {
+   "request_id": "baseline-30460405-0002",
+   "release_s": 34529.52407742951,
+   "released": true,
+   "tw_end_s": 45921.76687755817,
+   "payload_kg": 10.953100121168829,
+   "status": "COMPLETED",
+   "owner": "V1",
+   "service_start_s": 35152.817616514825,
+   "service_end_s": 35522.81234412638
+  },
+  {
+   "request_id": "baseline-30460405-0003",
+   "release_s": 36810.750371209855,
+   "released": true,
+   "tw_end_s": 46064.9914147567,
+   "payload_kg": 15.162155258792492,
+   "status": "COMPLETED",
+   "owner": "V1",
+   "service_start_s": 37544.57803127772,
+   "service_end_s": 38129.88186397872
+  },
+  {
+   "request_id": "baseline-30460405-0004",
+   "release_s": 37194.37044370153,
+   "released": true,
+   "tw_end_s": 47147.56935842945,
+   "payload_kg": 10.774844879475939,
+   "status": "COMPLETED",
+   "owner": "V1",
+   "service_start_s": 39331.377429115644,
+   "service_end_s": 39698.06271941975
+  },
+  {
+   "request_id": "baseline-30460405-0005",
+   "release_s": 41837.715984781884,
+   "released": true,
+   "tw_end_s": 54075.94463636726,
+   "payload_kg": 19.3762478564189,
+   "status": "COMPLETED",
+   "owner": "V1",
+   "service_start_s": 43292.28680200856,
+   "service_end_s": 43770.37205257743
+  },
+  {
+   "request_id": "baseline-30460405-0006",
+   "release_s": 47954.502291838384,
+   "released": true,
+   "tw_end_s": 57808.54302904732,
+   "payload_kg": 16.731088166016995,
+   "status": "COMPLETED",
+   "owner": "V3",
+   "service_start_s": 54804.91784456995,
+   "service_end_s": 55425.8996738828
+  },
+  {
+   "request_id": "baseline-30460405-0007",
+   "release_s": 53254.30924200459,
+   "released": true,
+   "tw_end_s": 65547.70748718713,
+   "payload_kg": 17.228747899443345,
+   "status": "COMPLETED",
+   "owner": "V3",
+   "service_start_s": 55806.38542498349,
+   "service_end_s": 56284.694965587885
+  },
+  {
+   "request_id": "baseline-30460405-0008",
+   "release_s": 54128.366784319755,
+   "released": true,
+   "tw_end_s": 63239.64928011364,
+   "payload_kg": 16.123189853717626,
+   "status": "COMPLETED",
+   "owner": "V2",
+   "service_start_s": 55002.90619868518,
+   "service_end_s": 55553.180138869044
+  },
+  {
+   "request_id": "baseline-30460405-0009",
+   "release_s": 54263.783324270444,
+   "released": true,
+   "tw_end_s": 65738.63164197636,
+   "payload_kg": 12.46099946169686,
+   "status": "COMPLETED",
+   "owner": "V2",
+   "service_start_s": 56694.24962622852,
+   "service_end_s": 57269.080102478096
+  },
+  {
+   "request_id": "baseline-30460405-0010",
+   "release_s": 54880.326912095516,
+   "released": true,
+   "tw_end_s": 67104.1533132083,
+   "payload_kg": 17.934587704935222,
+   "status": "COMPLETED",
+   "owner": "V1",
+   "service_start_s": 55337.16838400009,
+   "service_end_s": 55714.13295400343
+  },
+  {
+   "request_id": "baseline-30460405-0011",
+   "release_s": 55191.00984770021,
+   "released": true,
+   "tw_end_s": 67075.60374338912,
+   "payload_kg": 11.272754974943929,
+   "status": "COMPLETED",
+   "owner": "V3",
+   "service_start_s": 56832.553063937776,
+   "service_end_s": 57407.1232340598
+  }
+ ],
+ "events": [
+  {
+   "type": "claim",
+   "vehicle_id": "V1",
+   "request_id": "baseline-30460405-0002",
+   "t": 34567.02407742951
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V1",
+   "t": 35152.817616514825,
+   "energy_kwh": 39.38252577426848
+  },
+  {
+   "type": "service",
+   "vehicle_id": "V1",
+   "request_id": "baseline-30460405-0002",
+   "t": 35522.81234412638
+  },
+  {
+   "type": "claim",
+   "vehicle_id": "V1",
+   "request_id": "baseline-30460405-0000",
+   "t": 35522.81234412638
+  },
+  {
+   "type": "claim",
+   "vehicle_id": "V2",
+   "request_id": "baseline-30460405-0001",
+   "t": 35522.81234412638
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V1",
+   "t": 36476.01312392276,
+   "energy_kwh": 38.30468965067556
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V2",
+   "t": 36479.14473077599,
+   "energy_kwh": 38.94244087851416
+  },
+  {
+   "type": "claim",
+   "vehicle_id": "V1",
+   "request_id": "baseline-30460405-0003",
+   "t": 36848.250371209855
+  },
+  {
+   "type": "service",
+   "vehicle_id": "V2",
+   "request_id": "baseline-30460405-0001",
+   "t": 37048.714457770686
+  },
+  {
+   "type": "service",
+   "vehicle_id": "V1",
+   "request_id": "baseline-30460405-0000",
+   "t": 37135.292192077395
+  },
+  {
+   "type": "claim",
+   "vehicle_id": "V1",
+   "request_id": "baseline-30460405-0004",
+   "t": 37231.87044370153
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V1",
+   "t": 37544.57803127772,
+   "energy_kwh": 37.804775504555764
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V2",
+   "t": 38083.15532004336,
+   "energy_kwh": 37.73328910106092
+  },
+  {
+   "type": "service",
+   "vehicle_id": "V1",
+   "request_id": "baseline-30460405-0003",
+   "t": 38129.88186397872
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V1",
+   "t": 39331.377429115644,
+   "energy_kwh": 36.33723235504036
+  },
+  {
+   "type": "service",
+   "vehicle_id": "V1",
+   "request_id": "baseline-30460405-0004",
+   "t": 39698.06271941975
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V1",
+   "t": 40578.842625905294,
+   "energy_kwh": 35.33964007881029
+  },
+  {
+   "type": "claim",
+   "vehicle_id": "V1",
+   "request_id": "baseline-30460405-0005",
+   "t": 41875.215984781884
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V1",
+   "t": 43292.28680200856,
+   "energy_kwh": 33.64245131138479
+  },
+  {
+   "type": "service",
+   "vehicle_id": "V1",
+   "request_id": "baseline-30460405-0005",
+   "t": 43770.37205257743
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V1",
+   "t": 45383.50775684199,
+   "energy_kwh": 31.84230936819362
+  },
+  {
+   "type": "claim",
+   "vehicle_id": "V3",
+   "request_id": "baseline-30460405-0006",
+   "t": 53291.80924200459
+  },
+  {
+   "type": "claim",
+   "vehicle_id": "V2",
+   "request_id": "baseline-30460405-0008",
+   "t": 54165.866784319755
+  },
+  {
+   "type": "claim",
+   "vehicle_id": "V3",
+   "request_id": "baseline-30460405-0007",
+   "t": 54165.866784319755
+  },
+  {
+   "type": "claim",
+   "vehicle_id": "V2",
+   "request_id": "baseline-30460405-0009",
+   "t": 54301.283324270444
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V3",
+   "t": 54804.91784456995,
+   "energy_kwh": 38.20688352300434
+  },
+  {
+   "type": "claim",
+   "vehicle_id": "V1",
+   "request_id": "baseline-30460405-0010",
+   "t": 54917.826912095516
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V2",
+   "t": 55002.90619868518,
+   "energy_kwh": 36.71201235821696
+  },
+  {
+   "type": "claim",
+   "vehicle_id": "V3",
+   "request_id": "baseline-30460405-0011",
+   "t": 55228.50984770021
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V1",
+   "t": 55337.16838400009,
+   "energy_kwh": 31.329256013372174
+  },
+  {
+   "type": "service",
+   "vehicle_id": "V3",
+   "request_id": "baseline-30460405-0006",
+   "t": 55425.8996738828
+  },
+  {
+   "type": "service",
+   "vehicle_id": "V2",
+   "request_id": "baseline-30460405-0008",
+   "t": 55553.180138869044
+  },
+  {
+   "type": "service",
+   "vehicle_id": "V1",
+   "request_id": "baseline-30460405-0010",
+   "t": 55714.13295400343
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V3",
+   "t": 55806.38542498349,
+   "energy_kwh": 37.71645646771001
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V1",
+   "t": 56044.88948759766,
+   "energy_kwh": 30.92458402035678
+  },
+  {
+   "type": "service",
+   "vehicle_id": "V3",
+   "request_id": "baseline-30460405-0007",
+   "t": 56284.694965587885
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V2",
+   "t": 56694.24962622852,
+   "energy_kwh": 35.39386342627864
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V3",
+   "t": 56832.553063937776,
+   "energy_kwh": 36.964980899210985
+  },
+  {
+   "type": "service",
+   "vehicle_id": "V2",
+   "request_id": "baseline-30460405-0009",
+   "t": 57269.080102478096
+  },
+  {
+   "type": "service",
+   "vehicle_id": "V3",
+   "request_id": "baseline-30460405-0011",
+   "t": 57407.1232340598
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V2",
+   "t": 58109.05843960022,
+   "energy_kwh": 34.54323504608937
+  },
+  {
+   "type": "travel",
+   "vehicle_id": "V3",
+   "t": 59417.79848484738,
+   "energy_kwh": 34.73899951413069
+  }
+ ],
+ "fleet_init": [
+  {
+   "vehicle_id": "V1",
+   "battery_kwh": 40.0,
+   "capacity_kg": 600.0
+  },
+  {
+   "vehicle_id": "V2",
+   "battery_kwh": 40.0,
+   "capacity_kg": 600.0
+  },
+  {
+   "vehicle_id": "V3",
+   "battery_kwh": 40.0,
+   "capacity_kg": 600.0
+  }
+ ]
+}

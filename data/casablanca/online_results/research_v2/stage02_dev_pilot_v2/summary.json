@@ -1,0 +1,90 @@
+{
+  "schema_version": "research_v2.stage02_dev_v2.v1",
+  "run_id": "stage02_dev_pilot_v2",
+  "decision": "DC-01",
+  "split": "research_v2/dev",
+  "n_keys": 96,
+  "n_rows": 576,
+  "rows_sha256": "e41099de24309b10af48afd80d9d9912a55dd223c7403e9ed9d433695867d378",
+  "by_method": {
+    "v2_A_no_comm": {
+      "n": 96,
+      "mean_ot": 0.7453993055555556,
+      "mean_bytes": 0.0
+    },
+    "v2_B_full_comm": {
+      "n": 96,
+      "mean_ot": 0.7479166666666668,
+      "mean_bytes": 331151.5416666667
+    },
+    "v2_C_random_matched": {
+      "n": 96,
+      "mean_ot": 0.740451388888889,
+      "mean_bytes": 25807.520833333332
+    },
+    "v2_D_urgency_gate": {
+      "n": 96,
+      "mean_ot": 0.7394965277777779,
+      "mean_bytes": 112077.5625
+    },
+    "v2_E_event": {
+      "n": 96,
+      "mean_ot": 0.73984375,
+      "mean_bytes": 63867.9375
+    },
+    "v2_I_dec_rule": {
+      "n": 96,
+      "mean_ot": 0.7513888888888888,
+      "mean_bytes": 25240.854166666668
+    }
+  },
+  "contrasts_paired_bootstrap": {
+    "I_minus_v2_A_no_comm_ot": {
+      "n": 96,
+      "mean_delta": 0.005989583333333337,
+      "ci_lo": -0.0006098090277777757,
+      "ci_hi": 0.013020833333333337,
+      "n_boot": 10000
+    },
+    "I_minus_v2_B_full_comm_ot": {
+      "n": 96,
+      "mean_delta": 0.0034722222222222207,
+      "ci_lo": -0.005208333333333336,
+      "ci_hi": 0.012673611111111106,
+      "n_boot": 10000
+    },
+    "I_minus_v2_C_random_matched_ot": {
+      "n": 96,
+      "mean_delta": 0.010937500000000003,
+      "ci_lo": 0.003211805555555553,
+      "ci_hi": 0.01883680555555556,
+      "n_boot": 10000
+    },
+    "I_minus_v2_D_urgency_gate_ot": {
+      "n": 96,
+      "mean_delta": 0.01189236111111111,
+      "ci_lo": 0.0014756944444444472,
+      "ci_hi": 0.02369791666666667,
+      "n_boot": 10000
+    },
+    "I_minus_v2_E_event_ot": {
+      "n": 96,
+      "mean_delta": 0.01154513888888889,
+      "ci_lo": 0.0028645833333333323,
+      "ci_hi": 0.020399305555555563,
+      "n_boot": 10000
+    },
+    "C_minus_A_ot": {
+      "n": 96,
+      "mean_delta": -0.004947916666666664,
+      "ci_lo": -0.012239583333333331,
+      "ci_hi": 0.0020833333333333316,
+      "n_boot": 10000
+    }
+  },
+  "bytes_ratio": {
+    "I_over_B_mean": 0.07622146054229703,
+    "C_over_I_mean": 1.022450376002529
+  },
+  "note": "C budget calibrated on research_v2/val (stage02_val_calibration_v1); see DC-01."
+}

@@ -9,20 +9,21 @@ on:
 jobs:
   unit-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install package
+      - name: Install package (dev + marl extras, no silent fallback)
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev]" || pip install -e .
-          pip install pytest networkx pandas numpy
+          # Hard failure if the declared extras cannot be installed (no `|| pip install -e .`).
+          pip install -e ".[dev,marl]"
+      - name: Run research_v2 correctness and foundations suite
+        run: |
+          pytest -q --tb=short tests/research_v2
       - name: Run lightweight deterministic suite
-        env:
-          PYTHONPATH: src
         run: |
           pytest -q --tb=line \
             tests/test_race_csc.py \

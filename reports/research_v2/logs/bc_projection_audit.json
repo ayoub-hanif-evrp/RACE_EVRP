@@ -1,0 +1,18 @@
+{
+  "schema_version": "research_v2.bc_projection_audit.v1",
+  "created_utc": "2026-12-06T21:24:04.174236+00:00",
+  "scenario_id": "validation/peak_stress_seed101",
+  "scenario_path": "C:\\Users\\AYOUB\\OneDrive - EMSI\\Bureau\\PHD_WORK\\RACE\\data\\casablanca\\scenarios\\validation\\peak_stress_seed101",
+  "ablation": "D_selective",
+  "teacher": "native_execute",
+  "n_steps": 128,
+  "n_label_samples": 384,
+  "n_projected_op": 0,
+  "n_projected_comm": 41,
+  "projected_op_rate": 0.0,
+  "projected_comm_rate": 0.10677083333333333,
+  "residual_label_mask_conflicts": {
+    "op": 0,
+    "comm": 0
+  }
+}

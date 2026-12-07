@@ -1,0 +1,10 @@
+{
+  "exp": "staging",
+  "split": "research_v2/dev",
+  "status": "EXPLORATORY",
+  "master_seed": 2,
+  "n_per_regime": 8,
+  "wall_s": 398.9988222000102,
+  "n_rows": 32,
+  "n_failed": 0
+}

@@ -1,0 +1,257 @@
+{
+  "schema_version": "research_v2.c5_asset_split_verification.v1",
+  "generated_utc": "2026-12-06T22:05:22.208293+00:00",
+  "raw_pbf": {
+    "path": "data/casablanca/raw/osm/morocco-260101.osm.pbf",
+    "sha256": "dace94a528619cf4f8ac3bf3f817d5330d4642a61486c7190c05fcd33cabedec"
+  },
+  "derived_graph": {
+    "path": "data/casablanca/roads/casablanca_drive.graphml",
+    "sha256": "aaa0e100e844e2902f854373bc14cab60c1bce6db8c6eb1361740ab387403f49"
+  },
+  "checks": [
+    {
+      "check": "pbf_sha256_matches_manifest",
+      "ok": true,
+      "observed": "dace94a528619cf4f8ac3bf3f817d5330d4642a61486c7190c05fcd33cabedec",
+      "expected": "dace94a528619cf4f8ac3bf3f817d5330d4642a61486c7190c05fcd33cabedec"
+    },
+    {
+      "check": "pbf_md5_matches_sidecar",
+      "ok": true,
+      "observed": "37ff8bcbf9e728accaa85bca5e40a85d",
+      "expected": "37ff8bcbf9e728accaa85bca5e40a85d"
+    },
+    {
+      "check": "graph_n_nodes_matches_manifest",
+      "ok": true,
+      "observed": 30943,
+      "expected": 30943
+    },
+    {
+      "check": "graph_n_edges_matches_manifest",
+      "ok": true,
+      "observed": 47787,
+      "expected": 47787
+    },
+    {
+      "check": "graph_strongly_connected",
+      "ok": true,
+      "observed": true,
+      "expected": true
+    },
+    {
+      "check": "protocol_range_equals_enforced_dev",
+      "ok": true,
+      "observed": [
+        30000000,
+        30999999
+      ],
+      "expected": [
+        30000000,
+        30999999
+      ]
+    },
+    {
+      "check": "protocol_range_equals_enforced_val",
+      "ok": true,
+      "observed": [
+        31000000,
+        31999999
+      ],
+      "expected": [
+        31000000,
+        31999999
+      ]
+    },
+    {
+      "check": "protocol_range_equals_enforced_confirmatory",
+      "ok": true,
+      "observed": [
+        32000000,
+        32999999
+      ],
+      "expected": [
+        32000000,
+        32999999
+      ]
+    },
+    {
+      "check": "disjoint_dev_val",
+      "ok": true,
+      "observed": [
+        30000000,
+        30999999,
+        31000000,
+        31999999
+      ],
+      "expected": "disjoint"
+    },
+    {
+      "check": "disjoint_dev_confirmatory",
+      "ok": true,
+      "observed": [
+        30000000,
+        30999999,
+        32000000,
+        32999999
+      ],
+      "expected": "disjoint"
+    },
+    {
+      "check": "disjoint_val_confirmatory",
+      "ok": true,
+      "observed": [
+        31000000,
+        31999999,
+        32000000,
+        32999999
+      ],
+      "expected": "disjoint"
+    },
+    {
+      "check": "disjoint_dev_vs_procedural_train",
+      "ok": true,
+      "observed": [
+        30000000,
+        30999999,
+        10000000,
+        19999999
+      ],
+      "expected": "disjoint"
+    },
+    {
+      "check": "disjoint_val_vs_procedural_train",
+      "ok": true,
+      "observed": [
+        31000000,
+        31999999,
+        10000000,
+        19999999
+      ],
+      "expected": "disjoint"
+    },
+    {
+      "check": "disjoint_confirmatory_vs_procedural_train",
+      "ok": true,
+      "observed": [
+        32000000,
+        32999999,
+        10000000,
+        19999999
+      ],
+      "expected": "disjoint"
+    },
+    {
+      "check": "disjoint_dev_vs_solomon_train",
+      "ok": true,
+      "observed": [
+        30000000,
+        30999999,
+        20000000,
+        29999999
+      ],
+      "expected": "disjoint"
+    },
+    {
+      "check": "disjoint_val_vs_solomon_train",
+      "ok": true,
+      "observed": [
+        31000000,
+        31999999,
+        20000000,
+        29999999
+      ],
+      "expected": "disjoint"
+    },
+    {
+      "check": "disjoint_confirmatory_vs_solomon_train",
+      "ok": true,
+      "observed": [
+        32000000,
+        32999999,
+        20000000,
+        29999999
+      ],
+      "expected": "disjoint"
+    },
+    {
+      "check": "no_historical_bank_seeds_in_dev",
+      "ok": true,
+      "observed": 0,
+      "expected": 0
+    },
+    {
+      "check": "no_historical_bank_seeds_in_val",
+      "ok": true,
+      "observed": 0,
+      "expected": 0
+    },
+    {
+      "check": "no_historical_bank_seeds_in_confirmatory",
+      "ok": true,
+      "observed": 0,
+      "expected": 0
+    },
+    {
+      "check": "confirmatory_results_only_after_freeze",
+      "ok": true,
+      "observed": [
+        "data/casablanca/online_results/research_v2/stage03_confirmatory_R_v1"
+      ],
+      "expected": "only research_v2 freeze-run outputs"
+    }
+  ],
+  "freeze_source_drift": [
+    {
+      "path": "src/race_casablanca/policies/dec_rule.py",
+      "pinned_sha256": "ea2a09330c3639f74d7e05f132b0e361baefb04f78280b0653de3de9b3ae087b",
+      "current_sha256": "ea2a09330c3639f74d7e05f132b0e361baefb04f78280b0653de3de9b3ae087b",
+      "unchanged": true
+    },
+    {
+      "path": "src/race_casablanca/marl/staging.py",
+      "pinned_sha256": "8303e3558aa373c20af7e9eb369ea6bf679cd48f27b058eb7325d4c88a506b51",
+      "current_sha256": "8303e3558aa373c20af7e9eb369ea6bf679cd48f27b058eb7325d4c88a506b51",
+      "unchanged": true
+    },
+    {
+      "path": "src/race_casablanca/marl/seed_banks.py",
+      "pinned_sha256": "2bd454a6b42c8e0eaa31b6570e92fe3c5a0063e61b51b99bd15dc8274b79ec10",
+      "current_sha256": "2bd454a6b42c8e0eaa31b6570e92fe3c5a0063e61b51b99bd15dc8274b79ec10",
+      "unchanged": true
+    },
+    {
+      "path": "src/race_casablanca/sim/environment.py",
+      "pinned_sha256": "32838029e7f52813527cb6f7cb707b954c42e097277b2fc763503774f23e5735",
+      "current_sha256": "c41135cd5d15ae5d62ebaab58156853eee73d95738c8543f877b25560ea4d886",
+      "unchanged": false
+    },
+    {
+      "path": "scripts/research_v2/eval_dev_pilot.py",
+      "pinned_sha256": "05ff7636fef8c652bd109ee0de4b095fee64ab02a69ce694a3c95edf05528a4f",
+      "current_sha256": "05ff7636fef8c652bd109ee0de4b095fee64ab02a69ce694a3c95edf05528a4f",
+      "unchanged": true
+    },
+    {
+      "path": "configs/research_v2/final_freeze.json",
+      "pinned_sha256": "6021cbe44c1c5d519fd50ec31ff57bc4e84c86864a39f397354cc51e9730540a",
+      "current_sha256": "6021cbe44c1c5d519fd50ec31ff57bc4e84c86864a39f397354cc51e9730540a",
+      "unchanged": true
+    },
+    {
+      "path": "reports/research_v2/CONFIRMATORY_PROTOCOL.md",
+      "pinned_sha256": "7adcfa159a015fc0413d204f3b49a192961e8005d2117d6852d816b2179fac10",
+      "current_sha256": "7adcfa159a015fc0413d204f3b49a192961e8005d2117d6852d816b2179fac10",
+      "unchanged": true
+    },
+    {
+      "path": "reports/research_v2/stage02_gate.json",
+      "pinned_sha256": "d17426b3abaeb121c0ff53a0620fa2954d53885acc6f23745d26d49239340835",
+      "current_sha256": "d17426b3abaeb121c0ff53a0620fa2954d53885acc6f23745d26d49239340835",
+      "unchanged": true
+    }
+  ],
+  "freeze_source_drift_note": "Stage-03 freeze pinned these sources. Accounting/replay wiring (Prompt-01 gap closure) changed sim/environment.py after the freeze. Behavioural neutrality is NOT established by this script: it has not been re-verified against the current code (replay_subset.py would re-execute confirmatory jobs, which Prompt 01 does not permit without an explicit decision). The freeze manifest itself is not edited.",
+  "all_checks_ok": true
+}

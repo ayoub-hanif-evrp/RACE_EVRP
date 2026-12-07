@@ -61,6 +61,11 @@ def clone_sim_state(sim):
     fork.event_trace = []
     fork.info_ages = []
     fork.first_reserve_violation_trace = None
+    # Forks must never write into the real episode's ledger or replay log.
+    from race_casablanca.sim.message_ledger import MessageLedger as _ML
+    fork.ledger = _ML(episode_id=str(sim.scenario_id) + "/fork")
+    fork._ledger_by_msg = {}
+    fork.replay_events = []
     # Share router (read-mostly cache). Do NOT deepcopy graph.
     fork.router = sim.router
     fork.rng = np.random.default_rng(int(sim.config.seed) + int(sim.now_s) % 10_000)

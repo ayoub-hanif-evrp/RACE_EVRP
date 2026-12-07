@@ -1,0 +1,28 @@
+{
+  "finished_utc": "2026-12-06T21:58:11.056622+00:00",
+  "job": {
+    "delay_s": 30.0,
+    "kind": "c3_replay",
+    "master_seed": 0,
+    "method_id": "v2_A_no_comm",
+    "n_vehicles": 3,
+    "regime": "conflict_dense",
+    "soc": 0.35,
+    "split": "dev"
+  },
+  "key": "75f41ba38a019b7bdd64e120ebb7b1a17a8faf049f93dcb474e4867d432cbe09",
+  "result": {
+    "conservation_ok": true,
+    "ledger_identities_equal": true,
+    "n_on_time": 8,
+    "n_served": 8,
+    "ok": true,
+    "seed": 30345347,
+    "served_agrees_with_sim": true,
+    "trace_sha256": "2de5de875170a46a69379c6ba289032a09690631a75498813f077d34b30342e0",
+    "validator_ok": true,
+    "validator_violations": []
+  },
+  "started_utc": "2026-12-06T21:57:48.712202+00:00",
+  "status": "ok"
+}

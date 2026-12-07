@@ -1,14 +1,22 @@
-# Literature register (Stage 01)
+# Literature register (research_v2, Stage 01)
 
-Access date: 2026-12-06. Landing-page / arXiv abstract level unless noted. Full-text not claimed unless stated.
+Verification date: 2026-12-06 (Prompt 01 gap closure). Method: the `WebFetch` tool was run on each landing URL during this session. Only the text returned by that fetch is cited here. **No entry claims full-text reading.** Where the fetch returned only a landing page or abstract, the access level below says so, and the claim column lists only what the returned text supports.
 
-| Work | Source | Verified claim (landing) | Limit |
-|---|---|---|---|
-| Schulman et al. PPO 2017 | arxiv.org/abs/1707.06347 | Clipped surrogate | Not re-derived |
-| Yu et al. MAPPO NeurIPS 2022 | NeurIPS 2022 | CTDE MAPPO | Not claimed novel |
-| Huang & Ontañón masking | doi:10.32473/flairs.v35i.130584 | Invalid-action masks | — |
-| Schulman et al. GAE | arxiv.org/abs/1506.02438 | GAE | — |
-| Pardo et al. Time Limits | PMLR v80 | Truncation ≠ terminal | GAE trunc |
-| Ross et al. DAgger | PMLR v15 | Aggregate student states | — |
-| Montoya et al. NL charging | ScienceDirect S0191261516304556 | Nonlinear charge matters | Depot-only here |
-| OSM copyright | openstreetmap.org/copyright | ODbL | — |
+Access levels: `ABSTRACT` (abstract/landing text read), `LANDING_ONLY` (page reachable, content not extracted), `BLOCKED` (site refused automated access; not verified), `NOT_FETCHED` (no verification performed).
+
+| # | Work | Source URL | Access (this session) | What the returned text supports | Not claimed / limits |
+|---|---|---|---|---|---|
+| L1 | Schulman et al., Proximal Policy Optimization (2017) | https://arxiv.org/abs/1707.06347 | `LANDING_ONLY` | Page reachable; the abstract text was not extracted by the fetch. | The clipped-surrogate claim is **not verified** in this session. Used only as a background reference for the PPO ratio/clip implementation. |
+| L2 | Yu et al., "The Surprising Effectiveness of PPO in Cooperative Multi-Agent Games", NeurIPS 2022 | https://proceedings.neurips.cc/paper_files/paper/2022/hash/9c1535a02f0ce079433344e14d910597-Abstract.html | `ABSTRACT` | PPO-based multi-agent algorithms are strong baselines in cooperative MARL testbeds with minimal tuning. | The abstract does not state "CTDE"; the centralized-critic description is **not** taken from this abstract. We do not claim architectural novelty over MAPPO. |
+| L3 | Huang & Ontañón, "A Closer Look at Invalid Action Masking in Policy Gradient Algorithms", FLAIRS 35 (published 2022-05-04) | https://doi.org/10.32473/flairs.v35i.130584 | `ABSTRACT` | Masking invalid actions in policy gradients is theoretically justified; its importance grows with the invalid-action space; masking regimes are compared. | The abstract does not contain the explicit likelihood formula. Our analytic SEND/SUPPRESS test is our own derivation. |
+| L4 | Schulman et al., High-Dimensional Continuous Control Using GAE (2015/2018 arXiv v6) | https://arxiv.org/abs/1506.02438 | `ABSTRACT` | GAE is an exponentially weighted advantage estimator analogous to TD(lambda), trading variance for bias. | The time-indexed `gamma^(dt/dt_ref)` variant is ours, not from this paper. The 3D-locomotion experiments are not used as evidence. |
+| L5 | Pardo et al., "Time Limits in Reinforcement Learning", ICML 2018 (PMLR 80) | https://proceedings.mlr.press/v80/pardo18a.html | `ABSTRACT` | For a partial (time-limited) episode used only to facilitate learning, bootstrap from the value of the state at the end of the partial episode; time-limit terminations differ from environment terminations. | Our truncation branch (next_values at a budget cut) follows this case; the paper's control experiments are not replicated. |
+| L6 | Ross, Gordon & Bagnell, "A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning" (DAgger), AISTATS 2011 (PMLR 15) | https://proceedings.mlr.press/v15/ross11a.html | `ABSTRACT` | Iterative imitation learning on the learner's own induced state distribution, with no-regret reduction guarantees. | The abstract does not describe *data aggregation* explicitly. Our teacher-label collection follows the general DAgger idea. Aggregation details were **not** verified from the full text. |
+| L7 | Montoya et al., nonlinear EV charging (ScienceDirect, PII S0191261516304556) | https://www.sciencedirect.com/science/article/pii/S0191261516304556 | `BLOCKED` (HTTP 403 to automated fetch) | Not verified in this session. | The charging-curve claim is **not verified**. Our depot charging model is a documented piecewise curve from the Casablanca fleet configuration, not a reproduction of this paper. |
+| L8 | OpenStreetMap copyright and licence | https://www.openstreetmap.org/copyright | `ABSTRACT` (licence page) | OSM data is under ODbL; attribution and share-alike obligations apply; contributors' third-party sources are listed on the page. | The page does not provide a licence for third-party sources in the Casablanca traffic data. Those are handled in `NOTICE` and remain **unverified** (see `DATA_AND_SPLIT_PROTOCOL.md`). |
+
+## Summary of what changed in this register
+
+- The previous version marked every entry as landing-level verified. Fetching the pages shows that L1 returned no abstract text, L7 was blocked, and L2/L6 wording needed correction (CTDE and aggregation are not in the returned abstracts).
+- No full-text reading is claimed anywhere in this register.
+- Entries L1 and L7 remain open. Obtaining their text requires either an accessible full-text source or a manual check; this is recorded as a limitation, not as verification.
