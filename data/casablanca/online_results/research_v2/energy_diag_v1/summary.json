@@ -1,0 +1,65 @@
+{
+  "run_id": "energy_diag_v1",
+  "created_utc": "2026-12-08T21:17:06.299313+00:00",
+  "protocol": "C:/Users/AYOUB/OneDrive - EMSI/Bureau/PHD_WORK/RACE/reports/research_v2/pivot/ENERGY_DIAGNOSTIC_PROTOCOL_FROZEN.json",
+  "n_ok": 258,
+  "n_failed": 0,
+  "wall_s": 3281.9604668999673,
+  "tiny_all_ok": true,
+  "by_method": {
+    "adaptive_headroom": {
+      "n": 48,
+      "mean_ot": 0.6862847222222221,
+      "mean_energy_rej": 0.0,
+      "mean_charges": 0.0
+    },
+    "central_rh": {
+      "n": 2,
+      "mean_ot": 0.9,
+      "mean_energy_rej": 0.0,
+      "mean_charges": 0.0
+    },
+    "imm_fixed_0.5": {
+      "n": 36,
+      "mean_ot": 0.8763888888888889,
+      "mean_energy_rej": 0.0,
+      "mean_charges": 0.0
+    },
+    "imm_fixed_0.7": {
+      "n": 48,
+      "mean_ot": 0.8255208333333334,
+      "mean_energy_rej": 0.0,
+      "mean_charges": 0.0
+    },
+    "imm_fixed_1.0": {
+      "n": 36,
+      "mean_ot": 0.75,
+      "mean_energy_rej": 0.0,
+      "mean_charges": 0.0
+    },
+    "race_A_readiness_0.7": {
+      "n": 36,
+      "mean_ot": 0.8502314814814815,
+      "mean_energy_rej": 0.08333333333333333,
+      "mean_charges": 0.0
+    },
+    "race_postdecision": {
+      "n": 2,
+      "mean_ot": 0.65,
+      "mean_energy_rej": 0.0,
+      "mean_charges": 0.0
+    },
+    "race_rh": {
+      "n": 2,
+      "mean_ot": 0.9125000000000001,
+      "mean_energy_rej": 0.0,
+      "mean_charges": 0.0
+    },
+    "sf_rh_charge_0.7": {
+      "n": 48,
+      "mean_ot": 0.8159722222222222,
+      "mean_energy_rej": 0.0,
+      "mean_charges": 0.0
+    }
+  }
+}

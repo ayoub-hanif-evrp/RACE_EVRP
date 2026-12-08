@@ -1,0 +1,45 @@
+{
+  "schema_version": "research_v2.pivot_diagnostic_gate.v1",
+  "authorization_consumed": "AUTHORIZED_ENERGY_DIAGNOSTIC_ONLY",
+  "decision": "ENERGY_HEADROOM_SUPPORTED",
+  "decision_scope": "Avoidable service loss from charging-target / charge-timing choices is large (>=2 pp paired) under low SOC and stressed energy parameters. Hard energy-reject binding is rare. No authorization to implement EO-Rule/Lookahead/Surrogate.",
+  "eo_implementation_authorized": false,
+  "stage03_authorized": false,
+  "marl_authorized": false,
+  "confirmatory_access": false,
+  "evidence": {
+    "run_id": "energy_diag_v1",
+    "n_jobs_ok": 258,
+    "n_failed": 0,
+    "tiny_cases_pass": "6/6",
+    "key_contrasts_pp": {
+      "adaptive_minus_imm_0.7_primary": {"mean": -8.01, "ci": [-11.3, -4.5], "n_clusters": 12},
+      "adaptive_minus_imm_0.7_stress": {"mean": -31.7, "ci": [-34.0, -29.4], "n_clusters": 12},
+      "imm_0.7_minus_imm_0.5_primary": {"mean": -1.46, "ci": [-2.52, -0.42], "n_clusters": 12},
+      "sf_rh_minus_imm_0.7_primary": {"mean": -0.97, "ci": [-2.20, 0.07], "n_clusters": 12}
+    },
+    "best_simple_primary_mean_ot": {"imm_fixed_0.5": 0.876},
+    "caveat": "SF-RH and historical RH/central (n=2) do not demonstrate superiority over competent fixed partial charging; complex EO must beat imm_fixed_0.5/0.7 to earn implementation."
+  },
+  "deliverables": {
+    "ENERGY_CONSTRAINT_DIAGNOSTIC_RESULTS.md": "PASS",
+    "ENERGY_OPPORTUNITY_FAILURE_CASES.md": "PASS",
+    "RACE_EO_MATHEMATICAL_FORMULATION_v2.md": "PASS",
+    "OPTIMIZATION_LITERATURE_AND_NOVELTY_v2.md": "PASS",
+    "ENERGY_DIAGNOSTIC_PROTOCOL_FROZEN.json": "PASS",
+    "PIVOT_DIAGNOSTIC_GATE.json": "PASS",
+    "raw_rows": "data/casablanca/online_results/research_v2/energy_diag_v1/"
+  },
+  "correctness": {
+    "claim_typo_cc01": "fixed to p*reply_benefit-(1-p)*delay_harm-byte_cost",
+    "ledger_peer_matches_attempted": true,
+    "wait_timer": "centralized registry min-over-vehicles",
+    "race_cooperative_legacy_wait_api": "restored dual signature for tests",
+    "full_pytest": "PASS (python -m pytest -q --tb=line after wait API compatibility fix)"
+  },
+  "next_requires_independent_review": [
+    "Whether to authorize a narrowly scoped charge-timing EO-Rule against imm_fixed_0.5/0.7",
+    "Revised novelty claim relative to Basso 2022 / Ulmer",
+    "Any EO implementation"
+  ]
+}

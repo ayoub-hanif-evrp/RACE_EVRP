@@ -212,12 +212,39 @@ class RaceCooperativePolicy:
         senders = by_req.get(request_id) or {}
         return sum(1 for s in senders if s != viewer_id)
 
-    def assignment_wait_for_request(self, ctx: AssignWaitContext) -> float:
-        """Env-scheduled assign window from AssignWaitContext only (DC-C02).
+    def assignment_wait_for_request(self, ctx: AssignWaitContext | object, request_id: str | None = None) -> float:
+        """Env-scheduled assign window from AssignWaitContext (DC-C02).
 
-        No live simulator. Decentralized signals: TW, delay, roster size, delivered
-        peer-bid count, and the viewer's own insertion fields when provided by the env.
+        Legacy test/API form ``(sim, request_id)`` is accepted only for compatibility:
+        it must not be used to scrape cross-fleet state for waiting. Immediate / no-peer
+        modes return 0; other modes rebuild a minimal context from public request fields.
         """
+
+        if not isinstance(ctx, AssignWaitContext):
+            # Legacy (sim, request_id): no live insertion oracle for wait.
+            sim = ctx
+            rid = str(request_id)
+            if self.assign_wait_mode == "immediate" or not self.expects_delayed_peer_bids():
+                self.n_assign_waits += 1
+                return 0.0
+            req = sim.requests[rid]
+            delay = float(getattr(sim.config, "message_delay_s", 0.0) or 0.0)
+            ctx = AssignWaitContext(
+                request_id=rid,
+                now_s=float(sim.now_s),
+                message_delay_s=delay,
+                tw_start_s=float(req.tw_start_s),
+                tw_end_s=float(req.tw_end_s),
+                service_s=float(req.service_s),
+                n_roster_competitors=max(0, len(sim.vehicles) - 1),
+                n_fresh_peer_bids=0,
+                expects_delayed_peers=bool(self.expects_delayed_peer_bids()) and delay > 1e-12,
+                local_feasible=None,
+                local_deadline_slack_s=None,
+                local_energy_flex_kwh=None,
+                local_travel_s=None,
+                battery_kwh_max=float(sim.energy.battery_kwh_max),
+            )
 
         task = TaskAnnouncement(
             ctx.request_id,

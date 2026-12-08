@@ -1,0 +1,79 @@
+{
+  "schema_version": "research_v2.energy_diagnostic_protocol.v1",
+  "authorization": "AUTHORIZED_ENERGY_DIAGNOSTIC_ONLY",
+  "registered_utc": "2026-12-08",
+  "base_commit": "ad386f9e068eb328980048a7ffc948a9be9ae10c",
+  "seed_bank": "research_v2/energy_diag",
+  "master_seed": 34000000,
+  "delay_s_primary": 0.0,
+  "practical_ot_threshold_pp": 2.0,
+  "practical_threshold_justification": "Operationally meaningful on Casablanca-scale OT; retained provisionally from Prompt 04 / research_v2 plan. Binding energy headroom claims require paired ΔOT ≥ 2 pp vs strongest charge-aware baseline on binding strata, CI excluding 0 preferred but not sole criterion.",
+  "scenario_level_energy_stress": {
+    "definition": "Ex ante from registered episode parameters ONLY (not from policy outcomes).",
+    "tiers": {
+      "nominal": {
+        "consumption_wh_per_km": 200,
+        "usable_battery_kwh": 40.0,
+        "peak_charge_power_kw": 22.0
+      },
+      "stressed": {
+        "consumption_wh_per_km": 280,
+        "usable_battery_kwh": 40.0,
+        "peak_charge_power_kw": 11.0,
+        "note": "Verified NL charge 8→28 kWh ≈ 110 min at 11 kW vs ≈ 55 min at 22 kW"
+      }
+    },
+    "ex_ante_stress_score": "fleet_usable_above_reserve_kwh / (n_requests * mean_leg_energy_proxy_kwh); tier=stressed if score < 1.5 OR stress_params applied"
+  },
+  "policy_outcome_binding": {
+    "definition": "Ex post, separate from scenario tier: n_distinct_energy_reject_rids>=1 OR n_charge_associated_misses>=1 OR fraction of claim attempts with energy_flex < 2 kWh >= 0.2"
+  },
+  "matrix": {
+    "primary": {
+      "regimes": ["baseline", "peak_stress", "tight_windows"],
+      "n_episodes_per_regime": 4,
+      "soc": [0.20, 0.35, 0.85],
+      "energy_tier": "nominal",
+      "delay_s": 0.0,
+      "methods": [
+        "imm_fixed_0.5",
+        "imm_fixed_0.7",
+        "imm_fixed_1.0",
+        "adaptive_headroom",
+        "sf_rh_charge_0.7",
+        "race_A_readiness_0.7"
+      ],
+      "n_jobs": 216
+    },
+    "stress_overlay": {
+      "regimes": ["baseline", "peak_stress", "tight_windows"],
+      "n_episodes_per_regime": 4,
+      "soc": [0.20],
+      "energy_tier": "stressed",
+      "delay_s": 0.0,
+      "methods": ["imm_fixed_0.7", "adaptive_headroom", "sf_rh_charge_0.7"],
+      "n_jobs": 36
+    },
+    "historical_subset": {
+      "regimes": ["peak_stress"],
+      "n_episodes_per_regime": 2,
+      "soc": [0.35],
+      "energy_tier": "nominal",
+      "delay_s": 0.0,
+      "methods": ["race_rh", "race_postdecision", "central_rh"],
+      "n_jobs": 6,
+      "note": "Bounded negative-control replay; wall-clock caps inherited from policy defaults"
+    },
+    "total_planned_jobs": 258,
+    "compute_ceiling_jobs": 288
+  },
+  "tiny_exact_suite": "src/race_casablanca/exact/energy_opportunity_cases.py",
+  "forbidden": [
+    "RACE-EO production implementation",
+    "large EO development matrix",
+    "surrogate training",
+    "MARL",
+    "Stage 03",
+    "confirmatory bank"
+  ]
+}

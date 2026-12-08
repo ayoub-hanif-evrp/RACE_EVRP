@@ -19,11 +19,10 @@ def test_dec_value_send_minus_commit_cancels_v_commit():
         n_recipients=2,
         B_ref=1e5,
     )
-    # Analytic margin from code structure:
-    # SEND - COMMIT = (1-p)*(-delay_harm) + p*(reply_benefit) - byte_cost
+    # Analytic margin: p*reply_benefit - (1-p)*delay_harm - byte_cost
     p, rb, dh = cfg.p_useful_reply, cfg.reply_benefit, cfg.delay_harm
     byte_cost = cfg.lambda_bytes * (cfg.typical_bid_bytes * cfg.n_recipients) / cfg.B_ref
-    expected = (1.0 - p) * (-dh) + p * rb - byte_cost
+    expected = p * rb - (1.0 - p) * dh - byte_cost
     assert abs(expected - 0.00834) < 1e-4
 
     class _Chk:

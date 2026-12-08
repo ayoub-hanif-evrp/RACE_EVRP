@@ -1,0 +1,14 @@
+{
+  "created_utc": "2026-12-08T21:53:50.610848+00:00",
+  "git_head": "ad386f9e068eb328980048a7ffc948a9be9ae10c",
+  "files": {
+    "scripts/research_v2/eval_energy_diagnostic.py": "d4810e82b2233a374f82a344bc067c36401b6d122c89be88ec7028e11e6ea9a6",
+    "src/race_casablanca/exact/energy_opportunity_cases.py": "1cf084f87a0ec3463b1de71b76f06c61e197570e6a4ba1b830a57884b6d8754d",
+    "src/race_casablanca/marl/seed_banks.py": "3231c7799ede74b452ee980da141cc49ae04a4392de655ed94aac491964d93a2",
+    "src/race_casablanca/sim/environment.py": "a24530b9f2e801079c300d90f223e575f936669dd95d279338ab80d274122ed2",
+    "src/race_casablanca/policies/race_cooperative.py": "7150e77603867793a9d247e0ed4fa8db4522bfa9dedb5ca83180f6d05477a173",
+    "reports/research_v2/pivot/ENERGY_DIAGNOSTIC_PROTOCOL_FROZEN.json": "49dda6aa3c981fae1e2066296c47c6c5f1284ae86b7964c0b279e30ac31de059"
+  },
+  "rows_sha256": "dbf37041824195f3e270180f56ab1bd52bc64add76dc6d09df338b1eae0be812",
+  "aggregate_sha256": "a77e95a142498b08be99d0cc3ca3e187292e5c50c2b5b5c380410c76fe96ea49"
+}

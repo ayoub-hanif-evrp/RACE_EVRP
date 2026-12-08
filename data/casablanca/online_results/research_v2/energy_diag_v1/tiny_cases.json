@@ -1,0 +1,57 @@
+[
+  {
+    "case_id": "eo01_energy_reverses_assignment",
+    "title": "Energy opportunity reverses nearest assignment (analytic)",
+    "ok": true,
+    "detail": "near_oneshot=True far_oneshot=True near+R2=False",
+    "metrics": {
+      "clairvoyant_prefer_far_for_R1": true,
+      "myopic_nearest": "near"
+    }
+  },
+  {
+    "case_id": "eo02_proactive_charge_helps",
+    "title": "Early/proactive charge enables service (enum A)",
+    "ok": true,
+    "detail": "best=1 full=1 greedy=1",
+    "metrics": {
+      "best_on_time": 1,
+      "n_enumerated": 8
+    }
+  },
+  {
+    "case_id": "eo03_immediate_beats_early_full_charge",
+    "title": "Serve-before-charge beats always-full (enum B)",
+    "ok": true,
+    "detail": "best=2 always_full=1",
+    "metrics": {
+      "best_on_time": 2,
+      "always_full_on_time": 1
+    }
+  },
+  {
+    "case_id": "eo04_partial_charge_optimal",
+    "title": "Partial charge uniquely better than full (enum C)",
+    "ok": true,
+    "detail": "best=1 full=0",
+    "metrics": {
+      "partial_beats_full": true
+    }
+  },
+  {
+    "case_id": "eo05_full_or_early_charge_in_optimum",
+    "title": "Full/early charge in optimal set (enum A)",
+    "ok": true,
+    "detail": "best=1 full=1",
+    "metrics": {}
+  },
+  {
+    "case_id": "eo06_no_incremental_anticipation",
+    "title": "Loose/full SOC: anticipation adds no OT vs greedy",
+    "ok": true,
+    "detail": "best=1 greedy=1",
+    "metrics": {
+      "anticipation_gain": 0
+    }
+  }
+]
