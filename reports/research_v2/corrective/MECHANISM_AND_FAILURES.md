@@ -1,5 +1,7 @@
 # Mechanism and failures (corrective continuation)
 
+> **Claim corrections:** V3 did not test proactive energy opportunity (infeasible skipped; Q_CHARGE negative when feasible). DEC-Value send margin is state-independent (CC-01). V0≡V1 does not refute adaptive timing vs legacy wait. Charging study Casablanca empty / synthetics OT=1. See `reports/research_v2/pivot/SCIENTIFIC_CLAIM_CORRECTIONS.md`.
+
 ## Exact suite
 
 12/12 independent tiny cases PASS (`tiny_mechanism_suite.py`). Peer information **can** change ownership (case 01; V2 vs V0 owners differ). Registry alone can suffice (case 02). Fixed wait / delay can harm (cases 03–04, 12). Partial vs full charge distinguished by enum (07–08).

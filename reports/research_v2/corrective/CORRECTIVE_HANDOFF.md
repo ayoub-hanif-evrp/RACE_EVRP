@@ -1,20 +1,22 @@
 # CORRECTIVE HANDOFF — Prompt 04 (mandatory continuation)
 
+> **Pivot supersession (2026-12-08):** Independent review of `bf83a5a` identified claim/instrumentation defects (DEC-Value affine VOI, V3 charge untested, non-discriminative charging study, wait viewer, ledger typo, V0≡V1 wait=0, `energy_binding=False`). See `reports/research_v2/pivot/SCIENTIFIC_CLAIM_CORRECTIONS.md` and `PIVOT_READINESS_GATE.json`. Historical rows are **preserved**. Selective peer communication remains suspended; **do not** treat this handoff as authorization for Stage 03 or for EO implementation before pivot review.
+
 ## Decision
 
-**Negative result after fair testing** (`DEV_NEGATIVE_N`)
+**Negative result after fair testing** (`DEV_NEGATIVE_N`) for selective peer communication as primary contribution.
 
-Not ready for Stage 03. Communication-centered DEC development is not supported. Learning not pursued. No push.
+Not ready for Stage 03. Learning not pursued.
 
 Prompt 04 supersedes premature Stage-02 `READY_FOR_STAGE03_R`. See `corrective_gate.json`.
 
 ## Identity
 
-- Start HEAD: `2e70334941ad1d7d206e15fb725fcaf0e8e9e991`
-- Branch: `research_v2/correctness-foundations` (dirty working tree; continuation snapshot)
+- Reviewed commit: `bf83a5aa5a735848e80354f74a35f0faed3de561` (now on `main`)
+- Start HEAD of corrective work: `2e70334941ad1d7d206e15fb725fcaf0e8e9e991`
 - Source aggregate SHA256: `f7ecd2501e89e2359aec709dc21cf49a00fa0578e8620e7c0d922f951639df2a`  
   (`reports/research_v2/corrective/snapshots/corrective_source_hashes_continuation.json`)
-- No Stage 03, no confirmatory bank, no push
+- No Stage 03, no confirmatory bank
 
 ## Answers to the five scientific questions
 

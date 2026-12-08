@@ -100,13 +100,17 @@ def _run_policy(
     t0 = time.perf_counter()
     m = sim.run().to_dict()
     wall = time.perf_counter() - t0
-    # Prefer ledger peer-bid attempted bytes when available; fall back to legacy counter.
+    # Ledger attribute is ``sim.ledger`` (MessageLedger). Historical typo looked for
+    # ``message_ledger`` and left ledger_peer_bid_bytes null on corrective_baselines_v1.
     ledger_peer = None
-    led = getattr(sim, "message_ledger", None)
+    ledger_total = None
+    ledger_registry = None
+    led = getattr(sim, "ledger", None)
     if led is not None:
         try:
-            # Attempted task_bid bytes (fanout accounted in ledger if wired).
-            ledger_peer = float(getattr(sim, "n_bid_bytes", 0) or 0)
+            ledger_peer = float(led.peer_bid_attempted_bytes())
+            ledger_total = float(led.attempted_bytes())
+            ledger_registry = float(led.registry_attempted_bytes())
         except Exception:  # noqa: BLE001
             ledger_peer = None
     return {
@@ -116,7 +120,10 @@ def _run_policy(
         "n_released": float(m.get("n_released", m.get("n_requests", 0)) or 0),
         "n_bid_messages": float(getattr(sim, "n_bid_messages", 0) or 0),
         "n_bid_bytes": float(getattr(sim, "n_bid_bytes", 0) or 0),
+        "n_bid_attempted_bytes": float(getattr(sim, "n_bid_attempted_bytes", 0) or 0),
         "ledger_peer_bid_bytes": ledger_peer,
+        "ledger_attempted_bytes": ledger_total,
+        "ledger_registry_bytes": ledger_registry,
         "wall_s": float(wall),
         "n_decisions": float(getattr(sim, "n_decisions", 0) or 0),
         "scenario_seed": int(scenario_seed),

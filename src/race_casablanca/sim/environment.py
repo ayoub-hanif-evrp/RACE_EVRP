@@ -996,46 +996,58 @@ class OnlineSimulator:
                 if callable(wait_fn):
                     from race_casablanca.sim.policy_api import AssignWaitContext
 
+                    # Shared BID_ASSIGN window is a registry scheduling timer (one clock for
+                    # the request). Previously a single arbitrary viewer
+                    # ``next(iter(self.vehicles))`` supplied the local feasibility witness for
+                    # the whole fleet. Corrected: evaluate a local AssignWaitContext per
+                    # vehicle and take the **minimum** requested wait among vehicles that
+                    # report a feasible local insertion (tightest local deadline drives
+                    # earlier commit). If no vehicle is locally feasible, wait=0.
+                    # This remains a centralized timer construction; it does not grant
+                    # policies cross-fleet private state beyond metered local contexts.
                     req = self.requests.get(request_id)
                     delay = float(self.config.message_delay_s)
                     expects = bool(getattr(self.policy, "expects_delayed_peer_bids", lambda: True)())
-                    viewer = next(iter(self.vehicles))
-                    # Delivered peer bids for the viewer (local inbox), not live peer state.
-                    n_fresh = 0
-                    try:
-                        peers = (self.local_bids.get(viewer) or {}).get(request_id, {}) or {}
-                        n_fresh = sum(1 for sid in peers if sid != viewer)
-                    except Exception:  # noqa: BLE001
+                    per_vehicle_waits: list[float] = []
+                    for viewer in sorted(self.vehicles):
                         n_fresh = 0
-                    local_feasible = None
-                    local_slack = None
-                    local_flex = None
-                    local_travel = None
-                    try:
-                        chk = self.check_insertion(viewer, request_id)
-                        local_feasible = bool(chk.feasible)
-                        local_slack = float(chk.min_deadline_slack_s or 0.0)
-                        local_flex = float(chk.energy_flex_kwh or 0.0)
-                        local_travel = float(chk.marginal_travel_s or chk.added_travel_s or 0.0)
-                    except Exception:  # noqa: BLE001
-                        pass
-                    ctx = AssignWaitContext(
-                        request_id=str(request_id),
-                        now_s=float(self.now_s),
-                        message_delay_s=delay,
-                        tw_start_s=float(req.tw_start_s) if req is not None else 0.0,
-                        tw_end_s=float(req.tw_end_s) if req is not None else 0.0,
-                        service_s=float(req.service_s) if req is not None else 0.0,
-                        n_roster_competitors=max(0, len(self.vehicles) - 1),
-                        n_fresh_peer_bids=int(n_fresh),
-                        expects_delayed_peers=expects and delay > 1e-12,
-                        local_feasible=local_feasible,
-                        local_deadline_slack_s=local_slack,
-                        local_energy_flex_kwh=local_flex,
-                        local_travel_s=local_travel,
-                        battery_kwh_max=float(self.energy.battery_kwh_max),
-                    )
-                    wait = float(wait_fn(ctx))
+                        try:
+                            peers = (self.local_bids.get(viewer) or {}).get(request_id, {}) or {}
+                            n_fresh = sum(1 for sid in peers if sid != viewer)
+                        except Exception:  # noqa: BLE001
+                            n_fresh = 0
+                        local_feasible = None
+                        local_slack = None
+                        local_flex = None
+                        local_travel = None
+                        try:
+                            chk = self.check_insertion(viewer, request_id)
+                            local_feasible = bool(chk.feasible)
+                            local_slack = float(chk.min_deadline_slack_s or 0.0)
+                            local_flex = float(chk.energy_flex_kwh or 0.0)
+                            local_travel = float(chk.marginal_travel_s or chk.added_travel_s or 0.0)
+                        except Exception:  # noqa: BLE001
+                            pass
+                        ctx = AssignWaitContext(
+                            request_id=str(request_id),
+                            now_s=float(self.now_s),
+                            message_delay_s=delay,
+                            tw_start_s=float(req.tw_start_s) if req is not None else 0.0,
+                            tw_end_s=float(req.tw_end_s) if req is not None else 0.0,
+                            service_s=float(req.service_s) if req is not None else 0.0,
+                            n_roster_competitors=max(0, len(self.vehicles) - 1),
+                            n_fresh_peer_bids=int(n_fresh),
+                            expects_delayed_peers=expects and delay > 1e-12,
+                            local_feasible=local_feasible,
+                            local_deadline_slack_s=local_slack,
+                            local_energy_flex_kwh=local_flex,
+                            local_travel_s=local_travel,
+                            battery_kwh_max=float(self.energy.battery_kwh_max),
+                        )
+                        w_i = float(wait_fn(ctx))
+                        if local_feasible:
+                            per_vehicle_waits.append(w_i)
+                    wait = float(min(per_vehicle_waits)) if per_vehicle_waits else 0.0
                 # Diagnosis: physical wait vs communication bytes are distinct costs.
                 self.n_assign_windows += 1
                 self.sum_assign_wait_s += float(wait)

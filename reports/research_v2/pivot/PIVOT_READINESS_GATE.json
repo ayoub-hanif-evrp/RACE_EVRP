@@ -1,0 +1,59 @@
+{
+  "schema_version": "research_v2.pivot_readiness.v1",
+  "created_utc": "2026-12-08",
+  "base_commit_reviewed": "bf83a5aa5a735848e80354f74a35f0faed3de561",
+  "branch": "main",
+  "decision": "AWAITING_INDEPENDENT_REVIEW",
+  "ready_for_eo_implementation": false,
+  "ready_for_large_experiments": false,
+  "ready_for_stage03": false,
+  "marl_training": "suspended",
+  "primary_contribution_suspended": "selective_peer_communication",
+  "proposed_primary_direction": "energy_aware_online_optimization_RACE_EO",
+  "deliverables": {
+    "HISTORICAL_METHOD_FAILURE_ANALYSIS.md": "PASS",
+    "SCIENTIFIC_CLAIM_CORRECTIONS.md": "PASS",
+    "ENERGY_CONSTRAINT_DIAGNOSTIC_PLAN.md": "PASS",
+    "OPTIMIZATION_LITERATURE_AND_NOVELTY.md": "PASS_WITH_LIMITATIONS",
+    "RACE_EO_MATHEMATICAL_FORMULATION.md": "PASS",
+    "PROPOSED_DEVELOPMENT_PROTOCOL.md": "PASS",
+    "PIVOT_READINESS_GATE.json": "PASS"
+  },
+  "literature_limitations": [
+    "Wang IEEE full texts mostly abstract-level; novelty cannot be PASS",
+    "Ulmer/Goodson ADP accessed via author PDFs; EO must not rename failed RACE postdecision"
+  ],
+  "correctness_repairs": {
+    "DC-P01_wait_min_over_vehicles": {
+      "status": "DONE",
+      "file": "src/race_casablanca/sim/environment.py",
+      "note": "Shared BID_ASSIGN timer uses min wait among vehicles with feasible local witnesses; documented as centralized registry scheduling"
+    },
+    "DC-P02_ledger_attribute": {
+      "status": "DONE",
+      "file": "scripts/research_v2/eval_dev_pilot.py",
+      "note": "Reads sim.ledger.peer_bid_attempted_bytes(); historical corrective_baselines_v1 rows retain null ledger_peer_bid_bytes"
+    }
+  },
+  "claim_corrections": [
+    "CC-01_dec_value_affine_send",
+    "CC-02_V3_charge_not_tested",
+    "CC-03_charging_study_non_discriminative",
+    "CC-04_wait_viewer",
+    "CC-05_ledger_typo",
+    "CC-06_V0_V1_both_zero_wait",
+    "CC-07_energy_binding_false"
+  ],
+  "forbidden_until_review": [
+    "Implement EO-Rule/Lookahead/Surrogate beyond formulation",
+    "Large energy_diag or eo_dev matrices",
+    "Stage 03 / confirmatory access",
+    "MARL resume",
+    "Unsupported novelty claims"
+  ],
+  "next_authorized_after_review": [
+    "Execute ENERGY_CONSTRAINT_DIAGNOSTIC_PLAN.md",
+    "Implement EO-Rule only if diagnostic shows binding headroom",
+    "Mandatory tiny argmax validation before any pilot"
+  ]
+}
