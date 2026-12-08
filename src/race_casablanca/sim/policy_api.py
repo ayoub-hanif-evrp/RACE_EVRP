@@ -84,6 +84,32 @@ class FullInfoObservation:
     info_mode: str = "full"
 
 
+@dataclass(frozen=True)
+class AssignWaitContext:
+    """Permitted local context for the assign-wait hook (DC-C02).
+
+    Policies must not receive the live simulator. Fields are public or locally
+    derived signals only: request timing, declared channel delay, roster size,
+    delivered peer-bid counts for one viewer, and that viewer's own insertion
+    slack/energy (when available). No peer private state.
+    """
+
+    request_id: str
+    now_s: float
+    message_delay_s: float
+    tw_start_s: float
+    tw_end_s: float
+    service_s: float
+    n_roster_competitors: int
+    n_fresh_peer_bids: int
+    expects_delayed_peers: bool
+    local_feasible: bool | None = None
+    local_deadline_slack_s: float | None = None
+    local_energy_flex_kwh: float | None = None
+    local_travel_s: float | None = None
+    battery_kwh_max: float | None = None
+
+
 @dataclass
 class RestrictedObservation:
     now_s: float
@@ -98,6 +124,8 @@ class RestrictedObservation:
     info_mode: str = "restricted"
     # Public membership only (IDs). Does NOT expose peer private state.
     fleet_vehicle_ids: tuple[str, ...] = ()
+    # Usable battery capacity from the public energy model (not a hardcoded 40 kWh).
+    battery_kwh_max: float | None = None
 
 
 class ActionInterface:
@@ -227,6 +255,11 @@ def build_restricted_observation(sim: "OnlineSimulator", vehicle_id: str) -> Res
         TaskAnnouncement(r.request_id, r.snap_node, r.tw_start_s, r.tw_end_s, r.service_s, r.weight_kg)
         for r in sim.available_requests()
     ]
+    bat_max = None
+    try:
+        bat_max = float(sim.energy.battery_kwh_max)
+    except Exception:  # noqa: BLE001 — observation construction must not fail closed
+        bat_max = None
     return RestrictedObservation(
         now_s=sim.now_s,
         vehicle_id=vehicle_id,
@@ -237,4 +270,5 @@ def build_restricted_observation(sim: "OnlineSimulator", vehicle_id: str) -> Res
         inbox=inbox,
         peer_bids=peer_bids,
         fleet_vehicle_ids=tuple(sim.vehicles.keys()),
+        battery_kwh_max=bat_max,
     )

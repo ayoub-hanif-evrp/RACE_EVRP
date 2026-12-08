@@ -1,0 +1,184 @@
+{
+  "schema_version": "research_v2.corrective_charging.v1",
+  "created_utc": "2026-12-07T23:24:27.734587+00:00",
+  "enum_reference": {
+    "A_early_charge": {
+      "best_on_time": 1,
+      "always_full_on_time": 1,
+      "greedy_on_time": 1,
+      "n_enumerated": 8,
+      "partial_beats_full": false,
+      "full_needed": true,
+      "notes": "Early charge optimal: soc=0.20 cannot round-trip 0\u21943 under reserve without charging."
+    },
+    "B_serve_before_charge": {
+      "best_on_time": 2,
+      "always_full_on_time": 1,
+      "greedy_on_time": 2,
+      "n_enumerated": 44,
+      "partial_beats_full": true,
+      "full_needed": true,
+      "notes": "Serve-before-charge optimal; charging full first misses R1 window."
+    },
+    "C_partial_better": {
+      "best_on_time": 1,
+      "always_full_on_time": 0,
+      "greedy_on_time": 0,
+      "n_enumerated": 8,
+      "partial_beats_full": true,
+      "full_needed": false,
+      "notes": "Partial target 0.50 enables serve in window; full charge too slow."
+    }
+  },
+  "synthetic_rows": [
+    {
+      "charge_target_soc": 0.5,
+      "mode": "fixed_target",
+      "on_time_rate_all": 1.0,
+      "n_served": 2.0,
+      "wall_s": 0.005226400011451915,
+      "energy_binding": true,
+      "scenario_id": "synthetic/line_two_requests_bind"
+    },
+    {
+      "charge_target_soc": 0.6,
+      "mode": "fixed_target",
+      "on_time_rate_all": 1.0,
+      "n_served": 2.0,
+      "wall_s": 0.0048177000135183334,
+      "energy_binding": true,
+      "scenario_id": "synthetic/line_two_requests_bind"
+    },
+    {
+      "charge_target_soc": 0.7,
+      "mode": "fixed_target",
+      "on_time_rate_all": 1.0,
+      "n_served": 2.0,
+      "wall_s": 0.005836199998157099,
+      "energy_binding": true,
+      "scenario_id": "synthetic/line_two_requests_bind"
+    },
+    {
+      "charge_target_soc": 0.8,
+      "mode": "fixed_target",
+      "on_time_rate_all": 1.0,
+      "n_served": 2.0,
+      "wall_s": 0.004796900000656024,
+      "energy_binding": true,
+      "scenario_id": "synthetic/line_two_requests_bind"
+    },
+    {
+      "charge_target_soc": 0.9,
+      "mode": "fixed_target",
+      "on_time_rate_all": 1.0,
+      "n_served": 2.0,
+      "wall_s": 0.004759700008435175,
+      "energy_binding": true,
+      "scenario_id": "synthetic/line_two_requests_bind"
+    },
+    {
+      "charge_target_soc": 1.0,
+      "mode": "fixed_target",
+      "on_time_rate_all": 1.0,
+      "n_served": 2.0,
+      "wall_s": 0.0057517999957781285,
+      "energy_binding": true,
+      "scenario_id": "synthetic/line_two_requests_bind"
+    },
+    {
+      "charge_target_soc": null,
+      "mode": "adaptive_readiness_0.7",
+      "on_time_rate_all": 1.0,
+      "n_served": 2.0,
+      "wall_s": 0.004787899990333244,
+      "energy_binding": true,
+      "scenario_id": "synthetic/line_two_requests_bind"
+    },
+    {
+      "charge_target_soc": null,
+      "mode": "energy_opportunity_V3",
+      "on_time_rate_all": 1.0,
+      "n_served": 2.0,
+      "wall_s": 0.004523599985986948,
+      "energy_binding": true,
+      "scenario_id": "synthetic/line_two_requests_bind"
+    },
+    {
+      "charge_target_soc": 0.5,
+      "mode": "fixed_target",
+      "on_time_rate_all": 1.0,
+      "n_served": 2.0,
+      "wall_s": 0.005347500002244487,
+      "energy_binding": false,
+      "scenario_id": "synthetic/line_two_requests_free"
+    },
+    {
+      "charge_target_soc": 0.6,
+      "mode": "fixed_target",
+      "on_time_rate_all": 1.0,
+      "n_served": 2.0,
+      "wall_s": 0.004599100007908419,
+      "energy_binding": false,
+      "scenario_id": "synthetic/line_two_requests_free"
+    },
+    {
+      "charge_target_soc": 0.7,
+      "mode": "fixed_target",
+      "on_time_rate_all": 1.0,
+      "n_served": 2.0,
+      "wall_s": 0.004431599983945489,
+      "energy_binding": false,
+      "scenario_id": "synthetic/line_two_requests_free"
+    },
+    {
+      "charge_target_soc": 0.8,
+      "mode": "fixed_target",
+      "on_time_rate_all": 1.0,
+      "n_served": 2.0,
+      "wall_s": 0.0044954999757464975,
+      "energy_binding": false,
+      "scenario_id": "synthetic/line_two_requests_free"
+    },
+    {
+      "charge_target_soc": 0.9,
+      "mode": "fixed_target",
+      "on_time_rate_all": 1.0,
+      "n_served": 2.0,
+      "wall_s": 0.004765700025018305,
+      "energy_binding": false,
+      "scenario_id": "synthetic/line_two_requests_free"
+    },
+    {
+      "charge_target_soc": 1.0,
+      "mode": "fixed_target",
+      "on_time_rate_all": 1.0,
+      "n_served": 2.0,
+      "wall_s": 0.0045372000022325665,
+      "energy_binding": false,
+      "scenario_id": "synthetic/line_two_requests_free"
+    },
+    {
+      "charge_target_soc": null,
+      "mode": "adaptive_readiness_0.7",
+      "on_time_rate_all": 1.0,
+      "n_served": 2.0,
+      "wall_s": 0.004493500018725172,
+      "energy_binding": false,
+      "scenario_id": "synthetic/line_two_requests_free"
+    },
+    {
+      "charge_target_soc": null,
+      "mode": "energy_opportunity_V3",
+      "on_time_rate_all": 1.0,
+      "n_served": 2.0,
+      "wall_s": 0.005611100001260638,
+      "energy_binding": false,
+      "scenario_id": "synthetic/line_two_requests_free"
+    }
+  ],
+  "casablanca_rows": [],
+  "conclusions_draft": {
+    "partial_can_beat_full": true,
+    "full_or_early_needed_somewhere": true
+  }
+}

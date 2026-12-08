@@ -13,6 +13,12 @@ from race_casablanca.policies.rolling_horizon import RollingHorizonPolicy
 from race_casablanca.policies.service_first_rh import ServiceFirstRollingHorizonPolicy
 from race_casablanca.policies.dec_rule import DECRuleConfig, DECRulePolicy
 from race_casablanca.policies.dec_learned import DECLearnedPolicy
+from race_casablanca.policies.dec_rule_causal import (
+    DECRuleCausalConfig,
+    DECRuleCausalPolicy,
+    DECRuleLegacyFixedWaitPolicy,
+)
+from race_casablanca.policies.dec_value import DECValueConfig, DECValuePolicy
 
 __all__ = [
     "ChargingController",
@@ -30,4 +36,9 @@ __all__ = [
     "DECRuleConfig",
     "DECRulePolicy",
     "DECLearnedPolicy",
+    "DECRuleCausalConfig",
+    "DECRuleCausalPolicy",
+    "DECRuleLegacyFixedWaitPolicy",
+    "DECValueConfig",
+    "DECValuePolicy",
 ]

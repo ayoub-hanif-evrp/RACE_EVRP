@@ -110,16 +110,26 @@ def _rollout(job: dict) -> dict:
         policy = DECLearnedPolicy(np.asarray(job["weights"]), mode=job["mode"], rng_seed=7)
     else:
         raise ValueError(kind)
-    # Simulator seed tied to the INCUMBENT id so J and I see identical channel/tie seeds.
-    sim_seed = int(job["seed_ep"]) + _stable_u32("v2_I_dec_rule", delay) % 997
+    # DC-C01: exogenous seeds independent of method_id.
+    spread = job["regime"] == "conflict_dense"
+    staging_mode = "depot_neighbors" if spread else "all_depot"
+    staging_seed = (
+        0
+        if staging_mode == "all_depot"
+        else _stable_u32("staging", job["bank"], ep["scenario_id"], staging_mode, 0)
+    )
+    sim_seed = _stable_u32("sim", int(job["seed_ep"]), delay, 0.0)
     m = _run_policy(
         ep,
         method_id=policy.method_id,
         policy=policy,
         soc=0.35,
         delay_s=delay,
-        seed=sim_seed,
-        spread=job["regime"] == "conflict_dense",
+        scenario_seed=int(job["seed_ep"]),
+        staging_seed=int(staging_seed),
+        sim_seed=int(sim_seed),
+        spread=spread,
+        bank=job["bank"],
     )
     trace = [
         {"phi": phi.tolist(), "a": int(a), "p": None if p is None else float(p)}

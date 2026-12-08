@@ -6,12 +6,12 @@ Casablanca is the sole primary geographical research environment. This repositor
 
 ## Current research status (research_v2, branch `research_v2/correctness-foundations`)
 
-**Final decision: SCOPE-DOWN** (leakage-corrected synthetic benchmark + pre-registered negative result). See `reports/research_v2/PUBLICATION_DECISION.md`.
+**Active gate: Prompt 04 corrective — `BLOCKED`.** See `reports/research_v2/corrective/CORRECTIVE_HANDOFF.md` and `corrective_gate.json`.
 
-- Pre-registered confirmatory run `stage03_confirmatory_R_v1` (800 jobs, 0 failures): the local DEC-rule beats full, urgency-gated and event-triggered bid exchange by about 1 pp on-time rate with 16% of full-communication peer-bid bytes, but is **not distinguishable from no communication** (+0.5 pp, CI includes 0). No communication benefit is demonstrated in this regime.
-- Earlier "RACE-MARL / communication helps in conflict" results (`reports/TOP_TIER_*`) are **historical and superseded**: they used legacy request-snap staging and an oracle certificate filter. They are preserved, not valid for confirmatory claims.
-- Not done: learned-candidate replication, scaling, charging sensitivity, packet loss, external benchmarks, full event-level replay, wired message ledger.
-- Reproduce: `REPRODUCE_FINAL.md`. Data attribution: `NOTICE`. Draft paper: `paper/research_v2/`.
+- Prompt 04 supersedes the premature Stage-02 `READY_FOR_STAGE03_R`. Seed-pairing and wait-hook defects were fixed (DC-C01/C02). Corrected pilot `corrective_dev_pilot_v1` (336 jobs): causal wait beats legacy fixed wait (+1.02 pp); DEC-value does **not** beat the causal rule; communication vs no-comm still not established.
+- Historical Stage-03 `SCOPE-DOWN` package remains **historical only** (freeze drift; pre-correction code). Do not treat as confirmation of current sources.
+- Stage 03 / confirmatory bank: **not authorized** until BLOCKED items close. No push in the corrective cycle unless the user separately authorizes it.
+- Reproduce corrective: `reports/research_v2/corrective/COMPUTE_AND_REPRODUCTION.md`. Data attribution: `NOTICE`.
 
 ## Historical stage table (superseded where it conflicts with the section above)
 

@@ -157,7 +157,7 @@
     "pinned_lines_missing_in_live": [],
     "live_lines_not_pinned": [],
     "pip_freeze_exit_status": 0,
-    "captured_utc": "2026-12-06T22:22:56.472106+00:00"
+    "captured_utc": "2026-12-07T23:10:11.328141+00:00"
   },
   "artifact_sha256": {
     "reports/research_v2/AUDIT_REGISTER.md": "cbdd17e9ab90ad133015518678226b77dfd11b5c4503cb19809f5b8c8542504b",
@@ -199,7 +199,7 @@
     "src/race_casablanca/sim/trace_replay.py": "6e5717ace07cca6ef678a1326c7f82f94625d4be1525cb60c0c6d286da3a3250",
     "tests/research_v2/test_research_v2_accounting.py": "79f0eb856648392661ad53c7361f1e642294bebb87f3b968cace91c96641f011",
     "src/race_casablanca/sim/message_ledger.py": "56552e4874b1bea0204e14c1eba7623b69459ecdf2c8cd3aca79f2608904e93d",
-    "src/race_casablanca/sim/environment.py": "c41135cd5d15ae5d62ebaab58156853eee73d95738c8543f877b25560ea4d886",
+    "src/race_casablanca/sim/environment.py": "3f2fca386818be103a39fc3783ec5db9b9eb2b71e32c39dbd09a2be72a18ef7a",
     "data/casablanca/manifests/network_manifest.json": "be03d192f0069ddcbe4d0fff0ffa9348f615e273174f07c81d1a7b62a8a0f8ec",
     "reports/research_v2/environment_freeze.txt": "004181dff1f144dcb9f115abe952f787a1116152c7720332232ba7524c6b4c00",
     "reports/research_v2/logs/freeze_venv_pip_freeze.txt": "d7f7e15f14cd80019bac05d6e50fac1f2248d82b5299d77c75b54a8560ac6e68",
@@ -215,5 +215,5 @@
     "reports/research_v2/logs/C5_data.log": "395e698cc5412f25d33bd89bbeef76639a2221ec47a5e88453796b9ac8d2e866",
     "reports/research_v2/logs/C6_reproducibility.log": "3b7fa0cff9217fa33b9e398077a12195b828130358c70e3accf74e9409cb1cc7"
   },
-  "validated_utc": "2026-12-06T22:22:56.511790+00:00"
+  "validated_utc": "2026-12-07T23:10:11.360907+00:00"
 }

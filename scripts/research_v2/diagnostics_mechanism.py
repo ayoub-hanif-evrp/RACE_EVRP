@@ -86,9 +86,17 @@ def main() -> int:
                         staging.stage_vehicles_causal = _legacy_stage if v.endswith("legacy") else causal
                         sp = True
                     try:
+                        staging_mode = "depot_neighbors" if sp else "all_depot"
+                        staging_seed = (
+                            0
+                            if staging_mode == "all_depot"
+                            else pilot._stable_u32("staging", "research_v2/dev", episode["scenario_id"], staging_mode, 0)
+                        )
+                        sim_seed = pilot._stable_u32("sim", seed, d, 0.0)
                         m = pilot._run_policy(
                             episode, method_id=v, policy=pol, soc=0.35, delay_s=d,
-                            seed=seed + pilot._stable_u32(v, d) % 997, spread=sp,
+                            scenario_seed=seed, staging_seed=staging_seed, sim_seed=sim_seed,
+                            spread=sp, bank="research_v2/dev",
                         )
                         rows.append({"regime": regime, "episode_index": ep, "seed": seed, "delay_s": d,
                                      "method_id": v, "ok": True, **{k: m[k] for k in ("on_time_rate_all", "n_bid_bytes", "n_served")}})

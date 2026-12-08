@@ -1,0 +1,98 @@
+{
+  "schema_version": "research_v2.corrective_dev_pilot.v1",
+  "run_id": "corrective_dev_pilot_v1",
+  "split": "research_v2/corrective_dev",
+  "n_keys": 48,
+  "n_rows": 336,
+  "rows_sha256": "8fe25dbb0878bf521747fae67fc3a7449c6ae5cf9ccef6d170c99c8e6a78b1ba",
+  "init_fleet_hash_ok": true,
+  "by_method": {
+    "v2_A_no_comm": {
+      "n": 48,
+      "mean_ot": 0.7652777777777778,
+      "mean_bytes": 0.0
+    },
+    "v2_B_full_comm": {
+      "n": 48,
+      "mean_ot": 0.7498263888888888,
+      "mean_bytes": 346196.0833333333
+    },
+    "v2_D_urgency_gate": {
+      "n": 48,
+      "mean_ot": 0.7515625,
+      "mean_bytes": 153784.75
+    },
+    "v2_E_event": {
+      "n": 48,
+      "mean_ot": 0.7529513888888889,
+      "mean_bytes": 74632.04166666667
+    },
+    "v2_I_legacy_fixed_wait": {
+      "n": 48,
+      "mean_ot": 0.7663194444444444,
+      "mean_bytes": 25458.791666666668
+    },
+    "v2_I_dec_rule_causal": {
+      "n": 48,
+      "mean_ot": 0.7765624999999999,
+      "mean_bytes": 25573.791666666668
+    },
+    "v2_I_dec_value": {
+      "n": 48,
+      "mean_ot": 0.7770833333333332,
+      "mean_bytes": 45620.625
+    }
+  },
+  "contrasts_paired_bootstrap": {
+    "v2_I_dec_value_minus_v2_A_no_comm_ot": {
+      "n": 48,
+      "mean_delta": 0.01180555555555555,
+      "ci_lo": -0.00017361111111111743,
+      "ci_hi": 0.024309895833333275,
+      "n_boot": 10000
+    },
+    "v2_I_dec_value_minus_v2_B_full_comm_ot": {
+      "n": 48,
+      "mean_delta": 0.02725694444444444,
+      "ci_lo": 0.013020833333333334,
+      "ci_hi": 0.04218750000000001,
+      "n_boot": 10000
+    },
+    "v2_I_dec_value_minus_v2_D_urgency_gate_ot": {
+      "n": 48,
+      "mean_delta": 0.025520833333333336,
+      "ci_lo": 0.011631944444444445,
+      "ci_hi": 0.04027777777777778,
+      "n_boot": 10000
+    },
+    "v2_I_dec_value_minus_v2_E_event_ot": {
+      "n": 48,
+      "mean_delta": 0.024131944444444442,
+      "ci_lo": 0.010590277777777773,
+      "ci_hi": 0.03854166666666666,
+      "n_boot": 10000
+    },
+    "v2_I_dec_value_minus_v2_I_legacy_fixed_wait_ot": {
+      "n": 48,
+      "mean_delta": 0.010763888888888887,
+      "ci_lo": -0.0010416666666666758,
+      "ci_hi": 0.022743055555555548,
+      "n_boot": 10000
+    },
+    "v2_I_dec_value_minus_v2_I_dec_rule_causal_ot": {
+      "n": 48,
+      "mean_delta": 0.000520833333333328,
+      "ci_lo": -0.009027777777777787,
+      "ci_hi": 0.009375000000000005,
+      "n_boot": 10000
+    },
+    "causal_minus_legacy_ot": {
+      "n": 48,
+      "mean_delta": 0.010243055555555559,
+      "ci_lo": 0.0001736111111111128,
+      "ci_hi": 0.021006944444444453,
+      "n_boot": 10000
+    }
+  },
+  "protocol": "reports/research_v2/corrective/DEVELOPMENT_PROTOCOL.md"
+}

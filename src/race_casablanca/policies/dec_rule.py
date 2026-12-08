@@ -12,7 +12,7 @@ from typing import Any
 
 from race_casablanca.coordination.task_bids import TaskBid, compute_self_bid, self_should_claim
 from race_casablanca.marl.staging import stable_u32
-from race_casablanca.sim.policy_api import ActionInterface, RestrictedObservation
+from race_casablanca.sim.policy_api import ActionInterface, AssignWaitContext, RestrictedObservation
 
 
 @dataclass
@@ -50,9 +50,17 @@ class DECRulePolicy:
         self._cooldown.clear()
         self._seq = 0
 
-    def assignment_wait_for_request(self, request_id: str, now_s: float) -> float:
-        # Bounded wait for delayed bids; simulator may call this during two-phase.
+    def assignment_wait_for_request(self, ctx: AssignWaitContext | str, now_s: float | None = None) -> float:
+        """Historical fixed wait (legacy I). Prefer ``DECRuleCausalPolicy`` for corrected waits.
+
+        Accepts ``AssignWaitContext`` (DC-C02) or the old ``(request_id, now_s)`` signature.
+        """
+
+        # Unconditional fixed wait — documented historical defect for Prompt 04.
         return float(min(self.config.w_max_s, max(0.0, self.config.safety_margin_s)))
+
+    def expects_delayed_peer_bids(self) -> bool:
+        return True
 
     def _should_send(self, obs: RestrictedObservation, actions: ActionInterface, task) -> bool:
         cfg = self.config
@@ -147,7 +155,8 @@ class DECRulePolicy:
             "service_end",
         ):
             bat = float(obs.self_state.battery_kwh)
-            target = cfg.charge_target_soc * 40.0
+            bmax = float(obs.battery_kwh_max) if obs.battery_kwh_max else 40.0
+            target = cfg.charge_target_soc * bmax
             if bat >= target - 1e-6:
                 return
             for task in obs.announced:

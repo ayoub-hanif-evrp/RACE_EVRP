@@ -1,0 +1,64 @@
+{
+  "run_id": "corrective_dev_pilot_v1_tight_windows",
+  "split": "research_v2/corrective_dev",
+  "created_utc": "2026-12-07T22:56:11.951504+00:00",
+  "n_planned": 84,
+  "n_completed": 84,
+  "n_failed": 0,
+  "wall_s": 1403.1369805999857,
+  "methods": [
+    "v2_A_no_comm",
+    "v2_B_full_comm",
+    "v2_D_urgency_gate",
+    "v2_E_event",
+    "v2_I_legacy_fixed_wait",
+    "v2_I_dec_rule_causal",
+    "v2_I_dec_value"
+  ],
+  "regimes": [
+    "tight_windows"
+  ],
+  "delays": [
+    0.0,
+    30.0
+  ],
+  "n_per_regime": 6,
+  "by_method": {
+    "v2_A_no_comm": {
+      "n": 12,
+      "mean_ot": 0.8055555555555557,
+      "mean_bytes": 0.0
+    },
+    "v2_B_full_comm": {
+      "n": 12,
+      "mean_ot": 0.7916666666666666,
+      "mean_bytes": 280663.3333333333
+    },
+    "v2_D_urgency_gate": {
+      "n": 12,
+      "mean_ot": 0.7916666666666666,
+      "mean_bytes": 137573.0
+    },
+    "v2_E_event": {
+      "n": 12,
+      "mean_ot": 0.7944444444444444,
+      "mean_bytes": 89809.66666666667
+    },
+    "v2_I_legacy_fixed_wait": {
+      "n": 12,
+      "mean_ot": 0.813888888888889,
+      "mean_bytes": 28177.833333333332
+    },
+    "v2_I_dec_rule_causal": {
+      "n": 12,
+      "mean_ot": 0.8194444444444445,
+      "mean_bytes": 27763.333333333332
+    },
+    "v2_I_dec_value": {
+      "n": 12,
+      "mean_ot": 0.8388888888888889,
+      "mean_bytes": 51619.666666666664
+    }
+  },
+  "rows_sha256": "f020dcf14ad2a609e91a8dab5871f0af2cad3c8f35484bacf6afc1faf9b02e9a"
+}

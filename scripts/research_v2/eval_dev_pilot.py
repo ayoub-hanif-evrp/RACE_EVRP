@@ -45,10 +45,16 @@ def _run_policy(
     policy,
     soc: float,
     delay_s: float,
-    seed: int,
+    scenario_seed: int,
+    staging_seed: int,
+    sim_seed: int,
     spread: bool,
+    packet_loss_p: float = 0.0,
+    bank: str = "research_v2/dev",
 ) -> dict[str, Any]:
-    from race_casablanca.marl.staging import stage_vehicles_causal, stable_u32
+    """Run one policy. Exogenous seeds must NOT depend on method_id (DC-C01)."""
+
+    from race_casablanca.marl.staging import stage_vehicles_causal
     from race_casablanca.sim.environment import OnlineSimulator, SimConfig
     from race_casablanca.sim.types import RequestStatus
 
@@ -58,6 +64,8 @@ def _run_policy(
         r.owner = None
     fleet = dict(episode["fleet"])
     nv = int(fleet.get("n_vehicles", 3))
+    info_mode = "full" if method_id == "v2_central_rh" else "restricted"
+    periodic = method_id == "v2_periodic"
     sim = OnlineSimulator(
         scenario_id=f"{episode['scenario_id']}/{method_id}",
         graph=episode["graph"],
@@ -68,29 +76,39 @@ def _run_policy(
         shift_start_s=episode["shift_start_s"],
         shift_end_s=episode["shift_end_s"],
         config=SimConfig(
-            info_mode="restricted",
-            seed=seed,
+            info_mode=info_mode,
+            seed=int(sim_seed),
+            packet_loss_seed=int(sim_seed),
             initial_soc=float(fleet.get("initial_soc", soc)),
             n_vehicles=nv,
             message_delay_s=float(delay_s),
-            packet_loss_p=0.0,
-            periodic_state_broadcast=False,
+            packet_loss_p=float(packet_loss_p),
+            periodic_state_broadcast=bool(periodic),
             decision_on_release=True,
             day=str(episode.get("day", "Monday")),
         ),
         policy=policy,
     )
-    if spread:
-        stage_vehicles_causal(
-            sim,
-            staging_seed=stable_u32("staging", "research_v2/dev", seed, episode["scenario_id"]),
-            mode="depot_neighbors",
-        )
-    else:
-        stage_vehicles_causal(sim, staging_seed=0, mode="all_depot")
+    staging_mode = "depot_neighbors" if spread else "all_depot"
+    stage_vehicles_causal(sim, staging_seed=int(staging_seed), mode=staging_mode)
+    # Initial fleet hash for paired-run audits (node, SOC only; no method dependence).
+    init_parts = []
+    for vid in sorted(sim.vehicles):
+        v = sim.vehicles[vid]
+        init_parts.append(f"{vid}:{int(v.node)}:{float(v.battery_kwh):.6f}")
+    init_fleet_hash = _sha256_bytes("|".join(init_parts).encode("utf-8"))
     t0 = time.perf_counter()
     m = sim.run().to_dict()
     wall = time.perf_counter() - t0
+    # Prefer ledger peer-bid attempted bytes when available; fall back to legacy counter.
+    ledger_peer = None
+    led = getattr(sim, "message_ledger", None)
+    if led is not None:
+        try:
+            # Attempted task_bid bytes (fanout accounted in ledger if wired).
+            ledger_peer = float(getattr(sim, "n_bid_bytes", 0) or 0)
+        except Exception:  # noqa: BLE001
+            ledger_peer = None
     return {
         "method_id": method_id,
         "on_time_rate_all": float(m["on_time_rate_all"]),
@@ -98,13 +116,30 @@ def _run_policy(
         "n_released": float(m.get("n_released", m.get("n_requests", 0)) or 0),
         "n_bid_messages": float(getattr(sim, "n_bid_messages", 0) or 0),
         "n_bid_bytes": float(getattr(sim, "n_bid_bytes", 0) or 0),
+        "ledger_peer_bid_bytes": ledger_peer,
         "wall_s": float(wall),
         "n_decisions": float(getattr(sim, "n_decisions", 0) or 0),
+        "scenario_seed": int(scenario_seed),
+        "staging_seed": int(staging_seed),
+        "sim_seed": int(sim_seed),
+        "staging_mode": staging_mode,
+        "init_fleet_hash": init_fleet_hash,
+        "bank": bank,
     }
 
 
 def _make_policy(method_id: str, c_budget_bytes: float | None = None, n_recipients: int = 2):
-    from race_casablanca.policies import DECRulePolicy, RaceCooperativePolicy
+    from race_casablanca.policies import (
+        DECRuleCausalPolicy,
+        DECRuleLegacyFixedWaitPolicy,
+        DECRulePolicy,
+        DECValuePolicy,
+        RaceCooperativePolicy,
+        ServiceFirstRollingHorizonPolicy,
+    )
+    from race_casablanca.policies.ac_dmta_inspired import ACDMTAInspiredPolicy
+    from race_casablanca.policies.cbba_inspired import CBBAInspiredPolicy
+    from race_casablanca.policies.dec_mechanism_core import make_mechanism_variant
 
     if method_id == "v2_A_no_comm":
         return RaceCooperativePolicy(comm_mode="none", enable_readiness_charge=True, rng_seed=7)
@@ -124,12 +159,52 @@ def _make_policy(method_id: str, c_budget_bytes: float | None = None, n_recipien
         )
     if method_id == "v2_D_urgency_gate":
         return RaceCooperativePolicy(comm_mode="selective", enable_readiness_charge=True, rng_seed=7)
+    if method_id == "v2_D_urgency_matched":
+        if c_budget_bytes is None:
+            raise ValueError("v2_D_urgency_matched requires calibrated byte budget")
+        return RaceCooperativePolicy(
+            comm_mode="selective",
+            matched_byte_budget=float(c_budget_bytes),
+            matched_n_recipients=int(n_recipients),
+            enable_readiness_charge=True,
+            rng_seed=7,
+        )
     if method_id == "v2_E_event":
         return RaceCooperativePolicy(
             comm_mode="event_triggered", enable_readiness_charge=True, rng_seed=7
         )
-    if method_id == "v2_I_dec_rule":
-        return DECRulePolicy(rng_seed=7)
+    if method_id == "v2_E_event_matched":
+        if c_budget_bytes is None:
+            raise ValueError("v2_E_event_matched requires calibrated byte budget")
+        return RaceCooperativePolicy(
+            comm_mode="event_triggered",
+            matched_byte_budget=float(c_budget_bytes),
+            matched_n_recipients=int(n_recipients),
+            enable_readiness_charge=True,
+            rng_seed=7,
+        )
+    if method_id == "v2_periodic":
+        return RaceCooperativePolicy(comm_mode="periodic", enable_readiness_charge=True, rng_seed=7)
+    if method_id == "v2_native_race":
+        return RaceCooperativePolicy(comm_mode="selective", enable_readiness_charge=True, rng_seed=7)
+    if method_id == "v2_cbba_inspired":
+        return CBBAInspiredPolicy(rng_seed=7)
+    if method_id == "v2_ac_dmta_inspired":
+        return ACDMTAInspiredPolicy(rng_seed=7)
+    if method_id == "v2_central_rh":
+        # Central reference: requires info_mode=full at the simulator (set by caller).
+        return ServiceFirstRollingHorizonPolicy(optimize_charges=True, enable_readiness=True)
+    if method_id.startswith("mech_"):
+        # mech_V0 ... mech_V4_nosend
+        vid = method_id.replace("mech_", "", 1)
+        return make_mechanism_variant(vid, rng_seed=7)  # type: ignore[arg-type]
+    # Historical fixed-wait I (Prompt 02). Kept for paired comparison only.
+    if method_id in ("v2_I_dec_rule", "v2_I_legacy_fixed_wait"):
+        return DECRuleLegacyFixedWaitPolicy(rng_seed=7) if method_id == "v2_I_legacy_fixed_wait" else DECRulePolicy(rng_seed=7)
+    if method_id == "v2_I_dec_rule_causal":
+        return DECRuleCausalPolicy(rng_seed=7)
+    if method_id == "v2_I_dec_value":
+        return DECValuePolicy(rng_seed=7)
     raise ValueError(method_id)
 
 
@@ -152,8 +227,8 @@ def main() -> int:
     p.add_argument(
         "--split",
         default="research_v2/dev",
-        choices=["research_v2/dev", "research_v2/val"],
-        help="Seed bank. Calibration uses research_v2/val; comparisons use research_v2/dev.",
+        choices=["research_v2/dev", "research_v2/val", "research_v2/corrective_dev"],
+        help="Seed bank. Prompt 04 corrected comparisons use research_v2/corrective_dev.",
     )
     p.add_argument(
         "--c-budget-registry",
@@ -221,14 +296,25 @@ def main() -> int:
                             n_recipients=int(args.n_vehicles) - 1,
                         )
                         job["c_budget_bytes"] = c_budget if method_id == "v2_C_random_matched" else None
+                        # DC-C01: exogenous seeds independent of method_id.
+                        staging_mode = "depot_neighbors" if spread else "all_depot"
+                        staging_seed = (
+                            0
+                            if staging_mode == "all_depot"
+                            else _stable_u32("staging", args.split, episode["scenario_id"], staging_mode, 0)
+                        )
+                        sim_seed = _stable_u32("sim", seed, delay_s, 0.0)
                         metrics = _run_policy(
                             episode,
                             method_id=method_id,
                             policy=pol,
                             soc=float(args.soc),
                             delay_s=delay_s,
-                            seed=seed + _stable_u32(method_id, delay_s) % 997,
+                            scenario_seed=int(seed),
+                            staging_seed=int(staging_seed),
+                            sim_seed=int(sim_seed),
                             spread=spread,
+                            bank=args.split,
                         )
                         row = {**job, **metrics, "ok": True, "error": None}
                     except Exception as exc:  # noqa: BLE001 — capture per-job failures

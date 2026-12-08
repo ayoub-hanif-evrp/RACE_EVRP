@@ -41,6 +41,8 @@ SOLOMON_TRAIN_SEED_RANGE = (20_000_000, 29_999_999)
 RESEARCH_V2_DEV_SEED_RANGE = (30_000_000, 30_999_999)
 RESEARCH_V2_VAL_SEED_RANGE = (31_000_000, 31_999_999)
 RESEARCH_V2_CONFIRMATORY_SEED_RANGE = (32_000_000, 32_999_999)
+# Prompt 04 corrective development bank: distinct from viewed Stage02/03 banks.
+RESEARCH_V2_CORRECTIVE_DEV_SEED_RANGE = (33_000_000, 33_999_999)
 
 # Organized solomon_style eval seeds live around 3001+ (see generate script).
 SOLOMON_EVAL_SEED_MIN = 3001
@@ -87,6 +89,13 @@ def assert_generator_seed_allowed(seed: int, *, bank: str = "train") -> int:
         if not (lo <= s <= hi):
             raise ValueError(f"Val seed {s} outside research_v2/val range [{lo}, {hi}]")
         return s
+    if b in ("research_v2/corrective_dev", "corrective_dev"):
+        lo, hi = RESEARCH_V2_CORRECTIVE_DEV_SEED_RANGE
+        if not (lo <= s <= hi):
+            raise ValueError(
+                f"Corrective-dev seed {s} outside research_v2/corrective_dev range [{lo}, {hi}]"
+            )
+        return s
     if b in ("research_v2/confirmatory", "confirmatory"):
         from pathlib import Path
 
@@ -123,13 +132,15 @@ def episode_train_seed(master_seed: int, episode_index: int) -> int:
 def episode_research_v2_seed(
     master_seed: int, episode_index: int, *, bank: str = "research_v2/dev"
 ) -> int:
-    """Deterministic seed in research_v2/dev or /val ranges."""
+    """Deterministic seed in research_v2/dev, /val, or /corrective_dev ranges."""
     if bank in ("research_v2/dev", "dev"):
         lo, hi = RESEARCH_V2_DEV_SEED_RANGE
     elif bank in ("research_v2/val", "val"):
         lo, hi = RESEARCH_V2_VAL_SEED_RANGE
+    elif bank in ("research_v2/corrective_dev", "corrective_dev"):
+        lo, hi = RESEARCH_V2_CORRECTIVE_DEV_SEED_RANGE
     else:
-        raise ValueError(f"episode_research_v2_seed bank must be dev|val, got {bank!r}")
+        raise ValueError(f"episode_research_v2_seed bank must be dev|val|corrective_dev, got {bank!r}")
     span = hi - lo + 1
     mixed = (int(master_seed) * 1_000_003 + int(episode_index) * 97_421 + 19) % span
     return assert_generator_seed_allowed(lo + mixed, bank=bank)

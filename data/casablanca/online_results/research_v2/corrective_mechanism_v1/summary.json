@@ -1,0 +1,172 @@
+{
+  "schema_version": "research_v2.corrective_mechanism.v1",
+  "run_id": "corrective_mechanism_v1",
+  "created_utc": "2026-12-07T23:27:12.182767+00:00",
+  "n_rows": 54,
+  "variants": [
+    "V0",
+    "V1",
+    "V2",
+    "V2_placebo",
+    "V2_nosend",
+    "V3",
+    "V4",
+    "V4_placebo",
+    "V4_nosend"
+  ],
+  "summary": {
+    "by_variant": {
+      "V0": {
+        "n": 6,
+        "mean_ot": 0.9444444444444445,
+        "mean_bytes": 0.0,
+        "mean_assign_changes": 0.0,
+        "mean_sends": 0.0,
+        "mean_wall_s": 0.6560688499933652
+      },
+      "V1": {
+        "n": 6,
+        "mean_ot": 0.9444444444444445,
+        "mean_bytes": 0.0,
+        "mean_assign_changes": 0.0,
+        "mean_sends": 0.0,
+        "mean_wall_s": 0.6481695333350217
+      },
+      "V2": {
+        "n": 6,
+        "mean_ot": 0.9444444444444445,
+        "mean_bytes": 9164.0,
+        "mean_assign_changes": 3.1666666666666665,
+        "mean_sends": 9.0,
+        "mean_wall_s": 0.8413707000048211
+      },
+      "V2_placebo": {
+        "n": 6,
+        "mean_ot": 0.9444444444444445,
+        "mean_bytes": 10070.0,
+        "mean_assign_changes": 0.0,
+        "mean_sends": 9.666666666666666,
+        "mean_wall_s": 1.0879323999979533
+      },
+      "V2_nosend": {
+        "n": 6,
+        "mean_ot": 0.9444444444444445,
+        "mean_bytes": 0.0,
+        "mean_assign_changes": 0.0,
+        "mean_sends": 0.0,
+        "mean_wall_s": 0.6390084166681239
+      },
+      "V3": {
+        "n": 6,
+        "mean_ot": 0.9444444444444445,
+        "mean_bytes": 0.0,
+        "mean_assign_changes": 0.0,
+        "mean_sends": 0.0,
+        "mean_wall_s": 0.9939896833287397
+      },
+      "V4": {
+        "n": 6,
+        "mean_ot": 0.9444444444444445,
+        "mean_bytes": 19830.0,
+        "mean_assign_changes": 8.333333333333334,
+        "mean_sends": 19.0,
+        "mean_wall_s": 1.3902413166700474
+      },
+      "V4_placebo": {
+        "n": 6,
+        "mean_ot": 0.9444444444444445,
+        "mean_bytes": 20209.333333333332,
+        "mean_assign_changes": 0.0,
+        "mean_sends": 19.0,
+        "mean_wall_s": 1.4885179166643259
+      },
+      "V4_nosend": {
+        "n": 6,
+        "mean_ot": 0.9444444444444445,
+        "mean_bytes": 0.0,
+        "mean_assign_changes": 0.0,
+        "mean_sends": 0.0,
+        "mean_wall_s": 0.5991165499969308
+      }
+    },
+    "contrasts_pp": {
+      "V1-V0": {
+        "n_paired": 6,
+        "mean_dOT_pp": 0.0,
+        "median_dOT_pp": 0.0,
+        "wins": 0,
+        "losses": 0,
+        "ties": 6
+      },
+      "V2-V1": {
+        "n_paired": 6,
+        "mean_dOT_pp": 0.0,
+        "median_dOT_pp": 0.0,
+        "wins": 0,
+        "losses": 0,
+        "ties": 6
+      },
+      "V3-V1": {
+        "n_paired": 6,
+        "mean_dOT_pp": 0.0,
+        "median_dOT_pp": 0.0,
+        "wins": 0,
+        "losses": 0,
+        "ties": 6
+      },
+      "V4-V3": {
+        "n_paired": 6,
+        "mean_dOT_pp": 0.0,
+        "median_dOT_pp": 0.0,
+        "wins": 0,
+        "losses": 0,
+        "ties": 6
+      },
+      "V4-V2": {
+        "n_paired": 6,
+        "mean_dOT_pp": 0.0,
+        "median_dOT_pp": 0.0,
+        "wins": 0,
+        "losses": 0,
+        "ties": 6
+      },
+      "V2-V2_placebo": {
+        "n_paired": 6,
+        "mean_dOT_pp": 0.0,
+        "median_dOT_pp": 0.0,
+        "wins": 0,
+        "losses": 0,
+        "ties": 6
+      },
+      "V2-V2_nosend": {
+        "n_paired": 6,
+        "mean_dOT_pp": 0.0,
+        "median_dOT_pp": 0.0,
+        "wins": 0,
+        "losses": 0,
+        "ties": 6
+      },
+      "V4-V4_placebo": {
+        "n_paired": 6,
+        "mean_dOT_pp": 0.0,
+        "median_dOT_pp": 0.0,
+        "wins": 0,
+        "losses": 0,
+        "ties": 6
+      },
+      "V4-V4_nosend": {
+        "n_paired": 6,
+        "mean_dOT_pp": 0.0,
+        "median_dOT_pp": 0.0,
+        "wins": 0,
+        "losses": 0,
+        "ties": 6
+      }
+    }
+  },
+  "notes": [
+    "V0 immediate no-comm; V1 causal timing no-comm; V2 causal+peer; V3 value no-comm; V4 value+peer",
+    "placebo: send enabled, ignore_peer_bids=True; nosend: allow_send=False, no artificial wait",
+    "No confirmatory bank access."
+  ]
+}

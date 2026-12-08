@@ -28,6 +28,7 @@ from race_casablanca.coordination.task_bids import (
 )
 from race_casablanca.sim.policy_api import (
     ActionInterface,
+    AssignWaitContext,
     FullInfoObservation,
     RestrictedObservation,
     TaskAnnouncement,
@@ -211,57 +212,50 @@ class RaceCooperativePolicy:
         senders = by_req.get(request_id) or {}
         return sum(1 for s in senders if s != viewer_id)
 
-    def assignment_wait_for_request(self, sim, request_id: str) -> float:
-        """Env-scheduled assign window. Default wait uses decentralized signals only.
+    def assignment_wait_for_request(self, ctx: AssignWaitContext) -> float:
+        """Env-scheduled assign window from AssignWaitContext only (DC-C02).
 
-        ``decentralized_signal``: TW slack, message delay, roster size, and one viewer's
-        local_bids coverage — no cross-fleet insertion probes.
-        ``coordinator_assisted``: may probe all EV insertions (explicit authority).
+        No live simulator. Decentralized signals: TW, delay, roster size, delivered
+        peer-bid count, and the viewer's own insertion fields when provided by the env.
         """
 
-        req = sim.requests.get(request_id)
-        if req is None:
-            return 0.0
         task = TaskAnnouncement(
-            req.request_id, req.snap_node, req.tw_start_s, req.tw_end_s, req.service_s, req.weight_kg
+            ctx.request_id,
+            0,
+            float(ctx.tw_start_s),
+            float(ctx.tw_end_s),
+            float(ctx.service_s),
+            0.0,
         )
-        delay = float(sim.config.message_delay_s)
+        delay = float(ctx.message_delay_s)
         self.message_delay_s = delay
         if self.assign_wait_mode == "immediate":
             self.n_assign_waits += 1
             return 0.0
         # CRITICAL: do not wait for nonexistent / non-arriving peer messages.
-        if not self.expects_delayed_peer_bids() or delay <= 1e-12:
+        if not self.expects_delayed_peer_bids() or delay <= 1e-12 or not ctx.expects_delayed_peers:
             self.n_assign_waits += 1
             return 0.0
         if self.assign_wait_mode == "deadline_energy":
-            n_comp = max(0, len(sim.vehicles) - 1)
-            viewer = next(iter(sim.vehicles))
-            n_fresh = self._local_fresh_peer_count(sim, request_id, viewer)
-            if self.wait_authority == "coordinator_assisted":
-                local_feasible, local_travel = self._coordinator_insertion_for_wait(sim, request_id)
-                if local_travel is not None:
-                    self.n_wait_used_local_travel += 1
-            else:
-                # Decentralized: do not inspect peer physics. Assume open roster
-                # competition; travel-based commit-now uses only TW/delay rules.
-                local_feasible = True
-                local_travel = None
+            local_feasible = True if ctx.local_feasible is None else bool(ctx.local_feasible)
+            local_travel = ctx.local_travel_s
+            if local_travel is not None:
+                self.n_wait_used_local_travel += 1
             wait = deadline_energy_assignment_wait_s(
                 task,
-                now_s=sim.now_s,
+                now_s=float(ctx.now_s),
                 message_delay_s=delay,
                 max_wait_s=min(self.max_assign_wait_s, 60.0),
                 urgency_slack_s=self.urgency_slack_s,
                 local_feasible=local_feasible,
                 local_travel_s=local_travel,
-                n_roster_competitors=n_comp,
-                n_fresh_peer_bids=n_fresh,
+                n_roster_competitors=int(ctx.n_roster_competitors),
+                n_fresh_peer_bids=int(ctx.n_fresh_peer_bids),
             )
         else:
             wait = assignment_wait_s(
                 task,
-                now_s=sim.now_s,
+                now_s=float(ctx.now_s),
                 message_delay_s=delay,
                 max_wait_s=self.max_assign_wait_s,
                 urgency_slack_s=self.urgency_slack_s,
@@ -541,6 +535,17 @@ class RaceCooperativePolicy:
                 ):
                     continue
                 send = True
+            # Optional hard byte cap for selective / event_triggered (matched D/E).
+            elif self._matched_bytes is not None and send and self.comm_mode in {
+                "selective",
+                "event_triggered",
+            }:
+                nbytes_est = self._serialized_payload_bytes(payload)
+                if not self._matched_bytes.allow(
+                    self.rng, len(candidates), payload_bytes=float(nbytes_est)
+                ):
+                    send = False
+                    kind = "budget_cap"
             if not send:
                 continue
             if kind == "withdraw":

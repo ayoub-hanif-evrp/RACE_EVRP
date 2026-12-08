@@ -1,0 +1,107 @@
+{
+  "schema_version": "research_v2.corrective_gate.v2",
+  "prompt": "04_RACE_EVRP_FOCUSED_METHOD_COMPLETION",
+  "continuation": "mandatory_continuation_tasks_1_7",
+  "decision": "DEV_NEGATIVE_N",
+  "decision_label": "Negative result after fair testing",
+  "ready_for_stage03": false,
+  "reason": "Same-core communication (V2-V1), placebo/nosend, and clustered pilot contrasts do not show meaningful OT gains from peer messaging; full communication can harm vs no-comm. Causal wait vs immediate is OT-neutral. DEC-Value adds bytes without OT over causal. Central RH reference dominates the bounded fair matrix without peer bytes. Learning not pursued. Stage 03 not authorized.",
+  "head_at_start": "2e70334941ad1d7d206e15fb725fcaf0e8e9e991",
+  "source_aggregate_sha256": "f7ecd2501e89e2359aec709dc21cf49a00fa0578e8620e7c0d922f951639df2a",
+  "source_manifest": "reports/research_v2/corrective/snapshots/corrective_source_hashes_continuation.json",
+  "supersedes": {
+    "corrective_gate_v1_decision": "BLOCKED",
+    "stage02_gate_v3_route": "READY_FOR_STAGE03_R",
+    "stage02_gate_now": "SUPERSEDED_BY_PROMPT04"
+  },
+  "scientific_answers": {
+    "communication_beyond_registry_local": "NO",
+    "causal_timing_independent_of_immediate": "NO",
+    "energy_opportunity_without_comm": "NO_OT_GAIN",
+    "dec_value_vs_simpler_comparable_cost": "NO",
+    "distinctive_vs_prior_art": "NOT_ESTABLISHED"
+  },
+  "gates": {
+    "P0_common_state_and_wait": {
+      "status": "PASS",
+      "evidence": [
+        "reports/research_v2/corrective/P0_AUDIT.md",
+        "tests/research_v2/test_corrective_p0_seed_and_wait.py",
+        "synthetic multi-method init hash unique=1",
+        "corrective_baselines_v1 init_mismatch=0/32"
+      ]
+    },
+    "P0_tests_research_v2": {
+      "status": "PASS",
+      "command": "python -m pytest tests/research_v2 -q",
+      "log": "reports/research_v2/corrective/pytest_research_v2_continuation.log"
+    },
+    "P0_full_suite_pinned_env": {
+      "status": "NOT_RUN",
+      "explanation": "research_v2 suite PASS; repository-wide full pytest not re-executed this continuation (compute prioritized to mechanism/baselines)."
+    },
+    "P1_dec_rule_and_dec_value": {
+      "status": "PASS",
+      "evidence": [
+        "src/race_casablanca/policies/dec_rule_causal.py",
+        "src/race_casablanca/policies/dec_value.py",
+        "src/race_casablanca/policies/dec_mechanism_core.py"
+      ]
+    },
+    "P2_exact_and_mechanism": {
+      "status": "PASS",
+      "evidence": [
+        "src/race_casablanca/exact/tiny_mechanism_suite.py (12/12)",
+        "tests/research_v2/test_corrective_tiny_mechanism_suite.py",
+        "data/.../corrective_mechanism_v1/summary.json"
+      ]
+    },
+    "P3_matched_baselines_charge": {
+      "status": "PASS",
+      "evidence": [
+        "corrective_baselines_v1 352/352: A, C_matched, periodic, native, CBBA-inspired, AC-DMTA-inspired, causal, mech V0-V2, central_rh",
+        "corrective_charging_v1 enum + synthetic sweep",
+        "matched D/E byte-cap path in race_cooperative; D/E matched matrix not expanded beyond C in baselines_v1 (not required to reverse negative communication finding)"
+      ],
+      "note": "Prior-art methods labeled inspired, not verified reproductions."
+    },
+    "P4_literature_novelty": {
+      "status": "LIMITED",
+      "explanation": "AC-DMTA substantial read + inspired baseline; Wang IEEE and Los TRE still abstract-limited. Novelty cannot be PASS; negative route does not require novelty PASS."
+    },
+    "P5_route_decision": {
+      "status": "PASS",
+      "decision": "DEV_NEGATIVE_N",
+      "learning": "NOT_PURSUED",
+      "pilot_clustered_pp": {
+        "causal_minus_legacy": {"mean": 1.02, "ci": [-0.17, 2.47], "n_clusters": 24},
+        "value_minus_causal": {"mean": 0.05, "ci": [-0.85, 1.01], "n_clusters": 24},
+        "B_minus_A": {"mean": -1.55, "ci": [-3.00, 0.0], "n_clusters": 24}
+      },
+      "baselines_v1_clustered_pp": {
+        "mech_V2_minus_V1": {"mean": 0.94, "ci": [-0.60, 2.68], "n_clusters": 16},
+        "mech_V1_minus_V0": {"mean": 0.0, "ci": [0.0, 0.0], "n_clusters": 16},
+        "central_rh_minus_A": {"mean": 1.72, "ci": [0.47, 3.13], "n_clusters": 16}
+      }
+    }
+  },
+  "commands": [
+    "python -c \"from race_casablanca.exact.tiny_mechanism_suite import run_all; ...\"",
+    "python -m pytest tests/research_v2/test_corrective_tiny_mechanism_suite.py -q",
+    "python scripts/research_v2/eval_mechanism_variants.py --include-casablanca --n-episodes 2",
+    "python scripts/research_v2/eval_charging_study.py",
+    "python scripts/research_v2/reanalyze_corrective_clustered.py",
+    "python scripts/research_v2/eval_dev_pilot.py --run-id corrective_baselines_v1 --split research_v2/corrective_dev --master-seed 33000000 --n-per-regime 4 --c-budget-registry configs/research_v2/matched_budget_registry.json --methods ...",
+    "python scripts/research_v2/record_corrective_source_manifest.py"
+  ],
+  "artifacts": [
+    "reports/research_v2/corrective/CORRECTIVE_HANDOFF.md",
+    "reports/research_v2/corrective/MECHANISM_AND_FAILURES.md",
+    "reports/research_v2/corrective/EXACT_CASES.md",
+    "reports/research_v2/corrective/DEVELOPMENT_PROTOCOL_v2.md",
+    "data/casablanca/online_results/research_v2/corrective_mechanism_v1/",
+    "data/casablanca/online_results/research_v2/corrective_baselines_v1/",
+    "data/casablanca/online_results/research_v2/corrective_charging_v1/",
+    "data/casablanca/online_results/research_v2/corrective_dev_pilot_v1/clustered_analysis.json"
+  ]
+}

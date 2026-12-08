@@ -1,0 +1,83 @@
+{
+  "note": "48 keys = 24 base scenarios \u00d7 2 delays; inference clusters on (regime, episode_index)",
+  "n_rows": 336,
+  "contrasts_clustered_pp": {
+    "v2_I_dec_rule_causal_minus_v2_I_legacy_fixed_wait": {
+      "n_clusters": 24,
+      "n_delay_cells": 48,
+      "mean_dOT_pp": 1.0243055555555558,
+      "ci_lo_pp": -0.17361111111111094,
+      "ci_hi_pp": 2.4652777777777786,
+      "wins": 7,
+      "losses": 6,
+      "ties": 11,
+      "practical_2pp": false
+    },
+    "v2_I_dec_value_minus_v2_I_dec_rule_causal": {
+      "n_clusters": 24,
+      "n_delay_cells": 48,
+      "mean_dOT_pp": 0.05208333333333277,
+      "ci_lo_pp": -0.8506944444444455,
+      "ci_hi_pp": 1.0069444444444444,
+      "wins": 6,
+      "losses": 5,
+      "ties": 13,
+      "practical_2pp": false
+    },
+    "v2_I_dec_value_minus_v2_A_no_comm": {
+      "n_clusters": 24,
+      "n_delay_cells": 48,
+      "mean_dOT_pp": 1.1805555555555551,
+      "ci_lo_pp": -0.2604166666666674,
+      "ci_hi_pp": 2.8645833333333335,
+      "wins": 9,
+      "losses": 5,
+      "ties": 10,
+      "practical_2pp": false
+    },
+    "v2_I_dec_rule_causal_minus_v2_A_no_comm": {
+      "n_clusters": 24,
+      "n_delay_cells": 48,
+      "mean_dOT_pp": 1.1284722222222223,
+      "ci_lo_pp": 0.17361111111111086,
+      "ci_hi_pp": 2.1701388888888897,
+      "wins": 10,
+      "losses": 3,
+      "ties": 11,
+      "practical_2pp": false
+    },
+    "v2_B_full_comm_minus_v2_A_no_comm": {
+      "n_clusters": 24,
+      "n_delay_cells": 48,
+      "mean_dOT_pp": -1.5451388888888893,
+      "ci_lo_pp": -3.0034722222222228,
+      "ci_hi_pp": -3.700743415417188e-17,
+      "wins": 3,
+      "losses": 12,
+      "ties": 9,
+      "practical_2pp": false
+    },
+    "v2_D_urgency_gate_minus_v2_A_no_comm": {
+      "n_clusters": 24,
+      "n_delay_cells": 48,
+      "mean_dOT_pp": -1.3715277777777783,
+      "ci_lo_pp": -2.9340277777777772,
+      "ci_hi_pp": 0.26041666666666735,
+      "wins": 4,
+      "losses": 10,
+      "ties": 10,
+      "practical_2pp": false
+    },
+    "v2_E_event_minus_v2_A_no_comm": {
+      "n_clusters": 24,
+      "n_delay_cells": 48,
+      "mean_dOT_pp": -1.2326388888888893,
+      "ci_lo_pp": -2.7777777777777772,
+      "ci_hi_pp": 0.329861111111111,
+      "wins": 4,
+      "losses": 9,
+      "ties": 11,
+      "practical_2pp": false
+    }
+  }
+}

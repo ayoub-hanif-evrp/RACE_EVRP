@@ -1,109 +1,16 @@
 {
-  "schema_version": "research_v2.stage02_gate.v3",
-  "route": "READY_FOR_STAGE03_R",
-  "ready_for_stage03": true,
-  "reason": "Learned candidate J was trained (DC-02/DC-02a) and does not beat the DEC-rule on development (J-I = -0.41 pp [-0.90, +0.04]). Route L is closed. Equal-budget control C is repaired (DC-01); I beats matched-bytes C by +1.09 pp [+0.32, +1.88]. Route R is selected: rule-centered claim, learning as a documented negative ablation.",
-  "stage01_still_pass": true,
-  "candidate_method_id": "v2_I_dec_rule",
-  "primary_comparators": ["v2_A_no_comm", "v2_B_full_comm", "v2_C_random_matched", "v2_D_urgency_gate", "v2_E_event"],
-  "negative_ablation": {
-    "v2_J_dec_learned": "trained (5 seeds, 320 learned episodes each, compute-limited); does not beat I; selected checkpoints are near-identical BC greedy approximations"
-  },
-  "development_runs": {
-    "v1_superseded": "stage02_dev_pilot_v1 (C invalid: 0 bytes)",
-    "v2_current": "stage02_dev_pilot_v2 (576/576; rows sha256 e41099de24309b10af48afd80d9d9912a55dd223c7403e9ed9d433695867d378)",
-    "J_training": "stage02_dec_learned_v1",
-    "J_dev": "stage02_dev_J_v1 (480 rows; sha256 3ac71b1df31c648b83638bfb87bb0001e93aa423a69200e57dc3bc44f34db09d)"
-  },
-  "calibration_runs": {
-    "C_budget_source": "stage02_val_calibration_v1; configs/research_v2/matched_budget_registry.json"
-  },
-  "gates": {
-    "S2_preflight_stage01": {
-      "status": "PASS",
-      "command": "python scripts/research_v2/validate_stage01_gates.py"
-    },
-    "S2_novelty_and_formulation": {
-      "status": "PASS_WITH_LIMITATIONS",
-      "limitations": ["AC-DMTA and dynamic EVRP full texts not accessed", "CBBA, ETCNet-inspired and central RH/ALNS baselines not implemented"]
-    },
-    "S2_dec_rule_implemented": {"status": "PASS"},
-    "S2_fair_design_docs": {
-      "status": "PARTIAL",
-      "limitations": ["D and E not budget-matched", "no charging study (section 3.3)", "no exact tiny-instance suite (section 2.3)"]
-    },
-    "S2_matched_budget_C": {
-      "status": "PASS",
-      "decision": "DC-01",
-      "explanation": "C/I byte ratio 1.02. I beats C by +1.09 pp [+0.32, +1.88]."
-    },
-    "S2_development_matrix": {
-      "status": "PASS_WITH_LIMITATIONS",
-      "evidence": [
-        "data/casablanca/online_results/research_v2/stage02_dev_pilot_v2/summary.json",
-        "data/casablanca/online_results/research_v2/stage02_dev_J_v1/analysis.json",
-        "reports/research_v2/DEVELOPMENT_RESULTS.md"
-      ],
-      "limitations": ["I-A not significant", "D/E unmatched on bytes", "conflict_dense does not favour I over B"]
-    },
-    "S2_learned_candidate": {
-      "status": "PASS_NEGATIVE",
-      "decision": "DC-02 / DC-02a",
-      "evidence": [
-        "data/casablanca/online_results/research_v2/stage02_dec_learned_v1/selected_checkpoints.json",
-        "data/casablanca/online_results/research_v2/stage02_dev_J_v1/analysis.json"
-      ],
-      "explanation": "J-I = -0.41 pp [-0.90, +0.04]. REINFORCE barely moved weights (L2 change 0.19). Across-seed OT SD 0.00023. Compute-limited: 320 learned episodes per seed vs target 2000."
-    },
-    "S2_learned_ablations_K_L": {
-      "status": "NOT_RUN",
-      "explanation": "K and L require a meaningfully trained J. With J collapsing to BC greedy, K/L would not isolate learning. Disclosed as not run."
-    },
-    "S2_route_selection": {
-      "status": "PASS",
-      "route": "R",
-      "explanation": "Rule-centered path. Learning is a documented negative ablation. Equal-budget selectivity (I vs C) supports a rule claim. Limitations listed under S2_fair_design_docs and S2_novelty_and_formulation remain."
-    }
-  },
-  "history": [
-    {
-      "schema_version": "research_v2.stage02_gate.v1",
-      "route": "READY_FOR_STAGE03_R",
-      "status": "WITHDRAWN",
-      "withdrawn_reason": "Selected before learned ablation and matched-budget C existed."
-    },
-    {
-      "schema_version": "research_v2.stage02_gate.v2",
-      "route": "BLOCKED",
-      "status": "SUPERSEDED",
-      "superseded_reason": "Learned ablation and matched-budget C are now complete."
-    }
-  ],
-  "limitations_for_stage03": [
-    "D and E not budget-matched",
-    "no prior-art assignment baselines (CBBA, AC-DMTA-style, ETCNet-style)",
-    "no central RH/ALNS reference",
-    "no exact tiny-instance suite",
-    "no charging study",
-    "J training compute-limited (320 vs 2000 episodes); seeds nearly identical",
-    "K and L ablations not run",
-    "novelty claim must stay narrow (registry-assisted local deadline/energy-aware commitment)"
-  ],
-  "artifacts": [
-    "reports/research_v2/NOVELTY_MATRIX.md",
-    "reports/research_v2/METHOD_FORMULATION.md",
-    "reports/research_v2/BASELINE_FAIRNESS.md",
-    "reports/research_v2/MECHANISM_CAUSAL_ANALYSIS.md",
-    "reports/research_v2/TRAINING_AND_VALIDATION.md",
-    "reports/research_v2/DEVELOPMENT_RESULTS.md",
-    "reports/research_v2/STATISTICAL_PLAN.md",
-    "reports/research_v2/SCALING_AND_GENERALIZATION_PLAN.md",
-    "reports/research_v2/STAGE02_HANDOFF.md",
-    "reports/research_v2/STAGE02_DESIGN_CHANGES.md",
-    "reports/research_v2/stage02_gate.json",
-    "configs/research_v2/method_registry.json",
-    "configs/research_v2/matched_budget_registry.json",
-    "data/casablanca/online_results/research_v2/stage02_dev_pilot_v2/summary.json",
-    "data/casablanca/online_results/research_v2/stage02_dev_J_v1/analysis.json"
+  "schema_version": "research_v2.stage02_gate.v4",
+  "route": "SUPERSEDED_BY_PROMPT04",
+  "ready_for_stage03": false,
+  "superseded_by": "reports/research_v2/corrective/corrective_gate.json",
+  "supersession_reason": "Prompt 04 (2026-12-07) supersedes the premature READY_FOR_STAGE03_R decision. Seed pairing and wait-hook defects invalidate Stage02 numerical readiness. Corrective cycle in progress under reports/research_v2/corrective/.",
+  "historical_route_v3": "READY_FOR_STAGE03_R",
+  "historical_note": "v3 selected R after matched C and negative J, but before DC-C01/C02 fixes. Retain as history only.",
+  "stage01_still_pass": "CONDITIONAL — revalidation required after DC-C01/C02; see corrective P0_AUDIT.md",
+  "candidate_method_id": null,
+  "see": [
+    "research_prompts/04_RACE_EVRP_FOCUSED_METHOD_COMPLETION.md",
+    "reports/research_v2/corrective/IDENTITY.md",
+    "reports/research_v2/STAGE02_HANDOFF.md"
   ]
 }

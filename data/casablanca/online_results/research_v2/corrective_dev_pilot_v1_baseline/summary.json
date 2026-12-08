@@ -1,0 +1,64 @@
+{
+  "run_id": "corrective_dev_pilot_v1_baseline",
+  "split": "research_v2/corrective_dev",
+  "created_utc": "2026-12-07T22:40:17.204939+00:00",
+  "n_planned": 84,
+  "n_completed": 84,
+  "n_failed": 0,
+  "wall_s": 448.37675460000173,
+  "methods": [
+    "v2_A_no_comm",
+    "v2_B_full_comm",
+    "v2_D_urgency_gate",
+    "v2_E_event",
+    "v2_I_legacy_fixed_wait",
+    "v2_I_dec_rule_causal",
+    "v2_I_dec_value"
+  ],
+  "regimes": [
+    "baseline"
+  ],
+  "delays": [
+    0.0,
+    30.0
+  ],
+  "n_per_regime": 6,
+  "by_method": {
+    "v2_A_no_comm": {
+      "n": 12,
+      "mean_ot": 0.9861111111111112,
+      "mean_bytes": 0.0
+    },
+    "v2_B_full_comm": {
+      "n": 12,
+      "mean_ot": 0.9513888888888888,
+      "mean_bytes": 47563.0
+    },
+    "v2_D_urgency_gate": {
+      "n": 12,
+      "mean_ot": 0.9513888888888888,
+      "mean_bytes": 126246.16666666667
+    },
+    "v2_E_event": {
+      "n": 12,
+      "mean_ot": 0.9583333333333334,
+      "mean_bytes": 44198.666666666664
+    },
+    "v2_I_legacy_fixed_wait": {
+      "n": 12,
+      "mean_ot": 0.9861111111111112,
+      "mean_bytes": 14327.5
+    },
+    "v2_I_dec_rule_causal": {
+      "n": 12,
+      "mean_ot": 0.9861111111111112,
+      "mean_bytes": 14792.333333333334
+    },
+    "v2_I_dec_value": {
+      "n": 12,
+      "mean_ot": 0.9722222222222222,
+      "mean_bytes": 33371.333333333336
+    }
+  },
+  "rows_sha256": "9121fa3c53809b0cc743297ec523ff2720e29acd9e11b5b7c29f9fffcfc34bdb"
+}

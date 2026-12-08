@@ -990,10 +990,52 @@ class OnlineSimulator:
                     self.policy.on_decision(obs, actions, "bid_exchange")
                 self._flush_zero_delay_task_bids()
                 # Deadline-aware assign window (0 → immediate bid_assign).
+                # DC-C02: pass AssignWaitContext, never the live simulator.
                 wait = 0.0
                 wait_fn = getattr(self.policy, "assignment_wait_for_request", None)
                 if callable(wait_fn):
-                    wait = float(wait_fn(self, request_id))
+                    from race_casablanca.sim.policy_api import AssignWaitContext
+
+                    req = self.requests.get(request_id)
+                    delay = float(self.config.message_delay_s)
+                    expects = bool(getattr(self.policy, "expects_delayed_peer_bids", lambda: True)())
+                    viewer = next(iter(self.vehicles))
+                    # Delivered peer bids for the viewer (local inbox), not live peer state.
+                    n_fresh = 0
+                    try:
+                        peers = (self.local_bids.get(viewer) or {}).get(request_id, {}) or {}
+                        n_fresh = sum(1 for sid in peers if sid != viewer)
+                    except Exception:  # noqa: BLE001
+                        n_fresh = 0
+                    local_feasible = None
+                    local_slack = None
+                    local_flex = None
+                    local_travel = None
+                    try:
+                        chk = self.check_insertion(viewer, request_id)
+                        local_feasible = bool(chk.feasible)
+                        local_slack = float(chk.min_deadline_slack_s or 0.0)
+                        local_flex = float(chk.energy_flex_kwh or 0.0)
+                        local_travel = float(chk.marginal_travel_s or chk.added_travel_s or 0.0)
+                    except Exception:  # noqa: BLE001
+                        pass
+                    ctx = AssignWaitContext(
+                        request_id=str(request_id),
+                        now_s=float(self.now_s),
+                        message_delay_s=delay,
+                        tw_start_s=float(req.tw_start_s) if req is not None else 0.0,
+                        tw_end_s=float(req.tw_end_s) if req is not None else 0.0,
+                        service_s=float(req.service_s) if req is not None else 0.0,
+                        n_roster_competitors=max(0, len(self.vehicles) - 1),
+                        n_fresh_peer_bids=int(n_fresh),
+                        expects_delayed_peers=expects and delay > 1e-12,
+                        local_feasible=local_feasible,
+                        local_deadline_slack_s=local_slack,
+                        local_energy_flex_kwh=local_flex,
+                        local_travel_s=local_travel,
+                        battery_kwh_max=float(self.energy.battery_kwh_max),
+                    )
+                    wait = float(wait_fn(ctx))
                 # Diagnosis: physical wait vs communication bytes are distinct costs.
                 self.n_assign_windows += 1
                 self.sum_assign_wait_s += float(wait)
