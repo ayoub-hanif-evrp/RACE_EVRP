@@ -11,6 +11,8 @@ adaptive_headroom:
     default target is full (1.0). Gap experiments may set target_soc=0.7.
 charge_to_target:
     Like always_on_return but uses ``target_soc`` (discrete alphabet).
+min_required_energy:
+    Idle vehicles charge only under low headroom to a minimum useful SOC.
 
 Discrete target alphabet (Stage 4B): {noop, 0.50, 0.70, 1.00} clipped to
 [current_soc, 1]. Controllers never invent public chargers or price markets.
@@ -62,6 +64,13 @@ class ChargingController:
             elif self.mode == "adaptive_headroom":
                 want = headroom < self.headroom_threshold_kwh
                 use_tgt = tgt  # default full; experiments may set 0.7
+            elif self.mode == "min_required_energy":
+                want = headroom < self.headroom_threshold_kwh
+                min_soc = max(
+                    current_soc,
+                    min(1.0, (float(sim.energy.reserve_kwh) + self.headroom_threshold_kwh) / bmax if bmax > 0 else current_soc),
+                )
+                use_tgt = max(min_soc, min(tgt, 1.0))
             else:
                 want = False
                 use_tgt = tgt

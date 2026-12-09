@@ -1,0 +1,65 @@
+{
+  "created_utc": "2026-12-09T00:06:56.329594+00:00",
+  "phase": "full",
+  "n_base": 6,
+  "methods": [
+    "greedy_fixed_0.3",
+    "greedy_fixed_0.5",
+    "greedy_fixed_0.7",
+    "greedy_min_required",
+    "adaptive_headroom",
+    "sf_rh",
+    "central_rh",
+    "race_postdecision",
+    "eo_det",
+    "eo_ant",
+    "eo_ablate_local",
+    "eo_ablate_no_adapt_target"
+  ],
+  "conditions": [
+    {
+      "name": "nominal",
+      "initial_soc": 0.85,
+      "consumption_wh_per_km": 180.0,
+      "usable_battery_kwh": 40.0,
+      "peak_charge_power_kw": 22.0,
+      "n_vehicles": 3
+    },
+    {
+      "name": "low_soc",
+      "initial_soc": 0.4,
+      "consumption_wh_per_km": 180.0,
+      "usable_battery_kwh": 40.0,
+      "peak_charge_power_kw": 22.0,
+      "n_vehicles": 3
+    },
+    {
+      "name": "stressed_energy",
+      "initial_soc": 0.45,
+      "consumption_wh_per_km": 240.0,
+      "usable_battery_kwh": 32.0,
+      "peak_charge_power_kw": 11.0,
+      "n_vehicles": 3
+    },
+    {
+      "name": "high_demand_fleet",
+      "initial_soc": 0.55,
+      "consumption_wh_per_km": 200.0,
+      "usable_battery_kwh": 40.0,
+      "peak_charge_power_kw": 22.0,
+      "n_vehicles": 5
+    },
+    {
+      "name": "slow_charge",
+      "initial_soc": 0.5,
+      "consumption_wh_per_km": 200.0,
+      "usable_battery_kwh": 40.0,
+      "peak_charge_power_kw": 7.0,
+      "n_vehicles": 3
+    }
+  ],
+  "seed_bank": "research_v2/eo_dev",
+  "primary_metric": "on_time_rate_all",
+  "practical_effect_pp": 2.0,
+  "n_jobs": 360
+}

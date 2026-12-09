@@ -19,6 +19,12 @@ from race_casablanca.policies.dec_rule_causal import (
     DECRuleLegacyFixedWaitPolicy,
 )
 from race_casablanca.policies.dec_value import DECValueConfig, DECValuePolicy
+from race_casablanca.policies.race_eo import (
+    EOAnticipatoryPolicy,
+    EODeterministicPolicy,
+    RaceEOConfig,
+    RaceEOPolicy,
+)
 
 __all__ = [
     "ChargingController",
@@ -41,4 +47,8 @@ __all__ = [
     "DECRuleLegacyFixedWaitPolicy",
     "DECValueConfig",
     "DECValuePolicy",
+    "RaceEOConfig",
+    "RaceEOPolicy",
+    "EODeterministicPolicy",
+    "EOAnticipatoryPolicy",
 ]
