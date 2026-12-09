@@ -1,0 +1,178 @@
+{
+  "n_ok": 224,
+  "n_failed": 0,
+  "n_base_scenarios": 8,
+  "strongest_baseline": "greedy_fixed_0.3",
+  "method_means": {
+    "greedy_fixed_0.3": {
+      "mean_ot": 0.71875,
+      "mean_charges": 3.4375,
+      "mean_charge_s": 4253.476218759347,
+      "mean_wall_s": 9.052138906249183,
+      "n": 32
+    },
+    "greedy_fixed_0.5": {
+      "mean_ot": 0.7127604166666667,
+      "mean_charges": 5.0625,
+      "mean_charge_s": 8937.95755340107,
+      "mean_wall_s": 10.145617993749283,
+      "n": 32
+    },
+    "greedy_fixed_0.7": {
+      "mean_ot": 0.6638020833333333,
+      "mean_charges": 5.875,
+      "mean_charge_s": 14751.244582473906,
+      "mean_wall_s": 9.239675162499907,
+      "n": 32
+    },
+    "adaptive_headroom": {
+      "mean_ot": 0.66796875,
+      "mean_charges": 1.34375,
+      "mean_charge_s": 19867.861164933405,
+      "mean_wall_s": 10.039506165624971,
+      "n": 32
+    },
+    "aeoc_A": {
+      "mean_ot": 0.71875,
+      "mean_charges": 3.4375,
+      "mean_charge_s": 4253.476218759347,
+      "mean_wall_s": 12.526108618751095,
+      "n": 32
+    },
+    "aeoc_B": {
+      "mean_ot": 0.71875,
+      "mean_charges": 3.4375,
+      "mean_charge_s": 4253.476218759347,
+      "mean_wall_s": 11.951129896876182,
+      "n": 32
+    },
+    "aeoc_C": {
+      "mean_ot": 0.71875,
+      "mean_charges": 3.09375,
+      "mean_charge_s": 4751.135596814505,
+      "mean_wall_s": 65.87133519374947,
+      "n": 32
+    }
+  },
+  "by_condition_mean_ot": {
+    "low_soc": {
+      "greedy_fixed_0.3": 0.728125,
+      "greedy_fixed_0.5": 0.7229166666666667,
+      "greedy_fixed_0.7": 0.6947916666666667,
+      "adaptive_headroom": 0.6916666666666667,
+      "aeoc_A": 0.728125,
+      "aeoc_B": 0.728125,
+      "aeoc_C": 0.728125
+    },
+    "nominal": {
+      "greedy_fixed_0.3": 0.7375,
+      "greedy_fixed_0.5": 0.7375,
+      "greedy_fixed_0.7": 0.73125,
+      "adaptive_headroom": 0.7375,
+      "aeoc_A": 0.7375,
+      "aeoc_B": 0.7375,
+      "aeoc_C": 0.7375
+    },
+    "slow_charge": {
+      "greedy_fixed_0.3": 0.7208333333333334,
+      "greedy_fixed_0.5": 0.7010416666666667,
+      "greedy_fixed_0.7": 0.6010416666666667,
+      "adaptive_headroom": 0.6739583333333334,
+      "aeoc_A": 0.7208333333333334,
+      "aeoc_B": 0.7208333333333334,
+      "aeoc_C": 0.7208333333333334
+    },
+    "stressed_energy": {
+      "greedy_fixed_0.3": 0.6885416666666666,
+      "greedy_fixed_0.5": 0.6895833333333333,
+      "greedy_fixed_0.7": 0.628125,
+      "adaptive_headroom": 0.56875,
+      "aeoc_A": 0.6885416666666666,
+      "aeoc_B": 0.6885416666666666,
+      "aeoc_C": 0.6885416666666666
+    }
+  },
+  "paired_vs_strongest_base_clustered": {
+    "greedy_fixed_0.5": {
+      "ref": "greedy_fixed_0.3",
+      "n_base_scenarios": 8,
+      "mean_delta_ot": -0.00598958333333334,
+      "ci95": [
+        -0.014062499999999992,
+        0.0005208333333333176
+      ],
+      "wins": 1,
+      "ties": 4,
+      "losses": 3,
+      "pct_ge_2pp": 0.0
+    },
+    "greedy_fixed_0.7": {
+      "ref": "greedy_fixed_0.3",
+      "n_base_scenarios": 8,
+      "mean_delta_ot": -0.054947916666666666,
+      "ci95": [
+        -0.10261067708333332,
+        -0.012760416666666677
+      ],
+      "wins": 1,
+      "ties": 2,
+      "losses": 5,
+      "pct_ge_2pp": 0.0
+    },
+    "adaptive_headroom": {
+      "ref": "greedy_fixed_0.3",
+      "n_base_scenarios": 8,
+      "mean_delta_ot": -0.05078125,
+      "ci95": [
+        -0.09635416666666666,
+        -0.010416666666666685
+      ],
+      "wins": 0,
+      "ties": 4,
+      "losses": 4,
+      "pct_ge_2pp": 0.0
+    },
+    "aeoc_A": {
+      "ref": "greedy_fixed_0.3",
+      "n_base_scenarios": 8,
+      "mean_delta_ot": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "wins": 0,
+      "ties": 8,
+      "losses": 0,
+      "pct_ge_2pp": 0.0
+    },
+    "aeoc_B": {
+      "ref": "greedy_fixed_0.3",
+      "n_base_scenarios": 8,
+      "mean_delta_ot": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "wins": 0,
+      "ties": 8,
+      "losses": 0,
+      "pct_ge_2pp": 0.0
+    },
+    "aeoc_C": {
+      "ref": "greedy_fixed_0.3",
+      "n_base_scenarios": 8,
+      "mean_delta_ot": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "wins": 0,
+      "ties": 8,
+      "losses": 0,
+      "pct_ge_2pp": 0.0
+    }
+  },
+  "total_strandings": 0.0,
+  "created_utc": "2026-12-09T15:31:52.635039+00:00",
+  "phase": "screen"
+}

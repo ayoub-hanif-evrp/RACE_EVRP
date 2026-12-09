@@ -1,0 +1,22 @@
+{
+  "created_utc": "2026-12-09T16:15:57.682698+00:00",
+  "phase": "final",
+  "n_base": 30,
+  "bank": "research_v2/aeoc_dev",
+  "methods": [
+    "greedy_fixed_0.3",
+    "greedy_fixed_0.5",
+    "greedy_fixed_0.7",
+    "adaptive_headroom",
+    "eo_det",
+    "aeoc_C"
+  ],
+  "conditions": [
+    "nominal",
+    "stressed_energy",
+    "slow_charge"
+  ],
+  "incumbent_target_soc": 0.3,
+  "inference": "base-scenario clustered (mean over conditions within base)",
+  "n_jobs": 540
+}

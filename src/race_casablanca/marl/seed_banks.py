@@ -46,6 +46,7 @@ RESEARCH_V2_CORRECTIVE_DEV_SEED_RANGE = (33_000_000, 33_999_999)
 # Pivot energy diagnostic bank (authorized diagnostic only; not confirmatory).
 RESEARCH_V2_ENERGY_DIAG_SEED_RANGE = (34_000_000, 34_999_999)
 RESEARCH_V2_EO_DEV_SEED_RANGE = (35_000_000, 35_999_999)
+RESEARCH_V2_AEOC_DEV_SEED_RANGE = (36_000_000, 36_999_999)
 
 # Organized solomon_style eval seeds live around 3001+ (see generate script).
 SOLOMON_EVAL_SEED_MIN = 3001
@@ -113,6 +114,13 @@ def assert_generator_seed_allowed(seed: int, *, bank: str = "train") -> int:
                 f"EO-dev seed {s} outside research_v2/eo_dev range [{lo}, {hi}]"
             )
         return s
+    if b in ("research_v2/aeoc_dev", "aeoc_dev"):
+        lo, hi = RESEARCH_V2_AEOC_DEV_SEED_RANGE
+        if not (lo <= s <= hi):
+            raise ValueError(
+                f"AEOC-dev seed {s} outside research_v2/aeoc_dev range [{lo}, {hi}]"
+            )
+        return s
     if b in ("research_v2/confirmatory", "confirmatory"):
         from pathlib import Path
 
@@ -160,9 +168,11 @@ def episode_research_v2_seed(
         lo, hi = RESEARCH_V2_ENERGY_DIAG_SEED_RANGE
     elif bank in ("research_v2/eo_dev", "eo_dev"):
         lo, hi = RESEARCH_V2_EO_DEV_SEED_RANGE
+    elif bank in ("research_v2/aeoc_dev", "aeoc_dev"):
+        lo, hi = RESEARCH_V2_AEOC_DEV_SEED_RANGE
     else:
         raise ValueError(
-            f"episode_research_v2_seed bank must be dev|val|corrective_dev|energy_diag|eo_dev, got {bank!r}"
+            f"episode_research_v2_seed bank must be dev|val|corrective_dev|energy_diag|eo_dev|aeoc_dev, got {bank!r}"
         )
     span = hi - lo + 1
     mixed = (int(master_seed) * 1_000_003 + int(episode_index) * 97_421 + 19) % span

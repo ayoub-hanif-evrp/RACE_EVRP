@@ -59,7 +59,7 @@ class RaceEOConfig:
     n_scenarios: int = 3
     n_synthetic_requests: int = 4
     charge_menu: tuple[float, ...] = CHARGE_MENU
-    use_fleet_matching: bool = True
+    use_fleet_matching: bool = False
     adaptive_charge_targets: bool = True
     adaptive_charge_timing: bool = True
     joint_assign_charge: bool = True
@@ -207,53 +207,63 @@ def max_weight_sequence_matching(
     future_ids: set[str] | None = None,
     future_weight: float = 0.25,
 ) -> float:
+    """Exact max-weight bipartite matching (Hungarian), then optional residual depth."""
     if not requests or not readiness:
         return 0.0
+    from scipy.optimize import linear_sum_assignment
+
     future_ids = future_ids or set()
-    edges: list[tuple[float, str, str, VehicleReadiness]] = []
-    for vid, ready in readiness.items():
-        if ready.battery_kwh < float(sim.energy.reserve_kwh):
-            continue
-        for req in requests:
-            ok, travel, slack, nxt = _request_feasible_from(sim, ready, req)
+    vehicles = [vid for vid, ready in readiness.items() if ready.battery_kwh >= float(sim.energy.reserve_kwh)]
+    if not vehicles:
+        return 0.0
+    req_ids = [r.request_id for r in requests]
+    req_by = {r.request_id: r for r in requests}
+    nxt_map: dict[tuple[str, str], VehicleReadiness] = {}
+    wmat = np.zeros((len(vehicles), len(req_ids)), dtype=float)
+    for i, vid in enumerate(vehicles):
+        ready = readiness[vid]
+        for j, rid in enumerate(req_ids):
+            ok, travel, slack, nxt = _request_feasible_from(sim, ready, req_by[rid])
             if not ok or nxt is None:
                 continue
-            w = _edge_weight(travel, slack, future=req.request_id in future_ids, future_weight=future_weight)
-            edges.append((w, vid, req.request_id, nxt))
-    edges.sort(key=lambda x: -x[0])
-    used_v: set[str] = set()
+            w = _edge_weight(
+                travel, slack, future=rid in future_ids, future_weight=future_weight
+            )
+            wmat[i, j] = w
+            nxt_map[(vid, rid)] = nxt
+    row, col = linear_sum_assignment(-wmat)
     used_r: set[str] = set()
     residual: dict[str, VehicleReadiness] = {}
     total = 0.0
-    for w, vid, rid, nxt in edges:
-        if vid in used_v or rid in used_r:
+    for i, j in zip(row, col):
+        if wmat[i, j] <= 0:
             continue
-        used_v.add(vid)
+        vid, rid = vehicles[i], req_ids[j]
         used_r.add(rid)
-        residual[vid] = nxt
-        total += w
-
+        residual[vid] = nxt_map[(vid, rid)]
+        total += float(wmat[i, j])
     for _ in range(max(0, depth - 1)):
-        edges2: list[tuple[float, str, str, VehicleReadiness]] = []
+        progressed = False
+        best = None
         for vid, ready in residual.items():
-            for req in requests:
-                if req.request_id in used_r:
+            for rid, req in req_by.items():
+                if rid in used_r:
                     continue
                 ok, travel, slack, nxt = _request_feasible_from(sim, ready, req)
                 if not ok or nxt is None:
                     continue
-                w = _edge_weight(travel, slack, future=req.request_id in future_ids, future_weight=future_weight)
-                edges2.append((w, vid, req.request_id, nxt))
-        edges2.sort(key=lambda x: -x[0])
-        progressed = False
-        for w, vid, rid, nxt in edges2:
-            if rid in used_r:
-                continue
-            used_r.add(rid)
-            residual[vid] = nxt
-            total += w
-            progressed = True
+                w = _edge_weight(
+                    travel, slack, future=rid in future_ids, future_weight=future_weight
+                )
+                if best is None or w > best[0]:
+                    best = (w, vid, rid, nxt)
+        if best is None:
             break
+        w, vid, rid, nxt = best
+        used_r.add(rid)
+        residual[vid] = nxt
+        total += float(w)
+        progressed = True
         if not progressed:
             break
     return float(total)
@@ -448,8 +458,8 @@ class RaceEOPolicy:
         post = apply_action_readiness(sim, readiness, action)
         pool = [r for r in announced if not (action.kind == "claim" and r.request_id == action.request_id)]
         q_commit = committed_service_value(post)
-        # Claims/noop use announced demand only; futures inform charge opportunity cost.
-        use_futures = futures if (self.config.anticipatory and action.kind == "charge") else [[]]
+        # Same sampled futures and reward definition for ALL actions (charge/claim/noop).
+        use_futures = futures if self.config.anticipatory else [[]]
         if not self.config.use_fleet_matching:
             vals = []
             for fut in use_futures:

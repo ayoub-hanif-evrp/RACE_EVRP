@@ -1,0 +1,146 @@
+{
+  "n_ok": 540,
+  "n_failed": 0,
+  "n_base_scenarios": 30,
+  "strongest_baseline": "greedy_fixed_0.3",
+  "method_means": {
+    "greedy_fixed_0.3": {
+      "mean_ot": 0.7542592592592595,
+      "mean_charges": 3.2222222222222223,
+      "mean_charge_s": 4826.066846854751,
+      "mean_wall_s": 10.251679296666083,
+      "n": 90
+    },
+    "greedy_fixed_0.5": {
+      "mean_ot": 0.7511111111111111,
+      "mean_charges": 4.388888888888889,
+      "mean_charge_s": 10073.128962726401,
+      "mean_wall_s": 10.711501775555694,
+      "n": 90
+    },
+    "greedy_fixed_0.7": {
+      "mean_ot": 0.6984259259259259,
+      "mean_charges": 5.2555555555555555,
+      "mean_charge_s": 16339.318663369111,
+      "mean_wall_s": 10.09932087222187,
+      "n": 90
+    },
+    "adaptive_headroom": {
+      "mean_ot": 0.7018518518518518,
+      "mean_charges": 1.2333333333333334,
+      "mean_charge_s": 22908.180825483698,
+      "mean_wall_s": 10.436344583333751,
+      "n": 90
+    },
+    "eo_det": {
+      "mean_ot": 0.6732407407407407,
+      "mean_charges": 0.5888888888888889,
+      "mean_charge_s": 1300.393406224706,
+      "mean_wall_s": 15.24104022777788,
+      "n": 90
+    },
+    "aeoc_C": {
+      "mean_ot": 0.7462037037037038,
+      "mean_charges": 4.477777777777778,
+      "mean_charge_s": 12875.48713342829,
+      "mean_wall_s": 58.29320591444509,
+      "n": 90
+    }
+  },
+  "by_condition_mean_ot": {
+    "nominal": {
+      "greedy_fixed_0.3": 0.783888888888889,
+      "greedy_fixed_0.5": 0.783888888888889,
+      "greedy_fixed_0.7": 0.7827777777777778,
+      "adaptive_headroom": 0.783888888888889,
+      "eo_det": 0.7027777777777777,
+      "aeoc_C": 0.783888888888889
+    },
+    "slow_charge": {
+      "greedy_fixed_0.3": 0.7686111111111109,
+      "greedy_fixed_0.5": 0.753888888888889,
+      "greedy_fixed_0.7": 0.6608333333333334,
+      "adaptive_headroom": 0.7230555555555556,
+      "eo_det": 0.7047222222222221,
+      "aeoc_C": 0.7552777777777778
+    },
+    "stressed_energy": {
+      "greedy_fixed_0.3": 0.7102777777777777,
+      "greedy_fixed_0.5": 0.7155555555555557,
+      "greedy_fixed_0.7": 0.6516666666666667,
+      "adaptive_headroom": 0.5986111111111111,
+      "eo_det": 0.6122222222222222,
+      "aeoc_C": 0.6994444444444448
+    }
+  },
+  "paired_vs_strongest_base_clustered": {
+    "greedy_fixed_0.5": {
+      "ref": "greedy_fixed_0.3",
+      "n_base_scenarios": 30,
+      "mean_delta_ot": -0.0031481481481481573,
+      "ci95": [
+        -0.012317129629629638,
+        0.006851851851851848
+      ],
+      "wins": 6,
+      "ties": 10,
+      "losses": 14,
+      "pct_ge_2pp": 0.13333333333333333
+    },
+    "greedy_fixed_0.7": {
+      "ref": "greedy_fixed_0.3",
+      "n_base_scenarios": 30,
+      "mean_delta_ot": -0.05583333333333334,
+      "ci95": [
+        -0.08861342592592594,
+        -0.02536342592592597
+      ],
+      "wins": 9,
+      "ties": 6,
+      "losses": 15,
+      "pct_ge_2pp": 0.23333333333333334
+    },
+    "adaptive_headroom": {
+      "ref": "greedy_fixed_0.3",
+      "n_base_scenarios": 30,
+      "mean_delta_ot": -0.052407407407407416,
+      "ci95": [
+        -0.07685879629629634,
+        -0.02888888888888891
+      ],
+      "wins": 2,
+      "ties": 13,
+      "losses": 15,
+      "pct_ge_2pp": 0.06666666666666667
+    },
+    "eo_det": {
+      "ref": "greedy_fixed_0.3",
+      "n_base_scenarios": 30,
+      "mean_delta_ot": -0.08101851851851855,
+      "ci95": [
+        -0.11240972222222224,
+        -0.051574074074074085
+      ],
+      "wins": 1,
+      "ties": 8,
+      "losses": 21,
+      "pct_ge_2pp": 0.03333333333333333
+    },
+    "aeoc_C": {
+      "ref": "greedy_fixed_0.3",
+      "n_base_scenarios": 30,
+      "mean_delta_ot": -0.008055555555555555,
+      "ci95": [
+        -0.017037037037037024,
+        0.0014861111111110763
+      ],
+      "wins": 4,
+      "ties": 8,
+      "losses": 18,
+      "pct_ge_2pp": 0.1
+    }
+  },
+  "total_strandings": 0.0,
+  "created_utc": "2026-12-09T17:50:40.001599+00:00",
+  "phase": "final"
+}
