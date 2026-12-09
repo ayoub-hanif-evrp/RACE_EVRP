@@ -1,0 +1,10 @@
+{
+  "phase": "offline_A",
+  "train_mse": 0.14414450526237488,
+  "val_mse": 0.13332873582839966,
+  "ranking_acc": 0.7840909090909091,
+  "n_train": 354,
+  "n_val": 88,
+  "epochs": 60,
+  "n_records": 442
+}

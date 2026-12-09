@@ -1,7 +1,0 @@
-........................................................................ [ 25%]
-........................................................................ [ 51%]
-x....................................................................... [ 77%]
-................................................................         [100%]
-=========================== short test summary info ===========================
-XFAIL tests/test_phase2_conflict_po.py::test_g3_full_beats_none_on_conflict_dense - SUPERSEDED historical gate (research_v2): the >=5 pp full-vs-none gain relied on legacy request-snap staging that leaks future request geometry. With causal staging the measured gain is ~0.5-2 pp (see reports/research_v2/FINAL_MECHANISM_AND_FAILURE_ANALYSIS.md). Threshold intentionally NOT weakened; the failing assertion is the evidence.
-279 passed, 1 xfailed in 572.03s (0:09:32)

@@ -1,0 +1,213 @@
+{
+  "created_utc": "2026-12-09T19:37:27.780592+00:00",
+  "n_label_episodes": 5,
+  "n_labels": 395,
+  "n_eval_episodes_per_seed": 8,
+  "n_train_seeds": 3,
+  "seed_summaries": [
+    {
+      "train_seed": 0,
+      "train": {
+        "val_mse": 0.05686211213469505,
+        "ranking_acc": 0.5063291139240507,
+        "n_train": 316,
+        "n_val": 79,
+        "n_examples": 395
+      },
+      "means": {
+        "greedy_0.3": 0.7250000000000001,
+        "greedy_0.5": 0.73125,
+        "carl": 0.7177083333333334,
+        "carl_no_fallback": 0.7291666666666667,
+        "aeoc_C": 0.7239583333333334,
+        "eo_det": 0.6822916666666667
+      },
+      "paired_vs_greedy_0.3": {
+        "greedy_0.5": {
+          "n": 8,
+          "mean_delta_ot": 0.0062500000000000056,
+          "ci95": [
+            -0.008333333333333331,
+            0.022916666666666675
+          ],
+          "wins": 2,
+          "ties": 5,
+          "losses": 1
+        },
+        "carl": {
+          "n": 8,
+          "mean_delta_ot": -0.007291666666666655,
+          "ci95": [
+            -0.031249999999999986,
+            0.014583333333333351
+          ],
+          "wins": 1,
+          "ties": 5,
+          "losses": 2
+        },
+        "carl_no_fallback": {
+          "n": 8,
+          "mean_delta_ot": 0.004166666666666666,
+          "ci95": [
+            -0.0062500000000000056,
+            0.015625
+          ],
+          "wins": 2,
+          "ties": 5,
+          "losses": 1
+        },
+        "aeoc_C": {
+          "n": 8,
+          "mean_delta_ot": -0.0010416666666666768,
+          "ci95": [
+            -0.02083333333333337,
+            0.015625
+          ],
+          "wins": 2,
+          "ties": 5,
+          "losses": 1
+        },
+        "eo_det": {
+          "n": 8,
+          "mean_delta_ot": -0.042708333333333334,
+          "ci95": [
+            -0.13562499999999997,
+            0.021874999999999978
+          ],
+          "wins": 1,
+          "ties": 5,
+          "losses": 2
+        }
+      }
+    },
+    {
+      "train_seed": 1,
+      "train": {
+        "val_mse": 0.08786971867084503,
+        "ranking_acc": 0.6075949367088608,
+        "n_train": 316,
+        "n_val": 79,
+        "n_examples": 395
+      },
+      "means": {
+        "greedy_0.3": 0.7250000000000001,
+        "greedy_0.5": 0.73125,
+        "carl": 0.7145833333333333,
+        "carl_no_fallback": 0.7229166666666667
+      },
+      "paired_vs_greedy_0.3": {
+        "greedy_0.5": {
+          "n": 8,
+          "mean_delta_ot": 0.0062500000000000056,
+          "ci95": [
+            -0.008333333333333331,
+            0.022916666666666675
+          ],
+          "wins": 2,
+          "ties": 5,
+          "losses": 1
+        },
+        "carl": {
+          "n": 8,
+          "mean_delta_ot": -0.010416666666666657,
+          "ci95": [
+            -0.03179687499999998,
+            0.0062500000000000056
+          ],
+          "wins": 1,
+          "ties": 5,
+          "losses": 2
+        },
+        "carl_no_fallback": {
+          "n": 8,
+          "mean_delta_ot": -0.002083333333333326,
+          "ci95": [
+            -0.02499999999999998,
+            0.015625
+          ],
+          "wins": 2,
+          "ties": 5,
+          "losses": 1
+        }
+      }
+    },
+    {
+      "train_seed": 2,
+      "train": {
+        "val_mse": 0.0781976655125618,
+        "ranking_acc": 0.5569620253164557,
+        "n_train": 316,
+        "n_val": 79,
+        "n_examples": 395
+      },
+      "means": {
+        "greedy_0.3": 0.7250000000000001,
+        "greedy_0.5": 0.73125,
+        "carl": 0.7177083333333334,
+        "carl_no_fallback": 0.7229166666666667
+      },
+      "paired_vs_greedy_0.3": {
+        "greedy_0.5": {
+          "n": 8,
+          "mean_delta_ot": 0.0062500000000000056,
+          "ci95": [
+            -0.008333333333333331,
+            0.022916666666666675
+          ],
+          "wins": 2,
+          "ties": 5,
+          "losses": 1
+        },
+        "carl": {
+          "n": 8,
+          "mean_delta_ot": -0.007291666666666655,
+          "ci95": [
+            -0.031249999999999986,
+            0.014583333333333351
+          ],
+          "wins": 1,
+          "ties": 5,
+          "losses": 2
+        },
+        "carl_no_fallback": {
+          "n": 8,
+          "mean_delta_ot": -0.002083333333333326,
+          "ci95": [
+            -0.02499999999999998,
+            0.015625
+          ],
+          "wins": 2,
+          "ties": 5,
+          "losses": 1
+        }
+      }
+    }
+  ],
+  "carl_mean_delta_across_seeds": -0.008333333333333323,
+  "carl_delta_per_seed": [
+    -0.007291666666666655,
+    -0.010416666666666657,
+    -0.007291666666666655
+  ],
+  "decision": "CARL_NOT_BETTER_THAN_GREEDY",
+  "recommended_method": "greedy_fixed_0.3",
+  "strandings_total": 0.0,
+  "phaseB": {
+    "phaseB_train": {
+      "val_mse": 0.05324724689126015,
+      "ranking_acc": 0.5214723926380368,
+      "n_train": 656,
+      "n_val": 163,
+      "n_examples": 819
+    },
+    "n_merged_labels": 819,
+    "means": {
+      "greedy_0.3": 0.734375,
+      "carl_offline": 0.7270833333333333,
+      "carl_phaseB": 0.7364583333333334
+    },
+    "delta_offline": -0.007291666666666655,
+    "delta_phaseB": 0.00208333333333334
+  },
+  "notes": "Phase-B bootstrap +0.21pp on 8 eps; not +2pp. Offline multi-seed negative."
+}

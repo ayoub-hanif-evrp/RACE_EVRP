@@ -1,0 +1,17 @@
+{
+  "phaseB_train": {
+    "val_mse": 0.05324724689126015,
+    "ranking_acc": 0.5214723926380368,
+    "n_train": 656,
+    "n_val": 163,
+    "n_examples": 819
+  },
+  "n_merged_labels": 819,
+  "means": {
+    "greedy_0.3": 0.734375,
+    "carl_offline": 0.7270833333333333,
+    "carl_phaseB": 0.7364583333333334
+  },
+  "delta_offline": -0.007291666666666655,
+  "delta_phaseB": 0.00208333333333334
+}

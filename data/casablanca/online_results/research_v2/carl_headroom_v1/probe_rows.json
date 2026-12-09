@@ -1,0 +1,54 @@
+[
+  {
+    "ok": true,
+    "phase": "probe",
+    "scenario_id": "procedural_train/baseline_seed11026420",
+    "regime": "baseline",
+    "episode_index": 0,
+    "on_time_rate_all": 0.9166666666666666,
+    "n_on_time": 11.0,
+    "n_served": 11.0,
+    "n_probes": 24,
+    "n_records": 111,
+    "wall_s": 17.2021614999976
+  },
+  {
+    "ok": true,
+    "phase": "probe",
+    "scenario_id": "procedural_train/peak_stress_seed11123841",
+    "regime": "peak_stress",
+    "episode_index": 1,
+    "on_time_rate_all": 0.925,
+    "n_on_time": 37.0,
+    "n_served": 37.0,
+    "n_probes": 51,
+    "n_records": 165,
+    "wall_s": 80.75768160000007
+  },
+  {
+    "ok": true,
+    "phase": "probe",
+    "scenario_id": "procedural_train/tight_windows_seed11221262",
+    "regime": "tight_windows",
+    "episode_index": 2,
+    "on_time_rate_all": 0.8,
+    "n_on_time": 24.0,
+    "n_served": 24.0,
+    "n_probes": 42,
+    "n_records": 139,
+    "wall_s": 70.6006941999949
+  },
+  {
+    "ok": true,
+    "phase": "probe",
+    "scenario_id": "procedural_train/conflict_dense_seed11318683",
+    "regime": "conflict_dense",
+    "episode_index": 3,
+    "on_time_rate_all": 0.25,
+    "n_on_time": 6.0,
+    "n_served": 6.0,
+    "n_probes": 27,
+    "n_records": 27,
+    "wall_s": 66.74776430000202
+  }
+]

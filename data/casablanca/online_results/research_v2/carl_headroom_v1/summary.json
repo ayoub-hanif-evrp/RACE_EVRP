@@ -1,0 +1,46 @@
+{
+  "created_utc": "2026-12-09T18:34:43.771249+00:00",
+  "incumbent": "greedy_fixed_0.30",
+  "n_probe_episodes": 4,
+  "n_compare_episodes": 8,
+  "n_decision_records": 442,
+  "n_beneficial_eval": 94,
+  "frac_beneficial_eval": 0.21266968325791855,
+  "by_family": {
+    "assignment": {
+      "n": 171,
+      "n_beneficial": 79,
+      "mean_delta_eval": 0.42495126705653025,
+      "p90_delta_eval": 1.0,
+      "mean_delta_when_beneficial": 0.9535864978902955
+    },
+    "charge": {
+      "n": 265,
+      "n_beneficial": 10,
+      "mean_delta_eval": -0.012578616352201293,
+      "p90_delta_eval": 0.0,
+      "mean_delta_when_beneficial": 0.8666666666666666
+    },
+    "pair": {
+      "n": 6,
+      "n_beneficial": 5,
+      "mean_delta_eval": 0.8333333333333334,
+      "p90_delta_eval": 1.0,
+      "mean_delta_when_beneficial": 1.0
+    }
+  },
+  "episode_compare": {
+    "n_pairs": 8,
+    "mean_delta_ot": -0.004166666666666652,
+    "ci95": [
+      -0.02291666666666664,
+      0.014583333333333351
+    ],
+    "wins": 1,
+    "ties": 5,
+    "losses": 2,
+    "mean_overrides": 11.25
+  },
+  "decision": "HEADROOM_SUPPORTED",
+  "notes": "Beneficial if held-out-eval delta_on_time > 0.05 pickups on truncated horizon. Episode compare uses selection-only one-step improvement."
+}
